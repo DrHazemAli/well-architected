@@ -1,0 +1,12 @@
+# A dependency cycle and a dependency nobody registered.
+name: catalog-api
+services:
+  - service: ProductService
+    lifetime: scoped
+    depends_on: [PricingService]
+  - service: PricingService
+    lifetime: scoped
+    depends_on: [PromotionService]
+  - service: PromotionService
+    lifetime: scoped
+    depends_on: [ProductService, IFeatureFlags]   # IFeatureFlags is never registered

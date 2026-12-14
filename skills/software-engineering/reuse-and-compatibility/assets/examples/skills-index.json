@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "skills": [
+    {
+      "name": "resilience-patterns",
+      "description": "Timeouts, retries with exponential backoff and jitter, retry budgets, circuit breakers and bulkheads.",
+      "tags": ["resilience", "retries", "timeouts", "backoff", "circuit breaker"],
+      "path": "skills/software-engineering/resilience-patterns/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "internationalization",
+      "description": "i18n and l10n: locale-aware formatting of dates, numbers and currency, translation management.",
+      "tags": ["i18n", "l10n", "locale", "currency formatting"],
+      "path": "skills/software-engineering/internationalization/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "testing-strategies",
+      "description": "Unit, integration, E2E testing and TDD practices.",
+      "tags": "testing, tdd, e2e, unit tests",
+      "path": "skills/software-engineering/testing-strategies/SKILL.md",
+      "category": "software-engineering"
+    }
+  ]
+}

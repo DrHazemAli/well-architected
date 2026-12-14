@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OrderPlaced v1",
+  "description": "Closed content model: producers may not add undeclared fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["order_id", "customer_id", "total", "currency", "placed_at"],
+  "properties": {
+    "order_id": {"type": "string", "minLength": 1},
+    "customer_id": {"type": "string"},
+    "total": {"type": "number", "minimum": 0},
+    "currency": {"enum": ["EUR", "USD"]},
+    "placed_at": {"type": "string", "format": "date-time"}
+  }
+}

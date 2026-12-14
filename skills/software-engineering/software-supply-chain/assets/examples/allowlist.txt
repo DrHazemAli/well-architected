@@ -1,0 +1,7 @@
+# Licenses this organisation's policy allows without review (example policy, not advice).
+MIT
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+ISC
+GPL-2.0-only WITH Classpath-exception-2.0

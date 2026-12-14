@@ -1,0 +1,17 @@
+schema_version: 1
+system: shop
+invariants:
+  - id: stock-not-negative
+    statement: "stock never goes below zero"
+    owner: inventory
+    scope: cross-service
+    model: eventual
+    staleness_seconds: 5
+    mechanism: saga
+    reconciliation: jobs/reconcile-stock.ts
+    staleness_metric: inventory_lag_seconds
+    verification: tests/stock-invariant.test.ts
+stores:
+  - name: inventory-primary
+    role: write
+    replication: async

@@ -1,0 +1,30 @@
+# Product catalog read cache (cache-aside in front of the catalog service).
+# Rates come from one week of access logs at peak hour; refill_ms is the catalog p99 plus the cache write.
+name: product-catalog
+ttl_s: 300
+refill_ms: 120
+coalescing: true            # single-flight per key in the cache client
+classes:
+  - name: hot               # top 2,000 products: most of the traffic
+    keys: 2000
+    rate_per_key: 2.0
+    value_bytes: 3072
+    key_bytes: 32
+    overhead_bytes: 64      # measured with the cache's memory usage command on a sample
+  - name: warm
+    keys: 40000
+    rate_per_key: 0.02
+    value_bytes: 3072
+    key_bytes: 32
+    overhead_bytes: 64
+  - name: long-tail         # rarely read; a long TTL buys little
+    keys: 500000
+    rate_per_key: 0.0002
+    value_bytes: 3072
+    key_bytes: 32
+    overhead_bytes: 64
+gates:
+  min_hit_ratio: 0.9
+  max_origin_rps: 400
+  max_stampede: 1.0
+  max_memory_mb: 512

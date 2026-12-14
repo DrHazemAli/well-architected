@@ -1,0 +1,15 @@
+# Flash-sale price cache: very hot keys, short TTL, slow pricing service and no request coalescing.
+# Every expiry sends a burst of concurrent misses to the pricing service (cache stampede).
+name: flash-sale-prices
+ttl_s: 5
+refill_ms: 400
+coalescing: false
+classes:
+  - name: sale-items
+    keys: 50
+    rate_per_key: 200
+    value_bytes: 512
+gates:
+  min_hit_ratio: 0.95
+  max_origin_rps: 200
+  max_stampede: 1.0

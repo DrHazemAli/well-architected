@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "pii-scan",
+      "script": "scripts/pii_scan.py",
+      "summary": "Validates a personal-data inventory (classification, purpose, legal basis, retention, owner) and scans text files for emails, phones, IPv4, Luhn-valid cards and mod-97-valid IBANs, printing masked values only.",
+      "usage": "inventory FILE.yaml [--max-retention-days N] [--json] | scan PATH [--types LIST] [--max-findings N] [--exclude GLOB] [--include-reserved] [--json]",
+      "cases": [
+        {"name": "a complete inventory passes", "args": ["inventory", "assets/examples/inventory-good.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: inventory shop-platform: 2 datasets, 4 personal fields"]},
+        {"name": "missing purpose, retention, basis, owner, Article 9 condition and classification fail",
+         "args": ["inventory", "assets/examples/inventory-gaps.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] missing-article9: patients.diagnosis_notes", "[FAIL] missing-retention: web_analytics.ip_address",
+                             "[FAIL] missing-purpose: web_analytics.device_fingerprint", "[FAIL] missing-owner",
+                             "[FAIL] missing-legal-basis", "[FAIL] unclassified: patients.referral_source",
+                             "[WARN] no-erasure-path: web_analytics"]},
+        {"name": "a retention policy gate fails fields kept longer", "args": ["inventory", "assets/examples/inventory-good.yaml", "--max-retention-days", "2555"],
+         "exit": 1, "stdout_contains": ["[FAIL] retention-exceeds: orders.invoice_copy"]},
+        {"name": "an unknown legal basis is invalid input", "args": ["inventory", "assets/examples/inventory-bad-basis.yaml"],
+         "exit": 2, "stderr_contains": ["legal_basis 'business_need'"]},
+        {"name": "reserved example domains and documentation IPs are not findings", "args": ["scan", "assets/examples/repo-clean"],
+         "exit": 0, "stdout_contains": ["PASS: 0 possible personal-data values in 2 files"]},
+        {"name": "cards, IBANs, phones and IPs are found and masked; invalid checksums and ignored lines are not",
+         "args": ["scan", "assets/examples/repo-leaky"], "exit": 1,
+         "stdout_contains": ["FAIL: 8 possible personal-data values", "[card] fixtures/customers.csv:2:48: ****1111",
+                             "[iban] fixtures/customers.csv:2:68: DE****************3000", "[phone] fixtures/customers.csv:3:36: ***47",
+                             "[ipv4] logs/app.log:1:32: 10.x.x.x"],
+         "stdout_not_contains": ["4111 1111", "3001", "***43", "192.x.x.x", "0130 00"]},
+        {"name": "reserved domains can be included on request, still masked",
+         "args": ["scan", "assets/examples/repo-leaky", "--include-reserved", "--types", "email"], "exit": 1,
+         "stdout_contains": ["[email] fixtures/customers.csv:2:15: a***@***.com"], "stdout_not_contains": ["ada@"]},
+        {"name": "an unknown detector type is invalid input", "args": ["scan", "assets/examples/repo-leaky", "--types", "ssn"],
+         "exit": 2, "stderr_contains": ["--types must be a subset"]}
+      ]
+    }
+  ]
+}

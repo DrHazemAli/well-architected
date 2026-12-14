@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "error-contract",
+      "script": "scripts/error_contract.py",
+      "summary": "Validates captured error responses against RFC 9457 Problem Details, and scans source for swallowed exceptions.",
+      "usage": "problems SAMPLES.yaml [--require MEMBER] [--json] | scan PATH... [--marker TEXT] [--json]",
+      "cases": [
+        {"name": "conforming problem details pass, including about:blank and extensions",
+         "args": ["problems", "assets/examples/problems-conforming.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: 3 of 3 samples conform to RFC 9457 (0 fail, 0 warn)"]},
+        {"name": "wrong media type, leaked stack trace, wrong member types and bad JSON fail",
+         "args": ["problems", "assets/examples/problems-violations.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] media-type", "[FAIL] leak", "[FAIL] member-type", "[FAIL] uri-reference",
+                             "[FAIL] body: not even JSON", "[WARN] about-blank-title", "[WARN] extension-name"]},
+        {"name": "a team contract can require members the RFC leaves optional",
+         "args": ["problems", "assets/examples/problems-conforming.yaml", "--require", "detail"], "exit": 1,
+         "stdout_contains": ["[FAIL] required: rate limited, no extra semantics: 'detail' is required"]},
+        {"name": "a sample without its HTTP status is invalid input",
+         "args": ["problems", "assets/examples/problems-invalid.yaml"], "exit": 2,
+         "stderr_contains": ["http_status must be an integer from 100 to 599"]},
+        {"name": "empty handlers in six languages fail; marked ones are listed as allowed",
+         "args": ["scan", "assets/examples/swallow-sample"], "exit": 1,
+         "stdout_contains": ["[FAIL] except-pass: python/sync.py:8", "[FAIL] empty-catch: java/Importer.java:9",
+                             "[FAIL] empty-catch: dotnet/Notifier.cs:7", "[FAIL] promise-swallow: ts/checkout.ts:7",
+                             "[FAIL] empty-err-check: go/store.go:7", "[FAIL] empty-catch: php/Mailer.php:9",
+                             "[WARN] bare-except: python/sync.py:24", "[ALLOWED] except-pass: python/sync.py:17"],
+         "stdout_not_contains": ["Importer.java:17", "sync.py:31"]},
+        {"name": "a missing path is invalid input", "args": ["scan", "assets/examples/no-such-dir"],
+         "exit": 2, "stderr_contains": ["does not exist"]}
+      ]
+    }
+  ]
+}

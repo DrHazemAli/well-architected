@@ -1,0 +1,112 @@
+# Starter GitHub Actions workflow: lint, what-if and deploy Bicep with OpenID Connect (no stored secrets).
+# Copy to .github/workflows/deploy-infra.yml and put main.bicep, main.bicepparam and bicepconfig.json in infra/.
+#
+# Prerequisites (see references/cicd-github-actions.md):
+#   - A Microsoft Entra app registration or user-assigned managed identity with federated credentials for:
+#       repo:<owner>/<repo>:pull_request              (what-if on pull requests)
+#       repo:<owner>/<repo>:ref:refs/heads/main        (what-if on pushes to main)
+#       repo:<owner>/<repo>:environment:dev            (deploy job, which uses the "dev" environment)
+#     Newer repositories can use immutable subject claims that include owner and repository IDs;
+#     copy the exact subject from the failed login error or the GitHub documentation.
+#   - Role assignment for that identity on the target resource group. Contributor is not enough to create the
+#     role assignment in main.bicep; use a role that can write role assignments with a condition, or a custom role.
+#   - Repository secrets AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID (identifiers, not credentials).
+#   - A GitHub environment named "dev" with the protection rules you need (for example required reviewers).
+
+name: deploy-infra
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - ".github/workflows/deploy-infra.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - ".github/workflows/deploy-infra.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write # required to request the OIDC token
+  contents: read
+
+concurrency:
+  group: deploy-infra-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-contoso-dev
+  BICEP_FILE: infra/main.bicep
+  PARAMETERS_FILE: infra/main.bicepparam
+
+jobs:
+  lint:
+    name: Lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Lint Bicep
+        run: |
+          az bicep install
+          az bicep lint --file "$BICEP_FILE"
+          az bicep build-params --file "$PARAMETERS_FILE" --stdout > /dev/null
+
+  what-if:
+    name: What-if
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Preview changes
+        uses: azure/bicep-deploy@v2
+        with:
+          type: deployment
+          operation: whatIf
+          name: infra-whatif-${{ github.run_number }}
+          scope: resourceGroup
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          resource-group-name: ${{ env.RESOURCE_GROUP }}
+          parameters-file: ${{ env.PARAMETERS_FILE }}
+
+  deploy:
+    name: Deploy
+    needs: what-if
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Bicep
+        uses: azure/bicep-deploy@v2
+        with:
+          type: deployment
+          operation: create
+          name: infra-${{ github.run_number }}
+          scope: resourceGroup
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          resource-group-name: ${{ env.RESOURCE_GROUP }}
+          parameters-file: ${{ env.PARAMETERS_FILE }}

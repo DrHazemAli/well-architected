@@ -1,0 +1,16 @@
+# A scrape where a cache metric labels each request with its raw path.
+# HELP orders_created_total Orders created.
+# TYPE orders_created_total counter
+orders_created_total{channel="web"} 1027
+orders_created_total{channel="mobile"} 311
+# HELP http_server_request_duration_seconds Request latency.
+# TYPE http_server_request_duration_seconds histogram
+http_server_request_duration_seconds_bucket{route="/orders/{id}",method="GET",le="0.1"} 812
+http_server_request_duration_seconds_bucket{route="/orders/{id}",method="GET",le="0.5"} 990
+http_server_request_duration_seconds_bucket{route="/orders/{id}",method="GET",le="+Inf"} 1000
+http_server_request_duration_seconds_sum{route="/orders/{id}",method="GET"} 61.2
+http_server_request_duration_seconds_count{route="/orders/{id}",method="GET"} 1000
+# TYPE cache_requests_total counter
+cache_requests_total{path="/orders/1001",result="hit"} 4
+cache_requests_total{path="/orders/1002",result="miss"} 1
+cache_requests_total{path="/orders/7f3e9a2c-1b4d-4e8f-9a6b-2c1d0e5f4a3b",result="hit"} 2

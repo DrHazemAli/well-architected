@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "shard-skew",
+      "script": "scripts/shard_skew.py",
+      "summary": "Simulates hash-mod or consistent-hash partitioning on real key counts and reports per-partition load, max/mean skew, hot keys and keys moved on resize.",
+      "usage": "KEYS.csv --partitions N [--scheme hash-mod|ring] [--vnodes V] [--resize M] [--max-skew R] [--top K] [--json]",
+      "cases": [
+        {"name": "many similar keys hashed across 8 partitions stay within the skew limit",
+         "args": ["assets/examples/devices-even.csv", "--partitions", "8", "--max-skew", "1.25"], "exit": 0,
+         "stdout_contains": ["PASS: skew 1.057 (max/mean) across 8 partitions, hash-mod, 1200 keys (limit 1.25)"]},
+        {"name": "one tenant larger than a fair partition share fails the skew limit and is flagged for splitting",
+         "args": ["assets/examples/tenants-whale.csv", "--partitions", "4", "--max-skew", "1.5"], "exit": 1,
+         "stdout_contains": ["FAIL: skew 2.411", "tenant-001", "split this key", "1 key(s) are larger than a mean partition"]},
+        {"name": "hash mod N moves most keys when growing from 8 to 10 partitions",
+         "args": ["assets/examples/devices-even.csv", "--partitions", "8", "--resize", "10"], "exit": 0,
+         "stdout_contains": ["RESULT: skew 1.057", "resize 8 -> 10: 953 keys move (79.4% of keys", "minimum for an even rebalance 20.0%"]},
+        {"name": "consistent hashing with virtual nodes moves close to the minimum",
+         "args": ["assets/examples/devices-even.csv", "--partitions", "8", "--scheme", "ring", "--vnodes", "128", "--resize", "10"], "exit": 0,
+         "stdout_contains": ["ring (128 vnodes per partition)", "resize 8 -> 10: 272 keys move (22.7% of keys"]},
+        {"name": "a key listed twice is invalid input",
+         "args": ["assets/examples/tenants-duplicate.csv", "--partitions", "4"], "exit": 2,
+         "stderr_contains": ["appears twice"]}
+      ]
+    }
+  ]
+}

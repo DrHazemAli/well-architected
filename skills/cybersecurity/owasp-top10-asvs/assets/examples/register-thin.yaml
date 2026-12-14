@@ -1,0 +1,51 @@
+system: Internal Admin
+asvs:
+  level: 1
+  chapters:
+    - V1
+    - V2
+    - V3
+    - V4
+    - V5
+    - V6
+controls:
+  - id: A01
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A02
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A03
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A04
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A05
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A06
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A07
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A08
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A09
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A10
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md

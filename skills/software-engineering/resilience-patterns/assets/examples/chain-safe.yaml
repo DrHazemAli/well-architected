@@ -1,0 +1,20 @@
+# Retries at one layer only, deadline fits, callee budgets nest inside caller timeouts.
+name: checkout
+deadline_ms: 2000
+hops:
+  - service: web
+    calls: orders
+    timeout_ms: 1500
+    max_attempts: 1
+  - service: orders
+    calls: payments
+    timeout_ms: 400
+    max_attempts: 3
+    backoff_ms: [50, 100]
+    jitter: true
+    idempotent: true          # payments accepts an Idempotency-Key header
+    retry_budget_ratio: 0.1
+  - service: payments
+    calls: ledger
+    timeout_ms: 100
+    max_attempts: 1

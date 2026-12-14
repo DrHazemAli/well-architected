@@ -1,0 +1,33 @@
+# A first draft of the same context. It mixes commands and events, lets aggregates hold each other,
+# and has a command that changes two aggregates.
+context: ordering
+aggregates:
+  - name: Order
+    id: OrderId
+    entities: [OrderLine]
+    fields:
+      buyer: Buyer                           # the whole Buyer aggregate, not its id
+      defaultCard: PaymentMethod             # Buyer's internal entity
+    invariants:
+      - The order total equals the sum of its line totals.
+  - name: Buyer
+    id: BuyerId
+    entities: [PaymentMethod, OrderLine]     # OrderLine already belongs to Order
+    invariants: []                           # nothing written down
+commands:
+  - name: PlaceOrder
+    aggregate: Order
+    emits: [OrderPlaced, BuyerLoyaltyPointsAwarded]   # second event belongs to Buyer
+  - name: OrderShipped                       # an event name used for a command
+    aggregate: Order
+  - name: RefundOrder
+    aggregate: [Order, Payment]              # two targets
+events:
+  - name: OrderPlaced
+    aggregate: Order
+  - name: BuyerLoyaltyPointsAwarded
+    aggregate: Buyer
+  - name: CreateInvoice                      # imperative: this is a command
+    aggregate: Order
+  - name: OrderPlaced                        # declared twice
+    aggregate: Buyer

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "event-catalog",
+      "script": "scripts/event_catalog.py",
+      "summary": "Validates aggregates, commands and domain events: past-tense event names, one owner per event, one target per command, invariants per aggregate, references between aggregates by id only.",
+      "usage": "CATALOG.yaml [--accept-word WORD] [--json]",
+      "cases": [
+        {"name": "aggregates that refer by id, with one owner per event, pass",
+         "args": ["assets/examples/catalog-ordering.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: ordering: 0 fail, 0 warn", "3 aggregates, 5 commands, 5 events"]},
+        {"name": "object references, shared entities, two-aggregate commands and imperative events fail",
+         "args": ["assets/examples/catalog-violations.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] cross-aggregate: Order.buyer", "[FAIL] cross-aggregate: Order.defaultCard",
+                             "[FAIL] command-emits: PlaceOrder", "[FAIL] command-target: RefundOrder",
+                             "[FAIL] event-tense: CreateInvoice", "[FAIL] event-owner: OrderPlaced",
+                             "[FAIL] invariants: Buyer", "[FAIL] shared-entity: OrderLine",
+                             "[WARN] command-tense: OrderShipped"]},
+        {"name": "an irregular past tense outside the word list fails", "args": ["assets/examples/catalog-auction.yaml"],
+         "exit": 1, "stdout_contains": ["[FAIL] event-tense: AuctionRebid"]},
+        {"name": "--accept-word adds the irregular form", "args": ["assets/examples/catalog-auction.yaml", "--accept-word", "Rebid"],
+         "exit": 0, "stdout_contains": ["PASS: auctions: 0 fail, 0 warn"]},
+        {"name": "a catalogue without aggregates is invalid input", "args": ["assets/examples/catalog-invalid.yaml"],
+         "exit": 2, "stderr_contains": ["'aggregates' must list at least one aggregate"]}
+      ]
+    }
+  ]
+}

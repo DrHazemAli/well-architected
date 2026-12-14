@@ -1,0 +1,20 @@
+# Declared label cardinalities for the "orders" service. Route is the template (/orders/{id}),
+# not the raw path, so its value count is fixed by the code.
+metrics:
+  - name: http_server_request_duration_seconds
+    type: histogram
+    buckets: 10                 # upper bounds configured in the client library, +Inf not counted
+    labels:
+      method: 4                 # GET, POST, PUT, DELETE
+      route: 12
+      status_class: 5           # 1xx..5xx rather than every status code
+  - name: orders_created_total
+    type: counter
+    labels:
+      channel: 3                # web, mobile, partner
+  - name: orders_queue_depth
+    type: gauge
+  - name: orders_db_pool_connections
+    type: gauge
+    labels:
+      state: 2                  # idle, in_use

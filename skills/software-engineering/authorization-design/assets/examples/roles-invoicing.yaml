@@ -1,0 +1,44 @@
+# Invoicing service: maker-checker between creating and approving invoices,
+# payments separated from approval, a support role that can only read.
+name: invoicing
+permissions:
+  - invoice:read
+  - invoice:create
+  - invoice:approve
+  - invoice:void
+  - payment:read
+  - payment:execute
+  - user:manage
+roles:
+  viewer:
+    grants: [invoice:read, payment:read]
+  clerk:                         # maker
+    inherits: [viewer]
+    grants: [invoice:create, invoice:void]
+  approver:                      # checker
+    inherits: [viewer]
+    grants: [invoice:approve]
+  treasurer:
+    inherits: [viewer]
+    grants: [payment:execute]
+  user-admin:                    # manages accounts, cannot touch money
+    grants: [user:manage]
+users:
+  alice: [clerk]
+  bob: [approver, treasurer]     # approval and payment: allowed by policy below
+separation_of_duties:
+  - name: maker-checker
+    permissions: [invoice:create, invoice:approve]
+  - name: approve-or-pay-own
+    permissions: [invoice:create, payment:execute]
+cases:
+  - {role: viewer, permission: invoice:read, expect: allow}
+  - {role: viewer, permission: invoice:create, expect: deny, note: deny by default}
+  - {role: clerk, resource: invoice, action: create, expect: allow}
+  - {role: clerk, resource: invoice, action: approve, expect: deny, note: maker cannot check}
+  - {role: approver, permission: invoice:approve, expect: allow}
+  - {role: treasurer, permission: payment:execute, expect: allow}
+  - {role: user-admin, permission: payment:execute, expect: deny}
+  - {role: user-admin, permission: user:manage, expect: allow}
+  - {user: bob, permission: payment:execute, expect: allow}
+  - {user: alice, permission: invoice:delete, expect: deny, note: undeclared action stays denied}

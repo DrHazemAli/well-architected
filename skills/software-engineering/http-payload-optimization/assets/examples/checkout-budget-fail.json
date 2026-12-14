@@ -1,0 +1,16 @@
+{
+  "page": "/checkout",
+  "budgets": {
+    "headers_bytes": 1000,
+    "body_bytes": 50000,
+    "requests": 5,
+    "total_bytes": 100000
+  },
+  "routes": [
+    {"name": "big-header", "method": "GET", "headers_bytes": 1200, "body_bytes": 1000, "requests": 1, "compression": "none", "content_type": "text/plain", "cache": "public", "static": false},
+    {"name": "big-body", "method": "GET", "headers_bytes": 500, "body_bytes": 60000, "requests": 1, "compression": "none", "content_type": "application/octet-stream", "cache": "public", "static": false},
+    {"name": "many", "method": "GET", "headers_bytes": 400, "body_bytes": 1000, "requests": 100, "compression": "none", "content_type": "application/json", "cache": "none", "static": true},
+    {"name": "big-body", "method": "GET", "headers_bytes": 500, "body_bytes": 1000, "requests": 1, "compression": "none", "content_type": "application/octet-stream", "cache": "public", "static": false},
+    {"name": "negative", "method": "GET", "headers_bytes": -1, "body_bytes": 1000, "requests": 1, "compression": "none", "content_type": "text/plain", "cache": "public", "static": false}
+  ]
+}

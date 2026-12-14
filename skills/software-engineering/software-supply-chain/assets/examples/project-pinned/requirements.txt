@@ -1,0 +1,3 @@
+# Fully pinned; generate with a lock tool (pip-compile, uv pip compile) and add --hash lines.
+requests==2.32.3
+urllib3==2.2.2 ; python_version >= "3.9"

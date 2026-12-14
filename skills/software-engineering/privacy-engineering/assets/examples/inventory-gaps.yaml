@@ -1,0 +1,28 @@
+# Typical gaps: a field nobody classified, personal data kept "forever",
+# health data without an Article 9 condition, and a dataset with no owner or erasure path.
+name: clinic-portal
+datasets:
+  - name: patients
+    owner: care-team
+    erasure: legal-hold
+    fields:
+      - name: email
+        classification: personal
+        purpose: appointment reminders
+        legal_basis: consent
+        retention_days: 365
+      - name: diagnosis_notes
+        classification: special-category
+        purpose: treatment
+        legal_basis: contract
+        retention_days: 3650
+      - name: referral_source
+  - name: web_analytics
+    fields:
+      - name: ip_address
+        classification: personal
+        purpose: abuse prevention
+        legal_basis: legitimate_interests
+      - name: device_fingerprint
+        classification: personal
+        retention_days: 400

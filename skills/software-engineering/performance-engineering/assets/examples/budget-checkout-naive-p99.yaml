@@ -1,0 +1,15 @@
+# The same request with every stage budgeted at p99 "to match the SLO". The milliseconds fit,
+# but seven p99 stages only guarantee 93% of requests, not 99%.
+name: checkout
+slo: {percentile: 99, latency_ms: 800}
+stage_percentile: 99
+stages:
+  serial:
+    - {name: edge-tls-routing, budget_ms: 30}
+    - {name: auth, budget_ms: 40}
+    - parallel:
+        - {name: pricing, budget_ms: 180}
+        - {name: inventory, budget_ms: 150}
+        - {name: recommendations, budget_ms: 120}
+    - {name: payment, budget_ms: 350}
+    - {name: render, budget_ms: 60}

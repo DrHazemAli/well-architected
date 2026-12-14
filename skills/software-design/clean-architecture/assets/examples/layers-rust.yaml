@@ -1,0 +1,15 @@
+root: rust-crate
+rust_crate_root: src
+layers:
+  - name: domain
+    paths: ["src/domain/**"]
+    allow: [domain]
+  - name: application
+    paths: ["src/application/**"]
+    allow: [application, domain]
+  - name: infrastructure
+    paths: ["src/infrastructure/**"]
+    allow: [infrastructure, application, domain]
+  - name: interface
+    paths: ["src/interface/**"]
+    allow: [interface, application]

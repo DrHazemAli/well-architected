@@ -1,0 +1,21 @@
+# Tenancy model: pooled standard tier, bridge enterprise tier with a dedicated database.
+tenant_context: verified-token-claim:tid
+tiers:
+  - name: standard
+    model: pool
+    data_isolation: row_level_security
+    noisy_neighbour:
+      rate_limit_rps: 50
+      quotas: {storage_gb: 10, query_timeout_s: 10, concurrent_exports: 1}
+      per_tenant_metrics: true
+  - name: enterprise
+    model: bridge
+    components: {compute: pool, database: silo}
+    noisy_neighbour:
+      rate_limit_rps: 500
+      quotas: {concurrent_exports: 5}
+      per_tenant_metrics: true
+  - name: regulated
+    model: silo
+    noisy_neighbour:
+      per_tenant_metrics: true

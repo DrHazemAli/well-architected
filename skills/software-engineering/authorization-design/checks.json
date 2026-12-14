@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "role-matrix",
+      "script": "scripts/role_matrix.py",
+      "summary": "Computes effective RBAC permissions with inheritance and fails on wrong expected decisions, inheritance cycles, typos in grants and separation-of-duties conflicts.",
+      "usage": "MODEL.yaml [--forbid-wildcard] [--json]",
+      "cases": [
+        {"name": "a maker-checker model whose cases all hold passes", "args": ["assets/examples/roles-invoicing.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: invoicing: 10/10 cases as expected", "role clerk: invoice:create, invoice:read, invoice:void, payment:read"]},
+        {"name": "a drifted model fails on cases, cycle, typo and SoD, and warns on wildcard and untested roles",
+         "args": ["assets/examples/roles-drifted.yaml"], "exit": 1,
+         "stdout_contains": ["3/5 cases as expected", "[FAIL] case-mismatch: cases[2]", "[FAIL] inheritance-cycle: approver -> team-lead -> approver",
+                             "[FAIL] undeclared-permission: role clerk: grant 'invoice:aprove'", "[FAIL] sod-conflict: user carol",
+                             "[WARN] sod-conflict: role admin", "[WARN] wildcard-admin", "[WARN] unused-permission: report:export",
+                             "[WARN] untested-role: role auditor"]},
+        {"name": "--forbid-wildcard turns the wildcard admin into a failure",
+         "args": ["assets/examples/roles-drifted.yaml", "--forbid-wildcard"], "exit": 1,
+         "stdout_contains": ["[FAIL] wildcard-admin: role admin"]},
+        {"name": "inheriting an unknown role is invalid input", "args": ["assets/examples/roles-unknown-role.yaml"],
+         "exit": 2, "stderr_contains": ["inherits unknown role 'guest'"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# Registration manifest for an orders API. Lifetimes are what the container is told, dependencies are
+# constructor parameters. The singleton cache uses a scope factory instead of holding the scoped
+# repository, so no service outlives what it holds.
+name: orders-api
+external:                         # registered by the framework/host; lifetimes as documented there
+  ILogger: singleton
+  IServiceScopeFactory: singleton
+  TimeProvider: singleton
+services:
+  - service: AppDbContext
+    lifetime: scoped              # one unit of work per request
+  - service: IOrderRepository
+    implementation: SqlOrderRepository
+    lifetime: scoped
+    depends_on: [AppDbContext, ILogger]
+  - service: IPricingRule
+    implementation: VolumeDiscountRule
+    lifetime: transient
+    collection: true              # consumers take IEnumerable<IPricingRule>
+  - service: IPricingRule
+    implementation: LoyaltyDiscountRule
+    lifetime: transient
+    collection: true
+  - service: PriceCalculator
+    lifetime: scoped
+    depends_on: [IPricingRule]
+  - service: PlaceOrderHandler
+    lifetime: scoped
+    depends_on: [IOrderRepository, PriceCalculator, TimeProvider]
+  - service: CatalogCacheRefresher        # background job: singleton that opens a scope per run
+    lifetime: singleton
+    depends_on: [IServiceScopeFactory, ILogger]

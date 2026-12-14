@@ -1,0 +1,23 @@
+# Unsafe step order: the e-mail goes out before the point of no return, a compensable step runs
+# after it, and one compensable step has no compensation.
+saga: book-trip
+steps:
+  - name: send-confirmation-email # retryable before the pivot: cannot be taken back if the flight fails
+    service: notifications
+    type: retryable
+    idempotent: true
+    idempotency_key: booking_id
+  - name: hold-hotel
+    service: hotels
+    type: compensable             # no compensation named
+  - name: issue-ticket            # airline tickets cannot be voided after issue
+    service: flights
+    type: pivot
+  - name: reserve-car             # compensable after the pivot: the saga can no longer roll back
+    service: cars
+    type: compensable
+    compensation: cancel-car
+    compensation_idempotent: false
+  - name: charge-card
+    service: payments
+    type: retryable               # retried without being idempotent: double charge

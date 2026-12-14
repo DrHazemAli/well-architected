@@ -1,0 +1,7 @@
+# Invalid: a role inherits from a role that does not exist.
+name: broken
+permissions: [doc:read]
+roles:
+  reader: {inherits: [guest], grants: [doc:read]}
+cases:
+  - {role: reader, permission: doc:read, expect: allow}

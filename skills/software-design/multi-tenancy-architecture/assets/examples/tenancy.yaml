@@ -1,0 +1,11 @@
+# Tenant-scoped tables for the scanner. Every row of these tables belongs to exactly one tenant.
+tenant_column: tenant_id
+tables:
+  - orders
+  - order_items
+  - customers
+  - name: invoices
+    tenant_column: account_id      # older table, different column name
+  - name: audit_events
+    rls: true                      # PostgreSQL row-level security (FORCE, non-BYPASSRLS app role) also filters it
+global_tables: [countries, currencies, plans]

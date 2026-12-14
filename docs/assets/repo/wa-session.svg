@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="220" viewBox="0 0 820 220" role="img" aria-labelledby="wa-session-title wa-session-desc">
+  <title id="wa-session-title">A wa terminal session</title>
+  <desc id="wa-session-desc">The wa CLI routes a zero-downtime Postgres migration task to the schema-migrations skill and runs its migration-lint check, which passes.</desc>
+  <rect x="1" y="1" width="818" height="218" rx="12" fill="#0D1117" stroke="#30363D"/>
+  <path d="M1 45 H819" stroke="#30363D"/>
+  <circle cx="22" cy="23" r="5" fill="#FF5F57"/>
+  <circle cx="42" cy="23" r="5" fill="#FEBC2E"/>
+  <circle cx="62" cy="23" r="5" fill="#28C840"/>
+  <text x="410" y="28" text-anchor="middle" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">zsh</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+    <text x="24" y="82">
+      <tspan fill="#7EE787">$</tspan>
+      <tspan fill="#E6EDF3" xml:space="preserve"> wa skills route "zero-downtime Postgres migration"</tspan>
+    </text>
+    <text x="24" y="110">
+      <tspan fill="#E3B341">→</tspan>
+      <tspan fill="#79C0FF" font-weight="600" xml:space="preserve"> schema-migrations</tspan>
+      <tspan fill="#8B949E" xml:space="preserve">  [1 check]  software-engineering</tspan>
+    </text>
+    <text x="24" y="158">
+      <tspan fill="#7EE787">$</tspan>
+      <tspan fill="#E6EDF3" xml:space="preserve"> wa check run schema-migrations migration-lint -- db/migrations</tspan>
+    </text>
+    <text x="24" y="186">
+      <tspan fill="#7EE787" font-weight="600">PASS</tspan>
+      <tspan fill="#E6EDF3" xml:space="preserve">: 5 file(s), 15 statement(s), postgres: </tspan>
+      <tspan fill="#7EE787">0 fail</tspan>
+      <tspan fill="#8B949E" xml:space="preserve">, 0 warn, 1 allowed</tspan>
+    </text>
+  </g>
+</svg>

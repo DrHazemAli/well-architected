@@ -1,0 +1,173 @@
+schema_version: 1
+system: shop
+inputs:
+  - id: business-goal
+    statement: "reduce checkout latency without losing confirmed orders"
+requirements:
+  - id: req-latency
+    statement: "p95 checkout completes under 300 ms"
+    owner: product
+  - id: req-consistency
+    statement: "a confirmed order is never lost or duplicated"
+    owner: ordering
+artifacts:
+  - id: problem-statement
+    kind: brief
+    path: docs/problem.md
+  - id: success-metric
+    kind: metric
+    path: docs/success-metric.md
+  - id: requirements-baseline
+    kind: requirement
+    path: docs/requirements.md
+  - id: adr-architecture
+    kind: adr
+    path: docs/adr-001.md
+  - id: perf-model
+    kind: model
+    path: docs/perf-model.md
+  - id: consistency-model
+    kind: model
+    path: docs/consistency-model.md
+  - id: build-record
+    kind: record
+    path: build/record.md
+  - id: release-evidence
+    kind: test
+    path: tests/release-evidence.md
+  - id: perf-test
+    kind: test
+    path: tests/perf.md
+  - id: consistency-test
+    kind: test
+    path: tests/consistency.md
+  - id: release-plan
+    kind: plan
+    path: release/plan.md
+  - id: rollback-plan
+    kind: plan
+    path: release/rollback.md
+  - id: slo
+    kind: metric
+    path: operate/slo.md
+  - id: runbook
+    kind: runbook
+    path: operate/runbook.md
+  - id: consistency-metric
+    kind: metric
+    path: operate/consistency-metric.md
+  - id: retire-plan
+    kind: plan
+    path: retire/plan.md
+  - id: data-retention
+    kind: plan
+    path: retire/data-retention.md
+stages:
+  - id: discover
+    owner: product
+    entry: [business-goal]
+    exit: [problem-statement, success-metric]
+    gate:
+      criteria: [problem agreed, success metric defined]
+      evidence: [problem-statement, success-metric]
+    evidence:
+      architecture: not-applicable
+      performance: not-applicable
+      consistency: not-applicable
+    evidence_notes:
+      architecture: "no architecture exists yet"
+      performance: "the target metric is the success metric"
+      consistency: "data classification is in the problem statement"
+    traces_to: [req-latency, req-consistency]
+  - id: define
+    owner: product
+    entry: [problem-statement, success-metric]
+    exit: [requirements-baseline]
+    gate:
+      criteria: [requirements reviewed, owners assigned]
+      evidence: [requirements-baseline]
+    evidence:
+      architecture: not-applicable
+      performance: not-applicable
+      consistency: not-applicable
+    evidence_notes:
+      architecture: "architecture starts in the next stage"
+      performance: "the requirement states the latency target"
+      consistency: "the requirement states the order invariant"
+    traces_to: [req-latency, req-consistency]
+  - id: architect
+    owner: architecture
+    entry: [requirements-baseline]
+    exit: [adr-architecture, perf-model, consistency-model]
+    gate:
+      criteria: [architecture reviewed, models reviewed]
+      evidence: [adr-architecture, perf-model, consistency-model]
+    evidence:
+      architecture: adr-architecture
+      performance: perf-model
+      consistency: consistency-model
+    traces_to: [req-latency, req-consistency]
+  - id: build
+    owner: engineering
+    entry: [adr-architecture, perf-model, consistency-model]
+    exit: [build-record]
+    gate:
+      criteria: [code reviewed, design conformance checked]
+      evidence: [build-record]
+    evidence:
+      architecture: adr-architecture
+      performance: perf-model
+      consistency: consistency-model
+    traces_to: [req-latency, req-consistency]
+  - id: verify
+    owner: quality
+    entry: [build-record]
+    exit: [release-evidence, perf-test, consistency-test]
+    gate:
+      criteria: [functional tests pass, performance test passes, consistency test passes]
+      evidence: [release-evidence, perf-test, consistency-test]
+    evidence:
+      architecture: adr-architecture
+      performance: perf-test
+      consistency: consistency-test
+    traces_to: [req-latency, req-consistency]
+  - id: release
+    owner: release
+    entry: [release-evidence, perf-test, consistency-test]
+    exit: [release-plan, rollback-plan]
+    gate:
+      criteria: [release approved, rollback tested]
+      evidence: [release-plan, rollback-plan, perf-test]
+    evidence:
+      architecture: adr-architecture
+      performance: perf-test
+      consistency: consistency-test
+    traces_to: [req-latency, req-consistency]
+  - id: operate
+    owner: operations
+    entry: [release-plan, rollback-plan]
+    exit: [slo, runbook, consistency-metric]
+    gate:
+      criteria: [SLO live, alerts live, runbook tested]
+      evidence: [slo, runbook, consistency-metric]
+    evidence:
+      architecture: adr-architecture
+      performance: slo
+      consistency: consistency-metric
+    traces_to: [req-latency, req-consistency]
+  - id: retire
+    owner: operations
+    entry: [slo, runbook, consistency-metric]
+    exit: [retire-plan]
+    gate:
+      criteria: [retirement approved, data retention verified]
+      evidence: [retire-plan, data-retention]
+    evidence:
+      architecture: adr-architecture
+      performance: slo
+      consistency: consistency-metric
+    traces_to: [req-consistency]
+retirement:
+  plan: retire-plan
+  data_retention: data-retention
+  owner: operations

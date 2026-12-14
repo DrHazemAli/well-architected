@@ -1,0 +1,92 @@
+# Health model template (tool-neutral).
+# Keep this file in the workload repository. Generate queries, dashboards, alert rules
+# or an Azure Monitor health model from it so the model and its implementation cannot drift.
+# States: Healthy (0), Degraded (1), Unhealthy (2). Unknown = no or too little data.
+
+workload:
+  name: contoso-orders                 # replace
+  owner: team-orders
+  availability_target: "99.99%"        # from mission-critical-architecture
+  objective_counts_as_downtime: Unhealthy   # Degraded is tracked but not counted as downtime
+
+defaults:
+  window: 5m                           # evaluation window for signals
+  min_samples: 50                      # below this, state is Unknown
+  unknown_is: Degraded                 # how Unknown rolls up; never silently Healthy
+  rollup: worst_of                     # worst_of | healthy_limit | not_healthy_limit
+
+user_flows:
+  - name: place-order
+    criticality: critical              # critical | important | best-effort
+    slo:
+      availability: "99.99%"
+      latency_p95_ms: 500
+    acceptance_signals:                # did the system accept the request?
+      - name: order-api-success-rate
+        source: app-requests           # metric | log-query | promql | resource-health | report
+        degraded: "error_pct >= 1"
+        unhealthy: "error_pct >= 5"
+      - name: order-api-latency
+        source: app-requests
+        degraded: "p95_ms >= 500"
+        unhealthy: "p95_ms >= 2000"
+    completion_signals:                # did the work actually finish?
+      - name: order-queue-oldest-message-age
+        source: messaging-metric
+        degraded: "age_s >= 60"
+        unhealthy: "age_s >= 300"
+    dependencies:
+      - component: frontend
+        impact: required               # required | fallback | none
+      - component: order-api
+        impact: required
+      - component: recommendations
+        impact: fallback               # fallback must exist and be tested; an open circuit breaker alone is not a fallback
+
+components:
+  - name: order-api
+    layer: regional-stamp              # global | regional | regional-stamp
+    owner: team-orders
+    signals:
+      - name: pod-restarts
+        source: metric
+        degraded: "restarts_15m >= 3"
+        unhealthy: "restarts_15m >= 10"
+    resources:
+      - name: orders-db
+        impact: required
+        redundancy:                    # optional: N-of-M policy for redundant instances
+          rollup: healthy_limit
+          min_healthy: 2
+          of: 3
+      - name: order-queue
+        impact: required
+      - name: stamp-key-vault
+        impact: required
+
+stamps:                                # each stamp is evaluated independently
+  - id: stamp-weu-01
+    region: westeurope                 # replace
+    readiness_endpoint: /health/stamp
+  - id: stamp-neu-01
+    region: northeurope
+    readiness_endpoint: /health/stamp
+
+alerts:
+  - on: "flow state changes to Degraded or Unhealthy"
+    notify: [flow-owner, on-call]
+    runbook: "runbooks/place-order-degraded.md"
+  - on: "all stamps Unhealthy"
+    notify: [incident-manager, on-call]
+    runbook: "runbooks/global-outage.md"
+
+actions:
+  - when: "stamp readiness Unhealthy"
+    do: "Global load balancer removes stamp via probe"
+  - when: "new stamp not Healthy during release"
+    do: "Pipeline halts traffic ramp and rolls back"
+
+review:
+  last_reviewed: "YYYY-MM-DD"
+  validated_by: "load test + fault injection run id"
+  history_retention: 30d

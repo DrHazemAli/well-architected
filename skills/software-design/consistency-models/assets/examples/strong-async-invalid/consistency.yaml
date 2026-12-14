@@ -1,0 +1,24 @@
+schema_version: 1
+system: shop
+invariants:
+  - id: order-total
+    statement: "order total equals the sum of its lines"
+    owner: ordering
+    scope: single-aggregate
+    model: strict-serializable
+    staleness_seconds: 0
+    mechanism: single-node-transaction
+    verification: tests/order-total.test.ts
+stores:
+  - name: orders-primary
+    role: write
+    replication: sync
+  - name: orders-replica
+    role: read
+    replication: async
+    max_staleness_seconds: 2
+sessions:
+  - name: checkout
+    read_your_writes: true
+    monotonic_reads: true
+    sticky: true

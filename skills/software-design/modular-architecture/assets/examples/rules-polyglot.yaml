@@ -1,0 +1,12 @@
+# The same two modules (orders depends on ledger) written in Go, Java/Kotlin, C# and PHP.
+# Each module lists the import prefixes each language uses for it. Passes: no reverse dependency.
+root: polyglot
+modules:
+  - name: orders
+    paths: ["*/orders/**", "*/Orders/**", "java/com/example/shop/orders/**"]
+    namespaces: ["example.com/shop/orders", "com.example.shop.orders", "Shop.Orders", 'App\Orders']
+    allow: [ledger]
+  - name: ledger
+    paths: ["*/ledger/**", "*/Ledger/**", "java/com/example/shop/ledger/**"]
+    namespaces: ["example.com/shop/ledger", "com.example.shop.ledger", "Shop.Ledger", 'App\Ledger']
+    allow: []

@@ -1,0 +1,33 @@
+# Config schema for the "orders" service: every key the service reads, its type, whether it is
+# required or a secret, and which environments may override it.
+secret_reference_prefixes: ["${", "vault:"]   # "${VAR}" placeholders and the team's "vault:" references
+keys:
+  DATABASE_URL:
+    type: url
+    required: true
+    secret: true                 # contains credentials: never a literal in a config file
+  PAYMENTS_API_KEY:
+    type: string
+    required: true
+    secret: true
+  PAYMENTS_BASE_URL:
+    type: url
+    required: true               # differs per environment (sandbox vs live): varies defaults to true
+  HTTP_PORT:
+    type: int
+    default: 8080
+    min: 1
+    max: 65535
+    varies: false                # same port everywhere; the platform maps it
+  LOG_LEVEL:
+    type: enum
+    values: [debug, info, warn, error]
+    default: info
+    varies: [development]        # only development may log at another level
+  REQUEST_TIMEOUT:
+    type: duration
+    default: 2s
+    varies: false                # a contract with callers; change it everywhere at once
+  FEATURE_NEW_CHECKOUT:
+    type: bool
+    default: false               # flags may differ per environment while rolling out

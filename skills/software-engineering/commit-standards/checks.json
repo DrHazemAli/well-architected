@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "commit-lint",
+      "script": "scripts/commit_lint.py",
+      "summary": "Checks a commit message for the Conventional Commits header, allowed type, policy length, description and body spacing, with merge/revert/fixup exceptions.",
+      "usage": "COMMIT_MSG_FILE [--json]",
+      "cases": [
+        {"name": "a conventional commit passes", "args": ["assets/examples/valid.txt"],
+         "exit": 0, "stdout_contains": ["PASS: feat(api): add cursor pagination"]},
+        {"name": "an unknown type fails", "args": ["assets/examples/invalid-type.txt"], "exit": 1,
+         "stdout_contains": ["unknown type 'feature'"]},
+        {"name": "a subject over the policy limit fails", "args": ["assets/examples/too-long.txt"], "exit": 1,
+         "stdout_contains": ["policy maximum is 72"]},
+        {"name": "a trailing period fails", "args": ["assets/examples/trailing-period.txt"], "exit": 1,
+         "stdout_contains": ["must not end with a period"]},
+        {"name": "a body without a blank line fails", "args": ["assets/examples/missing-blank.txt"], "exit": 1,
+         "stdout_contains": ["body must start with a blank line"]},
+        {"name": "a revert exception passes", "args": ["assets/examples/revert.txt"], "exit": 0,
+         "stdout_contains": ["PASS: revert: feat(api): add pagination"]},
+        {"name": "a merge exception passes", "args": ["assets/examples/merge.txt"], "exit": 0,
+         "stdout_contains": ["PASS: Merge branch 'main' into feature/checkout"]},
+        {"name": "a missing message file is invalid input", "args": ["assets/examples/missing.txt"], "exit": 2,
+         "stderr_contains": ["cannot read"]}
+      ]
+    }
+  ]
+}

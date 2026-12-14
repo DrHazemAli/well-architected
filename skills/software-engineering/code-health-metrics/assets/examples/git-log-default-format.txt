@@ -1,0 +1,23 @@
+commit 58d0a7c38524b614f374fe6f883df3d0a11efefa
+Author: Dev <dev@example.com>
+Date:   Fri May 1 10:00:00 2026 +0000
+
+    docs: testing note
+
+1	0	docs/readme.md
+
+commit 907fd756613e89285b8ae3c5fe0187126920fc4b
+Author: Dev <dev@example.com>
+Date:   Wed Apr 22 10:00:00 2026 +0000
+
+    util: rename strings.go to slug.go
+
+0	0	util/{strings.go => slug.go}
+
+commit a1d0c4321d31911439acf1be6a6816047062a8b5
+Author: Dev <dev@example.com>
+Date:   Wed Apr 15 10:00:00 2026 +0000
+
+    checkout: copy tweak
+
+1	0	web/checkout.ts

@@ -1,0 +1,20 @@
+model:
+  version: latest
+  registry: ""
+  sha256: abc
+  model_card: missing-card.md
+data:
+  sha256: xyz
+  lineage: missing-lineage.json
+evaluation:
+  suite: ""
+  run_id: ""
+  evidence: missing-evidence.json
+  metrics:
+    - {name: auc, value: 0.80, min: 0.90}
+    - {name: auc, value: 0.95, min: 0.90}
+approvals:
+  - {role: model-owner, name: Ada Lovelace, date: "02/02/2026"}
+rollback:
+  target_version: latest
+  sha256: bad

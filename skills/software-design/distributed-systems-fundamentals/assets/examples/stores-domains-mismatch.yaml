@@ -1,0 +1,8 @@
+# Invalid: the failure domains hold 4 replicas but the store declares 3.
+name: payments
+replicas: 3
+read: quorum
+write: quorum
+failure_domains:
+  zone-1: 2
+  zone-2: 2

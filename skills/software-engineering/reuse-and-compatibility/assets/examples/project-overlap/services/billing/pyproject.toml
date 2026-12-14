@@ -1,0 +1,7 @@
+[project]
+name = "billing"
+version = "0.1.0"
+dependencies = ["loguru>=0.7"]
+
+[dependency-groups]
+dev = ["pytest>=8", "structlog>=24.1"]

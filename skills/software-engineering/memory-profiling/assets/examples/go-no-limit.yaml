@@ -1,0 +1,7 @@
+# Go service with no GOMEMLIMIT: nothing ties the garbage collector to the container limit.
+name: pricing
+container_limit: 512Mi
+runtime: go
+env: {}
+overhead:
+  - {name: binary and shared libraries, size: 30Mi}

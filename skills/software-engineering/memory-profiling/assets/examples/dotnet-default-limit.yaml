@@ -1,0 +1,7 @@
+# .NET service relying on the container default: GC heap hard limit = max(20 MB, 75% of the limit).
+name: invoicing
+container_limit: 1Gi
+runtime: dotnet
+env: {}
+overhead:
+  - {name: "native: runtime, JIT and interop", size: 128Mi}

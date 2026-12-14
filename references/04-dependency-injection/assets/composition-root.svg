@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-label="One composition root per host">
+<defs>
+<marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6feb"/></marker>
+<marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+<marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="620" fill="#f8fafc"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#10233a">One composition root per host</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" fill="#4b5b70">The host chooses implementations; nothing below it asks a container for anything</text>
+<line x1="566.1" y1="190.0" x2="679.5" y2="250.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="580.8" y="209.0" width="84.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="622.8" y="223.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">constructs</text>
+<line x1="540.6" y1="190.0" x2="702.9" y2="330.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="529.3" y1="190.0" x2="713.2" y2="410.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="560.0" y1="282.0" x2="450.0" y2="282.0" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+<rect x="463.0" y="271.0" width="84.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="505.0" y="285.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">implements</text>
+<line x1="560.0" y1="362.0" x2="450.0" y2="362.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="560.0" y1="442.0" x2="450.0" y2="442.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="60" y="120" width="880" height="70" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="500.0" y="160.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#10233a">Host: Program.cs, the composition root</text>
+<rect x="90" y="250" width="360" height="64" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="270.0" y="277.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">IPlaceOrder</text>
+<text x="270.0" y="295.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">port</text>
+<rect x="90" y="330" width="360" height="64" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="270.0" y="357.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">IOrderRepository</text>
+<text x="270.0" y="375.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">port</text>
+<rect x="90" y="410" width="360" height="64" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="270.0" y="437.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">IClock</text>
+<text x="270.0" y="455.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">port</text>
+<rect x="560" y="250" width="360" height="64" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="740.0" y="286.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">PlaceOrderHandler</text>
+<rect x="560" y="330" width="360" height="64" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="740.0" y="366.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">PostgresOrderRepository</text>
+<rect x="560" y="410" width="360" height="64" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="740.0" y="446.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">SystemClock</text>
+<text x="40" y="574" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">Tests build their own graph with fakes. Scope validation and a resolve-everything test catch wiring defects at startup.</text>
+</svg>

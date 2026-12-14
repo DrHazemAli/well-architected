@@ -1,0 +1,349 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "well-architected",
+  "owner": {
+    "name": "Hazem Ali"
+  },
+  "metadata": {
+    "description": "Engineering skills for coding agents covering software design, enterprise architecture, mission-critical systems, Microsoft Azure and Microsoft Foundry, languages, stacks and tooling.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "software-design",
+      "source": "./",
+      "description": "Architecture, design patterns, API, system, data and UX design.",
+      "version": "1.0.0",
+      "category": "software-design",
+      "strict": false,
+      "skills": [
+        "./skills/software-design/api-design",
+        "./skills/software-design/api-evolution",
+        "./skills/software-design/architecture-patterns",
+        "./skills/software-design/caching-strategies",
+        "./skills/software-design/clean-architecture",
+        "./skills/software-design/consistency-models",
+        "./skills/software-design/cqrs-read-models",
+        "./skills/software-design/data-design",
+        "./skills/software-design/data-partitioning",
+        "./skills/software-design/dependency-injection",
+        "./skills/software-design/design-patterns",
+        "./skills/software-design/distributed-systems-fundamentals",
+        "./skills/software-design/error-handling-design",
+        "./skills/software-design/event-driven-architecture",
+        "./skills/software-design/modular-architecture",
+        "./skills/software-design/modular-monolith-blueprint",
+        "./skills/software-design/multi-tenancy-architecture",
+        "./skills/software-design/reliable-messaging",
+        "./skills/software-design/request-pipeline-middleware",
+        "./skills/software-design/service-communication",
+        "./skills/software-design/system-design",
+        "./skills/software-design/tactical-domain-modeling",
+        "./skills/software-design/ux-principles"
+      ]
+    },
+    {
+      "name": "enterprise-architecture",
+      "source": "./",
+      "description": "Enterprise system design, governance, integration, identity, data platforms and modernization.",
+      "version": "1.0.0",
+      "category": "enterprise-architecture",
+      "strict": false,
+      "skills": [
+        "./skills/enterprise-architecture/architecture-governance",
+        "./skills/enterprise-architecture/data-platform-architecture",
+        "./skills/enterprise-architecture/enterprise-identity-access",
+        "./skills/enterprise-architecture/enterprise-integration-patterns",
+        "./skills/enterprise-architecture/legacy-modernization",
+        "./skills/enterprise-architecture/platform-engineering",
+        "./skills/enterprise-architecture/strategic-ddd",
+        "./skills/enterprise-architecture/threat-modeling-compliance"
+      ]
+    },
+    {
+      "name": "software-engineering",
+      "source": "./",
+      "description": "Code quality, testing, CI/CD, performance, security, reliability, docs and i18n.",
+      "version": "1.0.0",
+      "category": "software-engineering",
+      "strict": false,
+      "skills": [
+        "./skills/software-engineering/ai-application-security",
+        "./skills/software-engineering/authorization-design",
+        "./skills/software-engineering/background-jobs-scheduling",
+        "./skills/software-engineering/code-health-metrics",
+        "./skills/software-engineering/code-quality",
+        "./skills/software-engineering/commit-standards",
+        "./skills/software-engineering/concurrency",
+        "./skills/software-engineering/configuration-management",
+        "./skills/software-engineering/data-access-patterns",
+        "./skills/software-engineering/devops-cicd",
+        "./skills/software-engineering/documentation",
+        "./skills/software-engineering/http-payload-optimization",
+        "./skills/software-engineering/internationalization",
+        "./skills/software-engineering/memory-profiling",
+        "./skills/software-engineering/observability-engineering",
+        "./skills/software-engineering/performance-engineering",
+        "./skills/software-engineering/performance-optimization",
+        "./skills/software-engineering/privacy-engineering",
+        "./skills/software-engineering/release-versioning",
+        "./skills/software-engineering/reliability-engineering",
+        "./skills/software-engineering/requirements-clarification",
+        "./skills/software-engineering/resilience-patterns",
+        "./skills/software-engineering/reuse-and-compatibility",
+        "./skills/software-engineering/schema-migrations",
+        "./skills/software-engineering/security-practices",
+        "./skills/software-engineering/software-lifecycle",
+        "./skills/software-engineering/software-supply-chain",
+        "./skills/software-engineering/test-architecture",
+        "./skills/software-engineering/testing-strategies"
+      ]
+    },
+    {
+      "name": "cybersecurity",
+      "source": "./",
+      "description": "OWASP-grounded application, API, archive and agent security with deterministic checks.",
+      "version": "1.0.0",
+      "category": "cybersecurity",
+      "strict": false,
+      "skills": [
+        "./skills/cybersecurity/agentic-ai-red-teaming",
+        "./skills/cybersecurity/api-security",
+        "./skills/cybersecurity/compression-and-archive-security",
+        "./skills/cybersecurity/injection-defense",
+        "./skills/cybersecurity/owasp-top10-asvs"
+      ]
+    },
+    {
+      "name": "networking",
+      "source": "./",
+      "description": "Internal network design, addressing, segmentation, private connectivity and name resolution.",
+      "version": "1.0.0",
+      "category": "networking",
+      "strict": false,
+      "skills": [
+        "./skills/networking/internal-network-design"
+      ]
+    },
+    {
+      "name": "operations",
+      "source": "./",
+      "description": "DevOps delivery metrics, MLOps lifecycle and FinOps cost engineering with deterministic checks.",
+      "version": "1.0.0",
+      "category": "operations",
+      "strict": false,
+      "skills": [
+        "./skills/operations/devops-delivery-metrics",
+        "./skills/operations/finops-cost-engineering",
+        "./skills/operations/mlops-lifecycle"
+      ]
+    },
+    {
+      "name": "data-recovery",
+      "source": "./",
+      "description": "Restoring lost production data from backups, WAL and binary logs without downtime.",
+      "version": "1.0.0",
+      "category": "data-recovery",
+      "strict": false,
+      "skills": [
+        "./skills/data-recovery/live-db-deleted-rows-recovery"
+      ]
+    },
+    {
+      "name": "mission-critical",
+      "source": "./",
+      "description": "Designing, deploying and operating workloads that must stay up, grounded in Microsoft's mission-critical guidance.",
+      "version": "1.0.0",
+      "category": "mission-critical",
+      "strict": false,
+      "skills": [
+        "./skills/mission-critical/capacity-planning",
+        "./skills/mission-critical/global-traffic-routing",
+        "./skills/mission-critical/health-modeling",
+        "./skills/mission-critical/mission-critical-architecture",
+        "./skills/mission-critical/mission-critical-operations",
+        "./skills/mission-critical/multi-region-data",
+        "./skills/mission-critical/resilience-testing",
+        "./skills/mission-critical/zero-downtime-deployment"
+      ]
+    },
+    {
+      "name": "azure",
+      "source": "./",
+      "description": "Building on Azure the Well-Architected way, from landing zones to AI apps.",
+      "version": "1.0.0",
+      "category": "azure",
+      "strict": false,
+      "skills": [
+        "./skills/cloud/microsoft/azure/azure-ai-apps",
+        "./skills/cloud/microsoft/azure/azure-app-hosting",
+        "./skills/cloud/microsoft/azure/azure-data-services",
+        "./skills/cloud/microsoft/azure/azure-iac-bicep",
+        "./skills/cloud/microsoft/azure/azure-identity-security",
+        "./skills/cloud/microsoft/azure/azure-landing-zones",
+        "./skills/cloud/microsoft/azure/azure-messaging-integration",
+        "./skills/cloud/microsoft/azure/azure-observability",
+        "./skills/cloud/microsoft/azure/azure-well-architected"
+      ],
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/cloud/microsoft/azure/hooks/scripts/block_destructive_azure.py\"",
+                "timeout": 15
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "microsoft-foundry",
+      "source": "./",
+      "description": "Building, evaluating, securing and observing AI apps and agents on Microsoft Foundry.",
+      "version": "1.0.0",
+      "category": "microsoft-foundry",
+      "strict": false,
+      "skills": [
+        "./skills/cloud/microsoft/microsoft-foundry/foundry-agents",
+        "./skills/cloud/microsoft/microsoft-foundry/foundry-evaluation",
+        "./skills/cloud/microsoft/microsoft-foundry/foundry-models",
+        "./skills/cloud/microsoft/microsoft-foundry/foundry-observability",
+        "./skills/cloud/microsoft/microsoft-foundry/foundry-safety-guardrails"
+      ]
+    },
+    {
+      "name": "development-stacks",
+      "source": "./",
+      "description": "Frontend, backend, mobile, desktop, databases, cloud, AI/ML, real-time and IoT.",
+      "version": "1.0.0",
+      "category": "development-stacks",
+      "strict": false,
+      "skills": [
+        "./skills/development-stacks/ai-ml-integration",
+        "./skills/development-stacks/backend",
+        "./skills/development-stacks/cloud-platforms",
+        "./skills/development-stacks/database",
+        "./skills/development-stacks/edge-iot",
+        "./skills/development-stacks/frontend",
+        "./skills/development-stacks/kubernetes-workloads",
+        "./skills/development-stacks/mobile",
+        "./skills/development-stacks/realtime-systems"
+      ]
+    },
+    {
+      "name": "programming-languages",
+      "source": "./",
+      "description": "Idiomatic patterns for 12 languages.",
+      "version": "1.0.0",
+      "category": "programming-languages",
+      "strict": false,
+      "skills": [
+        "./skills/programming-languages/cpp",
+        "./skills/programming-languages/csharp-dotnet",
+        "./skills/programming-languages/go",
+        "./skills/programming-languages/java-kotlin",
+        "./skills/programming-languages/javascript-typescript",
+        "./skills/programming-languages/php",
+        "./skills/programming-languages/python",
+        "./skills/programming-languages/ruby",
+        "./skills/programming-languages/rust",
+        "./skills/programming-languages/shell-bash",
+        "./skills/programming-languages/sql",
+        "./skills/programming-languages/swift"
+      ]
+    },
+    {
+      "name": "domain-applications",
+      "source": "./",
+      "description": "E-commerce, SaaS, content, communication, developer tools and game development.",
+      "version": "1.0.0",
+      "category": "domain-applications",
+      "strict": false,
+      "skills": [
+        "./skills/domain-applications/application-patterns",
+        "./skills/domain-applications/communication-systems",
+        "./skills/domain-applications/content-platforms",
+        "./skills/domain-applications/desktop-apps",
+        "./skills/domain-applications/developer-tools",
+        "./skills/domain-applications/e-commerce",
+        "./skills/domain-applications/game-development",
+        "./skills/domain-applications/game-development/flame",
+        "./skills/domain-applications/game-development/flame/flame-core",
+        "./skills/domain-applications/game-development/flame/flame-systems",
+        "./skills/domain-applications/game-development/flame/flame-templates",
+        "./skills/domain-applications/saas-platforms"
+      ]
+    },
+    {
+      "name": "tools-integrations",
+      "source": "./",
+      "description": "Git, project management, dev environments, observability tooling, automation and Claude Code tooling.",
+      "version": "1.0.0",
+      "category": "tools-integrations",
+      "strict": false,
+      "skills": [
+        "./skills/tools-integrations/analyze-repo",
+        "./skills/tools-integrations/api-tools",
+        "./skills/tools-integrations/auto-dev-setup",
+        "./skills/tools-integrations/automation-scripts",
+        "./skills/tools-integrations/claude-code-plugin",
+        "./skills/tools-integrations/claude-code-sdk",
+        "./skills/tools-integrations/development-environment",
+        "./skills/tools-integrations/git-workflows",
+        "./skills/tools-integrations/husky",
+        "./skills/tools-integrations/monitoring-logging",
+        "./skills/tools-integrations/project-management",
+        "./skills/tools-integrations/skill-router"
+      ]
+    },
+    {
+      "name": "guardrails",
+      "source": "./",
+      "description": "Shared hooks: blocks likely secrets in edits, blocks destructive shell commands, formats edited files.",
+      "version": "1.0.0",
+      "category": "tooling",
+      "strict": false,
+      "skills": [],
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Write|Edit|MultiEdit",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/secret_scan.py\"",
+                "timeout": 15
+              }
+            ]
+          },
+          {
+            "matcher": "Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/block_risky_commands.py\"",
+                "timeout": 15
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "matcher": "Write|Edit|MultiEdit",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/format_on_edit.py\"",
+                "timeout": 60
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

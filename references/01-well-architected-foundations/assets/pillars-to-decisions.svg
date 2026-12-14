@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 620" width="1240" height="620" role="img" aria-label="Three published frameworks, one decision record">
+<defs>
+<marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6feb"/></marker>
+<marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+<marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+</defs>
+<rect x="0" y="0" width="1240" height="620" fill="#f8fafc"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#10233a">Three published frameworks, one decision record</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" fill="#4b5b70">The five shared concerns map across all three; the overlays (lens, design area, perspective) carry the workload-specific questions</text>
+<rect x="40" y="110" width="280" height="48" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="180.0" y="139.2" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">AWS: six pillars</text>
+<rect x="40" y="176" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="180.0" y="202.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Operational excellence</text>
+<rect x="40" y="228" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="180.0" y="254.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Security</text>
+<rect x="40" y="280" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="180.0" y="306.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Reliability</text>
+<rect x="40" y="332" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="180.0" y="358.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Performance efficiency</text>
+<rect x="40" y="384" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="180.0" y="410.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Cost optimization</text>
+<rect x="40" y="436" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="180.0" y="462.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Sustainability</text>
+<rect x="360" y="110" width="280" height="48" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="500.0" y="139.2" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Azure: five pillars</text>
+<rect x="360" y="176" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="500.0" y="202.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Reliability</text>
+<rect x="360" y="228" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="500.0" y="254.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Security</text>
+<rect x="360" y="280" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="500.0" y="306.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Cost optimization</text>
+<rect x="360" y="332" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="500.0" y="358.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Operational excellence</text>
+<rect x="360" y="384" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="500.0" y="410.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Performance efficiency</text>
+<rect x="680" y="110" width="280" height="48" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="820.0" y="139.2" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Google Cloud: six pillars</text>
+<rect x="680" y="176" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="820.0" y="202.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Security</text>
+<rect x="680" y="228" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="820.0" y="254.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Reliability</text>
+<rect x="680" y="280" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="820.0" y="306.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Performance</text>
+<rect x="680" y="332" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="820.0" y="358.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Cost</text>
+<rect x="680" y="384" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="820.0" y="410.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Operations</text>
+<rect x="680" y="436" width="280" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="820.0" y="462.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Sustainability</text>
+<rect x="990" y="190" width="210" height="220" rx="10" fill="#fdf3d7" stroke="#b45309" stroke-width="1.6"/>
+<text x="1095.0" y="268.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">Decision record</text>
+<text x="1095.0" y="286.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a"></text>
+<text x="1095.0" y="304.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">requirement, choice,</text>
+<text x="1095.0" y="322.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">trade accepted,</text>
+<text x="1095.0" y="340.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">revisit trigger</text>
+<text x="40" y="574" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">Each framework is a question bank. The review output is a decision record with a revisit trigger, not a score.</text>
+</svg>

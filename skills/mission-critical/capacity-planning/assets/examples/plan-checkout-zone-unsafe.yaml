@@ -1,0 +1,11 @@
+# The same service on 12 instances: 0.5 utilisation looks comfortable, but losing one zone
+# leaves 8 instances at 0.75, above the 0.7 the team set.
+name: checkout-api
+rate_per_s: 1200
+service_ms: 40
+workers_per_instance: 8
+instances: 12
+zones: 3
+max_utilisation: 0.7
+max_wait_ms: 5
+survive: zone

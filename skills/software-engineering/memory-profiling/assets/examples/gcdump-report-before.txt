@@ -1,0 +1,8 @@
+# Illustrative values in the layout of `dotnet-gcdump report invoicing-0900.gcdump` (heapstat report, largest types kept)
+          Size (Bytes) Count       Type
+        ============== =====       ====
+           48,210,000    602,000  System.String
+           21,400,000     95,000  System.Byte[]
+            9,600,000    200,000  Invoicing.Domain.InvoiceLine
+            6,400,000    100,000  System.Collections.Generic.Dictionary<System.String, Invoicing.Domain.Customer>
+            3,200,000     40,000  Invoicing.Domain.Customer

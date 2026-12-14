@@ -1,0 +1,7 @@
+# Invalid: GOMEMLIMIT takes whole numbers with B, KiB, MiB, GiB or TiB. The Go runtime itself
+# exits with "malformed GOMEMLIMIT" on "400MB" (checked with Go 1.24).
+name: pricing
+container_limit: 512Mi
+runtime: go
+env:
+  GOMEMLIMIT: 400MB

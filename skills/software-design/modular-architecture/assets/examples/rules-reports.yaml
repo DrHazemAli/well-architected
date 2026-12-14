@@ -1,0 +1,24 @@
+# Module rules for reports-py/. No rule is broken and there is no cycle, but notifications
+# (I=0.50) depends on reporting (I=0.60), a less stable module: a WARN by default, a FAIL with
+# --max-unstable-deps 0.
+root: reports-py
+modules:
+  - name: web
+    paths: ["app/web/**"]
+    namespaces: ["app.web"]
+  - name: notifications
+    paths: ["app/notifications/**"]
+    namespaces: ["app.notifications"]
+    forbid: [web]
+  - name: reporting
+    paths: ["app/reporting/**"]
+    namespaces: ["app.reporting"]
+    forbid: [web, notifications]
+  - name: orders
+    paths: ["app/orders/**"]
+    namespaces: ["app.orders"]
+    allow: [billing]
+  - name: billing
+    paths: ["app/billing/**"]
+    namespaces: ["app.billing"]
+    allow: []

@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "top10-review",
+      "script": "scripts/top10_review.py",
+      "summary": "Validates one OWASP Top 10:2025 and ASVS 5.0 system register: level 1-3, V1-V17 chapter coverage, A01-A10 exactly once, statuses, owners, evidence, accepted-risk approvers and review dates.",
+      "usage": "REGISTER [--min-chapters N] [--strict] [--json] [--report]",
+      "cases": [
+        {
+          "name": "a complete register passes",
+          "args": [
+            "assets/examples/register-complete.yaml"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: register-complete.yaml",
+            "10 controls",
+            "17 chapters",
+            "0 fail",
+            "0 warn"
+          ]
+        },
+        {
+          "name": "an incomplete register fails with named rules",
+          "args": [
+            "assets/examples/register-incomplete.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: register-incomplete.yaml",
+            "[invalid-level]",
+            "[duplicate-chapter]",
+            "[unknown-chapter]",
+            "[invalid-status]",
+            "[missing-owner]",
+            "[missing-evidence]",
+            "[accept-missing-approver]",
+            "[accept-missing-review-by]",
+            "[invalid-review-by]",
+            "[missing-evidence-file]",
+            "[duplicate-control]",
+            "[unknown-control]",
+            "[missing-control]"
+          ]
+        },
+        {
+          "name": "thin coverage warns but passes by default",
+          "args": [
+            "assets/examples/register-thin.yaml",
+            "--min-chapters",
+            "12"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: register-thin.yaml",
+            "[WARN] [thin-coverage]",
+            "0 fail",
+            "1 warn"
+          ]
+        },
+        {
+          "name": "--strict promotes thin coverage to a failure",
+          "args": [
+            "assets/examples/register-thin.yaml",
+            "--min-chapters",
+            "12",
+            "--strict"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: register-thin.yaml",
+            "[FAIL] [thin-coverage]",
+            "1 fail",
+            "0 warn"
+          ],
+          "stdout_not_contains": [
+            "[WARN] [thin-coverage]"
+          ]
+        },
+        {
+          "name": "malformed YAML is invalid input",
+          "args": [
+            "assets/examples/register-invalid.yaml"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "not valid YAML"
+          ]
+        },
+        {
+          "name": "a missing register is invalid input",
+          "args": [
+            "assets/examples/missing.yaml"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "does not exist"
+          ]
+        }
+      ]
+    }
+  ]
+}

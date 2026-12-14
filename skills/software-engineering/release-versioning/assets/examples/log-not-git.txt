@@ -1,0 +1,3 @@
+# Not a git log: no "commit <sha>" lines and no NUL separators (invalid input).
+just some notes
+without commits

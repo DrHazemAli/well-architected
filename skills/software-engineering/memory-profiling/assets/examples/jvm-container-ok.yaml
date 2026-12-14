@@ -1,0 +1,14 @@
+# orders-api on the JVM in a 1.5 GiB container. Every native pool has a ceiling, and 11% of the
+# limit stays free for malloc arenas, GC structures not modelled here, and spikes.
+name: orders-api
+container_limit: 1536Mi
+runtime: jvm
+jvm_options: >-
+  -XX:MaxRAMPercentage=55
+  -XX:MaxMetaspaceSize=160m
+  -XX:ReservedCodeCacheSize=96m
+  -XX:MaxDirectMemorySize=64m
+  -Xss1m
+threads: 150                 # peak live threads (from a thread dump or the JVM's thread count metric)
+overhead:
+  - {name: "native: malloc arenas and agent", size: 48Mi}   # measured: RSS minus the JVM pools above

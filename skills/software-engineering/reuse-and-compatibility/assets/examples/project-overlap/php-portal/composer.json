@@ -1,0 +1,11 @@
+{
+  "name": "example/portal",
+  "description": "Example for reuse_scan.py deps: Guzzle and Symfony HttpClient side by side.",
+  "require": {
+    "php": "^8.2",
+    "ext-json": "*",
+    "guzzlehttp/guzzle": "^7.8",
+    "symfony/http-client": "^7.1",
+    "monolog/monolog": "^3.6"
+  }
+}

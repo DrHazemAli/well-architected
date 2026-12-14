@@ -1,0 +1,12 @@
+# A scrape with bounded labels: route templates, a status class, no identifiers.
+# HELP orders_created_total Orders created.
+# TYPE orders_created_total counter
+orders_created_total{channel="web"} 1027
+orders_created_total{channel="mobile"} 311
+# HELP http_server_request_duration_seconds Request latency.
+# TYPE http_server_request_duration_seconds histogram
+http_server_request_duration_seconds_bucket{route="/orders/{id}",method="GET",le="0.1"} 812
+http_server_request_duration_seconds_bucket{route="/orders/{id}",method="GET",le="0.5"} 990
+http_server_request_duration_seconds_bucket{route="/orders/{id}",method="GET",le="+Inf"} 1000
+http_server_request_duration_seconds_sum{route="/orders/{id}",method="GET"} 61.2
+http_server_request_duration_seconds_count{route="/orders/{id}",method="GET"} 1000

@@ -1,0 +1,19 @@
+File: orders
+Build ID: 7ee2a76f59eaedbd389a91e75f59a2a2f29be955
+Type: inuse_space
+Time: 2026-12-13 15:09:13 UTC
+Showing nodes accounting for 6678.43kB, 100% of 6678.43kB total
+      flat  flat%   sum%        cum   cum%
+ 4623.43kB 69.23% 69.23%  4623.43kB 69.23%  main.(*sessionStore).put (inline)
+ 1542.01kB 23.09% 92.32%  1542.01kB 23.09%  main.(*priceCache).fill (inline)
+     513kB  7.68%   100%      513kB  7.68%  runtime.allocm
+         0     0%   100%  6165.43kB 92.32%  main.main
+         0     0%   100%  6165.43kB 92.32%  runtime.main
+         0     0%   100%      513kB  7.68%  runtime.mstart
+         0     0%   100%      513kB  7.68%  runtime.mstart0
+         0     0%   100%      513kB  7.68%  runtime.mstart1
+         0     0%   100%      513kB  7.68%  runtime.newm
+         0     0%   100%      513kB  7.68%  runtime.resetspinning
+         0     0%   100%      513kB  7.68%  runtime.schedule
+         0     0%   100%      513kB  7.68%  runtime.startm
+         0     0%   100%      513kB  7.68%  runtime.wakep

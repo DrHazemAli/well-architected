@@ -1,0 +1,10 @@
+{
+  "window": {
+    "from": "2026-01-01T00:00:00Z",
+    "to": "2026-01-31T00:00:00Z"
+  },
+  "deployments": [
+    {"id": "d1", "committed_at": "2026-01-02T09:00:00Z", "failed": false, "rework": false}
+  ],
+  "incidents": []
+}

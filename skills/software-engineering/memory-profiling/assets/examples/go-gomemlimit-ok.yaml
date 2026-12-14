@@ -1,0 +1,10 @@
+# Go service with a soft memory limit below the container limit. Memory the Go runtime does not
+# manage (the binary, cgo allocations) is declared separately.
+name: pricing
+container_limit: 512Mi
+runtime: go
+env:
+  GOMEMLIMIT: 400MiB
+overhead:
+  - {name: binary and shared libraries, size: 30Mi}
+  - {name: cgo (sqlite driver), size: 16Mi}

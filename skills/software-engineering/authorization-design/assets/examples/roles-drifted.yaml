@@ -1,0 +1,39 @@
+# The same service after a year of "quick fixes": a wildcard admin, a role cycle,
+# a typo in a grant, a user who can both create and approve, and a wrong expectation.
+name: invoicing-drifted
+permissions:
+  - invoice:read
+  - invoice:create
+  - invoice:approve
+  - invoice:void
+  - payment:read
+  - payment:execute
+  - report:export
+roles:
+  viewer:
+    grants: [invoice:read, payment:read]
+  clerk:
+    inherits: [viewer]
+    grants: [invoice:create, invoice:aprove]      # typo: grants nothing
+  approver:
+    inherits: [viewer, team-lead]                  # team-lead inherits approver: a cycle
+    grants: [invoice:approve]
+  team-lead:
+    inherits: [approver]
+    grants: [invoice:void]
+  admin:
+    grants: ["*"]
+  auditor:
+    grants: [invoice:read]
+users:
+  carol: [clerk, approver]                         # creates and approves her own invoices
+separation_of_duties:
+  - name: maker-checker
+    permissions: [invoice:create, invoice:approve]
+    exempt: [admin]                                # break-glass, reviewed monthly
+cases:
+  - {role: clerk, permission: invoice:create, expect: allow}
+  - {role: clerk, permission: invoice:approve, expect: allow, note: the typo hides this}
+  - {role: approver, permission: invoice:void, expect: deny, note: void should stay with clerks}
+  - {role: admin, permission: payment:execute, expect: allow}
+  - {user: carol, permission: invoice:approve, expect: allow}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "cqrs-check",
+      "script": "scripts/cqrs_check.py",
+      "summary": "Checks a CQRS manifest for read-only queries, declared events and read models, idempotency, rebuild and lag fields, and a one-way write-to-read dependency.",
+      "usage": "CQRS.yaml [--json]",
+      "cases": [
+        {"name": "a complete CQRS manifest passes", "args": ["assets/examples/cqrs-valid/cqrs.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 1 commands, 1 queries, 1 read models, 0 fail, 0 warn"]},
+        {"name": "a query that declares a write fails", "args": ["assets/examples/cqrs-query-writes/cqrs.yaml"],
+         "exit": 1, "stdout_contains": ["[FAIL] query-writes: src/modules/ordering/read/get-order-summary.ts:0"]},
+        {"name": "a write-model file importing a read model fails",
+         "args": ["assets/examples/cqrs-write-imports-read/cqrs.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] write-imports-read: src/modules/ordering/domain/order.ts:1"]},
+        {"name": "a read model sourcing an undeclared event fails",
+         "args": ["assets/examples/cqrs-unknown-event/cqrs.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] unknown-event: src/modules/ordering/read/order-summary.ts:0"]},
+        {"name": "a read model with no idempotency key is invalid input",
+         "args": ["assets/examples/cqrs-invalid.yaml"], "exit": 2,
+         "stderr_contains": ["idempotency_key must be a non-empty string"]}
+      ]
+    }
+  ]
+}

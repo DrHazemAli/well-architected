@@ -1,0 +1,5 @@
+# Invalid: the hour field is out of range (0-23).
+jobs:
+  - name: broken
+    schedule: "0 24 * * *"
+    time_zone: Etc/UTC

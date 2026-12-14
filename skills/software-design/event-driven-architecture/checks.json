@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "schema-compat",
+      "script": "scripts/schema_compat.py",
+      "summary": "Classifies the change between JSON Schema versions of an event as BACKWARD, FORWARD, FULL or NONE compatible and fails when it is weaker than the required mode.",
+      "usage": "OLD.json NEW.json [MORE.json ...] [--mode BACKWARD|FORWARD|FULL|NONE|*_TRANSITIVE] [--policy strict|lenient] [--json]",
+      "cases": [
+        {"name": "an optional field and a new enum value in a closed model are backward compatible",
+         "args": ["assets/examples/order-placed.v1.json", "assets/examples/order-placed.v2.json"], "exit": 0,
+         "stdout_contains": ["PASS: order-placed.v2.json is BACKWARD compatible", "optional property 'coupon_code' added (closed model)"]},
+        {"name": "the same change fails when FULL compatibility is required",
+         "args": ["assets/examples/order-placed.v1.json", "assets/examples/order-placed.v2.json", "--mode", "FULL"], "exit": 1,
+         "stdout_contains": ["FAIL: order-placed.v2.json is BACKWARD compatible", "required FULL"]},
+        {"name": "a renamed required field and a changed type are not compatible",
+         "args": ["assets/examples/order-placed.v2.json", "assets/examples/order-placed.v3-breaking.json"], "exit": 1,
+         "stdout_contains": ["is NONE compatible", "type changed: number -> string", "required property 'customer_id' removed"]},
+        {"name": "adding an optional field to an open model is forward only under the strict policy",
+         "args": ["assets/examples/customer-updated.v1.json", "assets/examples/customer-updated.v2.json"], "exit": 1,
+         "stdout_contains": ["is FORWARD compatible", "open model: old data may already carry it"]},
+        {"name": "the lenient policy treats the same change as fully compatible",
+         "args": ["assets/examples/customer-updated.v1.json", "assets/examples/customer-updated.v2.json", "--mode", "FULL", "--policy", "lenient"], "exit": 0,
+         "stdout_contains": ["PASS: customer-updated.v2.json is FULL compatible", "policy LENIENT"]},
+        {"name": "transitive mode compares the candidate with every earlier version",
+         "args": ["assets/examples/order-placed.v1.json", "assets/examples/order-placed.v2.json", "assets/examples/order-placed.v3-breaking.json", "--mode", "BACKWARD_TRANSITIVE"], "exit": 1,
+         "stdout_contains": ["with 2 earlier versions", "order-placed.v1.json -> order-placed.v3-breaking.json: NONE"]},
+        {"name": "a file that is not a schema is invalid input",
+         "args": ["assets/examples/order-placed.v1.json", "assets/examples/not-a-schema.json"], "exit": 2,
+         "stderr_contains": ["is not a JSON Schema"]}
+      ]
+    }
+  ]
+}

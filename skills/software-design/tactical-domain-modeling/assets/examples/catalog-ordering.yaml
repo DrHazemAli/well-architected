@@ -1,0 +1,64 @@
+# Ordering context: three aggregates that refer to each other only by id. Each command targets one
+# aggregate and raises only that aggregate's events; other aggregates react to those events.
+context: ordering
+value_objects: [Money, Address]            # shared, immutable, no identity
+aggregates:
+  - name: Order
+    id: OrderId
+    entities: [OrderLine]
+    fields:
+      buyer: BuyerId                         # another aggregate, by identity
+      lines: List<OrderLine>                 # own entity
+      shipTo: Address
+      status: OrderStatus
+    invariants:
+      - The order total equals the sum of its line totals.
+      - Lines cannot change after the order is paid.
+      - An order has at least one line before it can be placed.
+  - name: Buyer
+    id: BuyerId
+    entities: [PaymentMethod]
+    fields:
+      methods: List<PaymentMethod>
+    invariants:
+      - A buyer has at most one default payment method.
+  - name: Payment
+    id: PaymentId
+    fields:
+      order: OrderId
+      amount: Money
+    invariants:
+      - A payment is captured at most once.
+      - The captured amount never exceeds the authorized amount.
+commands:
+  - name: PlaceOrder
+    aggregate: Order
+    emits: [OrderPlaced]
+  - name: CancelOrder
+    aggregate: Order
+    emits: [OrderCancelled]
+  - name: MarkOrderPaid                      # sent by a handler of PaymentCaptured
+    aggregate: Order
+    emits: [OrderPaid]
+  - name: AddPaymentMethod
+    aggregate: Buyer
+    emits: [PaymentMethodAdded]
+  - name: CapturePayment
+    aggregate: Payment
+    emits: [PaymentCaptured]
+events:
+  - name: OrderPlaced
+    aggregate: Order
+    payload: {orderId: OrderId, buyerId: BuyerId, total: Money}
+  - name: OrderCancelled
+    aggregate: Order
+    payload: {orderId: OrderId}
+  - name: OrderPaid
+    aggregate: Order
+    payload: {orderId: OrderId, paymentId: PaymentId}
+  - name: PaymentMethodAdded
+    aggregate: Buyer
+    payload: {buyerId: BuyerId}
+  - name: PaymentCaptured
+    aggregate: Payment
+    payload: {paymentId: PaymentId, orderId: OrderId, amount: Money}

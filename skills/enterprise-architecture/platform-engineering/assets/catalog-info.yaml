@@ -1,0 +1,43 @@
+# Backstage catalog entities for one service and the API it provides.
+# Field names follow the Backstage descriptor format
+# (https://backstage.io/docs/features/software-catalog/descriptor-format).
+# spec.type, spec.lifecycle and spec.owner are required for a Component; spec.owner for an API.
+# Replace the example names; keep this file at the repository root.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders-service
+  description: Accepts and tracks customer orders.
+  tags:
+    - dotnet
+    - golden-path-http-service
+spec:
+  type: service
+  lifecycle: production
+  owner: team-orders
+  system: commerce
+  providesApis:
+    - orders-api
+  consumesApis:
+    - payments-api
+  dependsOn:
+    - resource:default/orders-db
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: orders-api
+  description: Create, read and cancel orders.
+spec:
+  type: openapi
+  lifecycle: production
+  owner: team-orders
+  system: commerce
+  definition: |
+    openapi: "3.0.3"
+    info:
+      title: Orders API
+      version: 1.4.0
+    servers:
+      - url: https://api.example.com/orders/v1
+    paths: {}

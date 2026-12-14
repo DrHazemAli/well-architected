@@ -1,0 +1,36 @@
+# Feature branch diff (git diff main...HEAD): a coupon branch in pricing.py, new shipping.py and refunds.py.
+diff --git a/app/pricing.py b/app/pricing.py
+index b882515..4e715ac 100644
+--- a/app/pricing.py
++++ b/app/pricing.py
+@@ -2,6 +2,10 @@ def subtotal(items):
+     return sum(i["price"] * i["qty"] for i in items)
+ 
+ 
+-def total(items, discount=0):
++def total(items, discount=0, coupon=None):
+     value = subtotal(items)
++    if coupon == "HALF":
++        value = value / 2
++    elif coupon is not None:
++        raise ValueError("unknown coupon")
+     return value - discount
+diff --git a/app/refunds.py b/app/refunds.py
+new file mode 100644
+index 0000000..0cdde9a
+--- /dev/null
++++ b/app/refunds.py
+@@ -0,0 +1,2 @@
++def refund(amount):
++    return -amount
+diff --git a/app/shipping.py b/app/shipping.py
+new file mode 100644
+index 0000000..897faa0
+--- /dev/null
++++ b/app/shipping.py
+@@ -0,0 +1,5 @@
++def shipping_cost(weight_kg):
++    # Flat fee up to 2 kg, then per kg.
++    if weight_kg <= 2:
++        return 5
++    return 5 + (weight_kg - 2) * 2

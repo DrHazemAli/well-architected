@@ -1,0 +1,11 @@
+{
+  "title": "CustomerUpdated v2",
+  "description": "Adds an optional loyalty_tier to the open model.",
+  "type": "object",
+  "required": ["customer_id"],
+  "properties": {
+    "customer_id": {"type": "string"},
+    "email": {"type": "string"},
+    "loyalty_tier": {"enum": ["silver", "gold"]}
+  }
+}

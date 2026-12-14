@@ -1,0 +1,5 @@
+# Ranges and bare names resolve to whatever is newest at install time.
+requests>=2.31
+pyyaml
+flask==3.0.3
+-r base.txt

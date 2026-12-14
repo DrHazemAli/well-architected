@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "flaky-report",
+      "script": "scripts/flaky_report.py",
+      "summary": "Reads JUnit XML from repeated runs and fails when tests both passed and failed (flaky); reports failure rates, consistently failing tests and the slowest tests.",
+      "usage": "RUN1.xml RUN2.xml [...] [--max-flaky N] [--top N] [--json]",
+      "cases": [
+        {"name": "a consistently failing test is broken, not flaky, and passes the flaky gate",
+         "args": ["assets/examples/junit-stable.xml", "assets/examples/junit-stable.xml"], "exit": 0,
+         "stdout_contains": ["PASS: 0 flaky tests across 2 runs", "1 consistently failing", "cart.LegacyTest::old_currency_format: failed 2/2"]},
+        {"name": "tests that passed and failed across three runs are flaky, ordered by failure rate",
+         "args": ["assets/examples/junit-run1.xml", "assets/examples/junit-run2.xml", "assets/examples/junit-run3.xml"], "exit": 1,
+         "stdout_contains": ["FAIL: 3 flaky tests across 3 runs (limit 0)", "cart.ClockTest::expires_at_midnight: failed 2/3 (67%)",
+                             "orders.CheckoutApiIT::returns_201_for_valid_cart: failed 1/3 (33%)",
+                             "3.433s  max 5.000s  orders.CheckoutApiIT::returns_201_for_valid_cart"],
+         "stdout_not_contains": ["eu_vat_rates: failed"]},
+        {"name": "a raised flaky budget passes", "args": ["assets/examples/junit-run1.xml", "assets/examples/junit-run2.xml",
+         "assets/examples/junit-run3.xml", "--max-flaky", "3", "--top", "1"], "exit": 0,
+         "stdout_contains": ["PASS: 3 flaky tests", "top 1"]},
+        {"name": "a non-JUnit file is invalid input", "args": ["assets/examples/junit-run1.xml", "assets/examples/not-junit.xml"],
+         "exit": 2, "stderr_contains": ["expected <testsuites> or <testsuite>"]}
+      ]
+    },
+    {
+      "id": "diff-coverage",
+      "script": "scripts/diff_coverage.py",
+      "summary": "Computes coverage of the lines a change adds from a Cobertura XML report and a unified diff, and fails under a minimum.",
+      "usage": "COVERAGE.xml CHANGE.diff [--min PCT] [--require GLOB ...] [--json]",
+      "cases": [
+        {"name": "changed lines covered at or above the minimum pass", "args": ["assets/examples/coverage-pricing.xml",
+         "assets/examples/change-pricing.diff", "--min", "75"], "exit": 0,
+         "stdout_contains": ["PASS: diff coverage 77.8% (7/9 changed lines, minimum 75%)", "app/pricing.py: 4/5 (80.0%) uncovered: 10",
+                             "app/refunds.py: not in coverage report"]},
+        {"name": "below the default 80% minimum fails and lists uncovered lines",
+         "args": ["assets/examples/coverage-pricing.xml", "assets/examples/change-pricing.diff"], "exit": 1,
+         "stdout_contains": ["FAIL: diff coverage 77.8%", "app/shipping.py: 3/4 (75.0%) uncovered: 5"]},
+        {"name": "a required file missing from the report counts as uncovered",
+         "args": ["assets/examples/coverage-pricing.xml", "assets/examples/change-pricing.diff", "--min", "75", "--require", "app/*.py"],
+         "exit": 1, "stdout_contains": ["FAIL: diff coverage 63.6% (7/11", "app/refunds.py: 0/2 (0.0%) uncovered: 1-2 [required file missing from report]"]},
+        {"name": "a file that is not a unified diff is invalid input",
+         "args": ["assets/examples/coverage-pricing.xml", "assets/examples/not-a-diff.txt"], "exit": 2,
+         "stderr_contains": ["not a unified diff"]},
+        {"name": "a JUnit file passed as coverage is invalid input",
+         "args": ["assets/examples/junit-run1.xml", "assets/examples/change-pricing.diff"], "exit": 2,
+         "stderr_contains": ["expected Cobertura <coverage>"]}
+      ]
+    }
+  ]
+}

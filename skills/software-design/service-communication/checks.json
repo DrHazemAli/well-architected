@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "call-graph-budget",
+      "script": "scripts/call_graph_budget.py",
+      "summary": "Computes critical-path latency, composite availability, depth and fan-out per entry point of a synchronous call graph, detects synchronous cycles, and fails on budget breaches.",
+      "usage": "GRAPH.yaml [--json]",
+      "cases": [
+        {"name": "parallel reads, an optional call and an async call stay within budget",
+         "args": ["assets/examples/graph-within-budget.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: product-page: 0 fail, 0 warn", "critical path 110 ms", "availability 99.7902%"],
+         "stdout_not_contains": ["[WARN] unused"]},
+        {"name": "a deep sequential checkout chain breaches latency, availability, depth and fan-out",
+         "args": ["assets/examples/graph-over-budget.yaml"], "exit": 1,
+         "stdout_contains": ["critical path 645 ms", "[FAIL] latency", "[FAIL] availability", "[FAIL] depth", "[FAIL] fan-out: checkout-api", "[WARN] timeout: checkout-api -> pricing", "[WARN] no-timeout: payments -> ledger"]},
+        {"name": "services that call each other synchronously fail as a cycle",
+         "args": ["assets/examples/graph-sync-cycle.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] sync-cycle: inventory, orders", "not costed"]},
+        {"name": "a call to an undescribed service is invalid input",
+         "args": ["assets/examples/graph-unknown-service.yaml"], "exit": 2,
+         "stderr_contains": ["calls 'search', which is not listed under services"]}
+      ]
+    }
+  ]
+}

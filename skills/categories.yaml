@@ -1,0 +1,49 @@
+# Single source of truth for categories and bundle plugins.
+# tools/repo/build_catalog.py reads this file and the SKILL.md frontmatter to generate
+# .claude-plugin/marketplace.json, CATALOG.md, and skills/index.json.
+# Paths are relative to skills/ and default to the category ID.
+categories:
+  - id: software-design
+    title: Software Design
+    description: Architecture, design patterns, API, system, data and UX design.
+  - id: enterprise-architecture
+    title: Enterprise Architecture
+    description: Enterprise system design, governance, integration, identity, data platforms and modernization.
+  - id: software-engineering
+    title: Software Engineering
+    description: Code quality, testing, CI/CD, performance, security, reliability, docs and i18n.
+  - id: cybersecurity
+    title: Cybersecurity
+    description: OWASP-grounded application, API, archive and agent security with deterministic checks.
+  - id: networking
+    title: Networking
+    description: Internal network design, addressing, segmentation, private connectivity and name resolution.
+  - id: operations
+    title: Operations & Cost
+    description: DevOps delivery metrics, MLOps lifecycle and FinOps cost engineering with deterministic checks.
+  - id: data-recovery
+    title: Data Recovery
+    description: Restoring lost production data from backups, WAL and binary logs without downtime.
+  - id: mission-critical
+    title: Mission-Critical Systems
+    description: Designing, deploying and operating workloads that must stay up, grounded in Microsoft's mission-critical guidance.
+  - id: azure
+    path: cloud/microsoft/azure
+    title: Microsoft Azure
+    description: Building on Azure the Well-Architected way, from landing zones to AI apps.
+  - id: microsoft-foundry
+    path: cloud/microsoft/microsoft-foundry
+    title: Microsoft Foundry
+    description: Building, evaluating, securing and observing AI apps and agents on Microsoft Foundry.
+  - id: development-stacks
+    title: Development Stacks
+    description: Frontend, backend, mobile, desktop, databases, cloud, AI/ML, real-time and IoT.
+  - id: programming-languages
+    title: Programming Languages
+    description: Idiomatic patterns for 12 languages.
+  - id: domain-applications
+    title: Domain Applications
+    description: E-commerce, SaaS, content, communication, developer tools and game development.
+  - id: tools-integrations
+    title: Tools & Integrations
+    description: Git, project management, dev environments, observability tooling, automation and Claude Code tooling.

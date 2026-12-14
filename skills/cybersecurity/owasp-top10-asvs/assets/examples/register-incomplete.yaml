@@ -1,0 +1,50 @@
+system: Payments API
+asvs:
+  level: 4
+  chapters:
+    - V1
+    - V1
+    - V18
+    - V2
+controls:
+  - id: A01
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A02
+    status: ignore
+    owner: app-security
+    evidence: register-evidence.md
+  - id: A03
+    status: mitigate
+    evidence: register-evidence.md
+  - id: A04
+    status: mitigate
+    owner: app-security
+  - id: A05
+    status: accept
+    owner: app-security
+  - id: A06
+    status: accept
+    owner: app-security
+    approver: CISO
+    review_by: "06/30/2026"
+  - id: A07
+    status: transfer
+    owner: app-security
+    evidence: missing.md
+  - id: A01
+    status: mitigate
+    owner: app-security
+    evidence: register-evidence.md
+  - id: A08
+    status: avoid
+    owner: app-security
+  - id: A09
+    status: mitigate
+    owner: app-security
+    evidence: register-evidence.md
+  - id: A11
+    status: mitigate
+    owner: app-security
+    evidence: register-evidence.md

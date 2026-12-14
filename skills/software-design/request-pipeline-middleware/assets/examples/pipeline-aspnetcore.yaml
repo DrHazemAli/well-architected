@@ -1,0 +1,25 @@
+# An ASP.NET Core API in the order of Microsoft's reference pipeline. List stages in the order
+# they run on the request (the order of the Use... calls in Program.cs), endpoint last.
+name: orders-api
+pipeline:
+  - name: UseExceptionHandler
+    role: exception-handling
+  - name: UseHsts
+    role: hsts
+  - name: UseHttpsRedirection
+    role: https-redirection
+  - name: UseRouting
+    role: routing
+  - name: UseRateLimiter
+    role: rate-limiting
+    scope: endpoint          # policies attached to endpoints, so it runs after routing
+  - name: UseCors
+    role: cors
+  - name: UseAuthentication
+    role: authentication
+  - name: UseAuthorization
+    role: authorization
+  - name: UseOutputCache
+    role: output-caching
+  - name: MapControllers
+    role: endpoint

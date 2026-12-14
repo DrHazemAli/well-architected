@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "injection-scan",
+      "script": "scripts/injection_scan.py",
+      "summary": "Scans Python, JS/TS, Java, C#, PHP, Go, C and Ruby source for SQL, shell, code, template, LDAP, deserialization, XSS and C memory-safety sinks, and requires a reason on every suppression.",
+      "usage": "PATH [PATH ...] [--strict] [--json] [--report]",
+      "cases": [
+        {
+          "name": "safe Python and TypeScript pass",
+          "args": [
+            "assets/examples/safe.py",
+            "assets/examples/safe.ts"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 2 files",
+            "0 fail",
+            "0 warn"
+          ]
+        },
+        {
+          "name": "vulnerable Python, TypeScript and C fail on their families",
+          "args": [
+            "assets/examples/vulnerable.py",
+            "assets/examples/vulnerable.ts",
+            "assets/examples/vulnerable.c"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: 3 files",
+            "[sql-injection]",
+            "[shell-injection]",
+            "[deserialization]",
+            "[xss]",
+            "[memory-safety]"
+          ]
+        },
+        {
+          "name": "a reasoned allow suppresses the html sink",
+          "args": [
+            "assets/examples/allow_with_reason.ts"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 1 files",
+            "0 fail",
+            "0 warn"
+          ]
+        },
+        {
+          "name": "a reason-free allow fails the suppression and the original rule",
+          "args": [
+            "assets/examples/allow_without_reason.py"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[suppression-without-reason]",
+            "[sql-injection]"
+          ]
+        },
+        {
+          "name": "a warning alone passes by default",
+          "args": [
+            "assets/examples/warning.ts"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 1 files, 0 fail, 1 warn",
+            "[WARN] [html-sink]"
+          ]
+        },
+        {
+          "name": "--strict promotes the warning to a failure",
+          "args": [
+            "assets/examples/warning.ts",
+            "--strict"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: 1 files, 1 fail, 0 warn",
+            "[FAIL] [html-sink]"
+          ],
+          "stdout_not_contains": [
+            "[WARN] [html-sink]"
+          ]
+        },
+        {
+          "name": "an unsupported extension is invalid input",
+          "args": [
+            "assets/examples/unsupported.txt"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "unsupported extension .txt"
+          ]
+        },
+        {
+          "name": "a missing path is invalid input",
+          "args": [
+            "assets/examples/missing.py"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "does not exist"
+          ]
+        }
+      ]
+    }
+  ]
+}

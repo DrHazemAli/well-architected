@@ -1,0 +1,15 @@
+{
+  "page": "/checkout",
+  "budgets": {
+    "headers_bytes": 2400,
+    "body_bytes": 150000,
+    "requests": 20,
+    "total_bytes": 600000
+  },
+  "routes": [
+    {"name": "document", "method": "GET", "headers_bytes": 800, "body_bytes": 90000, "compressed_body_bytes": 25000, "requests": 1, "compression": "brotli", "content_type": "text/html", "cache": "public", "static": true},
+    {"name": "app.js", "method": "GET", "headers_bytes": 400, "body_bytes": 50000, "compressed_body_bytes": 18000, "requests": 1, "compression": "brotli", "content_type": "application/javascript", "cache": "public", "static": true},
+    {"name": "api", "method": "POST", "headers_bytes": 600, "body_bytes": 20000, "compressed_body_bytes": 6000, "requests": 10, "compression": "brotli", "content_type": "application/json", "cache": "none", "static": false},
+    {"name": "image", "method": "GET", "headers_bytes": 300, "body_bytes": 60000, "requests": 1, "compression": "none", "content_type": "image/webp", "cache": "public", "static": true}
+  ]
+}

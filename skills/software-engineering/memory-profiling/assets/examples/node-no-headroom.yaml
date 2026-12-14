@@ -1,0 +1,8 @@
+# Node service whose old-space limit plus young generation and buffers uses the whole container.
+name: web-bff
+container_limit: 1Gi
+runtime: node
+node_options: "--max-old-space-size=896 --max-semi-space-size=16"
+overhead:
+  - {name: v8 new space and code, size: 64Mi}   # measured from process.memoryUsage() and heap stats
+  - {name: "buffers: arrayBuffers and external", size: 64Mi}

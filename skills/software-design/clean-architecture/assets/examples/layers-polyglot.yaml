@@ -1,0 +1,18 @@
+root: polyglot
+layers:
+  - name: domain
+    paths: ["src/**/domain/**"]
+    namespaces: ["shop.domain", "example.com/shop/domain"]
+    allow: [domain]
+  - name: application
+    paths: ["src/**/application/**"]
+    namespaces: ["shop.application", "example.com/shop/application"]
+    allow: [application, domain]
+  - name: infrastructure
+    paths: ["src/**/infrastructure/**"]
+    namespaces: ["shop.infrastructure", "example.com/shop/infrastructure"]
+    allow: [infrastructure, application, domain]
+  - name: interface
+    paths: ["src/**/interface/**"]
+    namespaces: ["shop.interface", "example.com/shop/interface"]
+    allow: [interface, application]

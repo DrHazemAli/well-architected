@@ -1,0 +1,16 @@
+# Starter API style guide for Spectral.
+# Extends the built-in OpenAPI ruleset and adds one organization rule.
+# Azure API Center's managed linting uses Spectral rulesets (default: spectral:oas);
+# the same file can run locally and in CI. Add rules one at a time and apply new
+# rules to new APIs before enforcing them on existing ones.
+extends: ["spectral:oas"]
+rules:
+  paths-kebab-case:
+    description: Paths should be kebab-case.
+    message: "{{property}} should be kebab-case (lower-case and separated with hyphens)"
+    severity: warn
+    given: $.paths[*]~
+    then:
+      function: pattern
+      functionOptions:
+        match: "^(\\/|[a-z0-9-.]+|{[a-zA-Z0-9_]+})+$"

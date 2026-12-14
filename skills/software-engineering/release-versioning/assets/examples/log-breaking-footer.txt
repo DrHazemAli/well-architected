@@ -1,0 +1,22 @@
+commit 6f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a
+Author: Release Bot <release-bot@example.com>
+Date:   Tue Mar 10 11:00:00 2026 +0000
+
+    refactor(api): rename customer fields
+
+    The customer resource now uses given_name and family_name.
+
+    BREAKING CHANGE: `first_name` and `last_name` are removed from GET /customers/{id}.
+    Reviewed-by: Platform Team
+
+commit 5e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f
+Author: Release Bot <release-bot@example.com>
+Date:   Mon Mar 9 15:30:00 2026 +0000
+
+    fix(api): return 404 for unknown customers
+
+commit 4d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e
+Author: Release Bot <release-bot@example.com>
+Date:   Mon Mar 9 14:00:00 2026 +0000
+
+    Update README

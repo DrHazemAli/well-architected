@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "openapi-diff",
+      "script": "scripts/openapi_diff.py",
+      "summary": "Classifies the changes between two OpenAPI 3.x documents as breaking, risky or additive, resolving local $refs.",
+      "usage": "OLD.yaml NEW.yaml [--allow RULE ...] [--allow-deprecated-removal] [--strict-enums] [--json]",
+      "cases": [
+        {"name": "additive changes and a renamed path variable pass",
+         "args": ["assets/examples/orders-v1.yaml", "assets/examples/orders-v1.5-additive.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: 0 breaking, 0 risky, 5 additive", "[INFO] added-optional-param: GET /orders query:customerId"],
+         "stdout_not_contains": ["removed-path", "new-required-param"]},
+        {"name": "the 2.0 draft fails on removals, type, auth, required and field changes",
+         "args": ["assets/examples/orders-v1.yaml", "assets/examples/orders-v2-breaking.yaml"], "exit": 1,
+         "stdout_contains": ["FAIL: 10 breaking", "[FAIL] removed-path: /orders/{id}/legacy-receipt", "[FAIL] changed-auth: GET /orders",
+                             "[FAIL] new-required-param: GET /orders query:limit", "[FAIL] new-required-field: POST /orders body application/json.currency",
+                             "[FAIL] type-changed: GET /orders/{id} 200 application/json.total", "[FAIL] removed-response-field",
+                             "[WARN] enum-value-added", "[WARN] removed-error-response", "[WARN] operation-id-changed"],
+         "stdout_not_contains": ["application/json.items[].next"]},
+        {"name": "deprecated removal allowed, strict enums turn response enum additions into failures",
+         "args": ["assets/examples/orders-v1.yaml", "assets/examples/orders-v2-breaking.yaml", "--allow-deprecated-removal", "--strict-enums"],
+         "exit": 1, "stdout_contains": ["[WARN] removed-path: /orders/{id}/legacy-receipt", "[FAIL] enum-value-added"]},
+        {"name": "comparing a document with itself passes with no changes",
+         "args": ["assets/examples/orders-v1.yaml", "assets/examples/orders-v1.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: 0 breaking, 0 risky, 0 additive"]},
+        {"name": "an external $ref is invalid input",
+         "args": ["assets/examples/orders-v1.yaml", "assets/examples/orders-external-ref.yaml"], "exit": 2,
+         "stderr_contains": ["external $ref", "bundle the document first"]},
+        {"name": "an unknown --allow rule is invalid input",
+         "args": ["assets/examples/orders-v1.yaml", "assets/examples/orders-v1.yaml", "--allow", "everything"], "exit": 2,
+         "stderr_contains": ["unknown rule(s) everything"]}
+      ]
+    }
+  ]
+}

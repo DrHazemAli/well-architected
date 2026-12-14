@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "migration-lint",
+      "script": "scripts/migration_lint.py",
+      "summary": "Flags SQL migration statements that lock busy PostgreSQL or MySQL tables, rewrite them, or break code that is still running.",
+      "usage": "PATH [PATH ...] [--dialect postgres|mysql] [--pg-version N] [--json]",
+      "cases": [
+        {
+          "name": "an expand/contract sequence with CONCURRENTLY, NOT VALID and a reasoned allow passes",
+          "args": [
+            "assets/examples/pg-expand-contract"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 5 file(s)",
+            "[ALLOW] drop-column",
+            "new tables (lock rules skipped): order_status_history"
+          ],
+          "stdout_not_contains": [
+            "[FAIL]"
+          ]
+        },
+        {
+          "name": "a naive PostgreSQL migration fails on locks, rewrites and renames",
+          "args": [
+            "assets/examples/pg-risky.sql"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] create-index-blocking",
+            "[FAIL] lock-timeout",
+            "[FAIL] add-column-rewrite",
+            "[FAIL] add-column-not-null",
+            "[FAIL] constraint-not-valid",
+            "[FAIL] alter-column-type",
+            "[FAIL] rename-column",
+            "[FAIL] set-not-null",
+            "[WARN] unbatched-backfill"
+          ]
+        },
+        {
+          "name": "before PostgreSQL 11 a constant default also rewrites the table",
+          "args": [
+            "assets/examples/pg-expand-contract",
+            "--pg-version",
+            "10"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] add-column-rewrite",
+            "before PostgreSQL 11"
+          ]
+        },
+        {
+          "name": "on PostgreSQL 11 a validated CHECK does not spare SET NOT NULL its scan",
+          "args": [
+            "assets/examples/pg-expand-contract",
+            "--pg-version",
+            "11"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] set-not-null",
+            "before PostgreSQL 12"
+          ],
+          "stdout_not_contains": [
+            "add-column-rewrite"
+          ]
+        },
+        {
+          "name": "CREATE INDEX CONCURRENTLY inside BEGIN fails",
+          "args": [
+            "assets/examples/pg-concurrently-in-transaction.sql"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] concurrently-in-transaction"
+          ],
+          "stdout_not_contains": [
+            "create-index-blocking"
+          ]
+        },
+        {
+          "name": "a suppression without a reason is itself a failure",
+          "args": [
+            "assets/examples/pg-allow-without-reason.sql"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] suppression-without-reason"
+          ]
+        },
+        {
+          "name": "MySQL online DDL with explicit ALGORITHM and LOCK passes",
+          "args": [
+            "--dialect",
+            "mysql",
+            "assets/examples/mysql-online.sql"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 1 file(s), 4 statement(s), mysql"
+          ]
+        },
+        {
+          "name": "MySQL type change, foreign key copy, rename and ALGORITHM=COPY fail",
+          "args": [
+            "--dialect",
+            "mysql",
+            "assets/examples/mysql-risky.sql"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] modify-column",
+            "[FAIL] add-foreign-key-copy",
+            "[FAIL] rename-column",
+            "[FAIL] blocking-algorithm",
+            "[FAIL] rename-table",
+            "[WARN] lock-timeout"
+          ]
+        },
+        {
+          "name": "an unterminated string literal is invalid input",
+          "args": [
+            "assets/examples/pg-unterminated.sql"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "unterminated ' quote"
+          ]
+        },
+        {
+          "name": "a missing path is invalid input",
+          "args": [
+            "assets/examples/does-not-exist.sql"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "does not exist"
+          ]
+        }
+      ]
+    }
+  ]
+}

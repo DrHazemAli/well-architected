@@ -1,0 +1,7 @@
+# the same process after 10,000 requests
+type,count,bytes
+audit_worker.py:18,19976,1922568
+audit_worker.py:26,8000,256000
+audit_worker.py:23,1743,55776
+audit_worker.py:8,4,371
+audit_worker.py:13,1,56

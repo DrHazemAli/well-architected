@@ -1,0 +1,43 @@
+# Azure Load Testing test configuration (starting point).
+# Keys follow Microsoft's "Test configuration YAML reference". Validate in a test resource
+# before using it as a pipeline gate. Replace all <placeholders>.
+version: v0.1
+testId: orders-peak-with-failover-share
+displayName: Orders - peak load incl. failover share
+description: Place-order and browse flows at peak, sized for one stamp lost
+testType: Locust                 # URL | JMX | Locust
+testPlan: locustfile.py
+engineInstances: 4
+configurationFiles:
+  - 'users.csv'
+
+# Generate load from more than one region (engine counts per region).
+regionalLoadTestConfig:
+  - region: <region-1>
+    engineInstances: 2
+  - region: <region-2>
+    engineInstances: 2
+
+# Fail criteria derived from flow SLOs. A named request can have its own criterion.
+failureCriteria:
+  - p95(response_time_ms) > 500
+  - percentage(error) > 1
+  - PlaceOrder: avg(latency) > 300
+
+# Stop early if the test or the target is badly broken (also limits cost).
+autoStop:
+  errorPercentage: 80
+  timeWindow: 60
+
+# Non-secret settings passed to the script.
+env:
+  - name: target_host
+    value: <staging-entry-hostname>
+
+# Secrets come from Key Vault references, never inline.
+secrets:
+  - name: test-user-password
+    value: https://<vault-name>.vault.azure.net/secrets/<secret-name>
+
+# Uncomment to inject engines into a virtual network for private endpoints.
+# subnetId: /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Network/virtualNetworks/<vnet>/subnets/<subnet>

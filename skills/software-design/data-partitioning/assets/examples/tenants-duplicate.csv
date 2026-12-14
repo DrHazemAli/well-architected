@@ -1,0 +1,5 @@
+# Invalid: tenant-002 appears twice; aggregate counts per key before running the tool.
+key,count
+tenant-001,1200
+tenant-002,800
+tenant-002,300

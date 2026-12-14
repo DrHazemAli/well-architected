@@ -1,0 +1,65 @@
+{
+  "properties": {
+    "displayName": "Require a data-classification tag on resource groups",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Denies or audits resource groups that do not carry a data-classification tag with an allowed value. Start with Audit and enforcement disabled in a test scope, then move to Deny.",
+    "metadata": {
+      "category": "Tags",
+      "version": "1.0.0"
+    },
+    "parameters": {
+      "tagName": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Tag name",
+          "description": "Name of the classification tag."
+        },
+        "defaultValue": "data-classification"
+      },
+      "allowedValues": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed classification values",
+          "description": "Values from the organization-wide classification scheme."
+        },
+        "defaultValue": [
+          "Public",
+          "General",
+          "Confidential",
+          "Highly Confidential"
+        ]
+      },
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit, Deny or Disabled."
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Resources/subscriptions/resourceGroups"
+          },
+          {
+            "field": "[concat('tags[', parameters('tagName'), ']')]",
+            "notIn": "[parameters('allowedValues')]"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

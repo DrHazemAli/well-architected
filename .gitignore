@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+internals/
+.venv/
+node_modules/
+*.tmp
+temp/
+dist/
+internal/
+.internal/
+*.internal.*
+*.local
+*.tgz
+.wa-cache/

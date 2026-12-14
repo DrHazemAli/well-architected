@@ -1,0 +1,23 @@
+File: orders
+Build ID: 7ee2a76f59eaedbd389a91e75f59a2a2f29be955
+Type: inuse_objects
+Time: 2026-12-13 15:09:13 UTC
+Showing nodes accounting for 20321, 100% of 20321 total
+      flat  flat%   sum%        cum   cum%
+     17416 85.70% 85.70%      17416 85.70%  main.(*sessionStore).put (inline)
+      2521 12.41% 98.11%       2521 12.41%  fmt.init.func1
+       256  1.26% 99.37%        256  1.26%  runtime.allocm
+       128  0.63%   100%        128  0.63%  main.(*priceCache).fill (inline)
+         0     0%   100%       2521 12.41%  fmt.Sprintf
+         0     0%   100%       2521 12.41%  fmt.newPrinter
+         0     0%   100%      20065 98.74%  main.main
+         0     0%   100%      20065 98.74%  runtime.main
+         0     0%   100%        256  1.26%  runtime.mstart
+         0     0%   100%        256  1.26%  runtime.mstart0
+         0     0%   100%        256  1.26%  runtime.mstart1
+         0     0%   100%        256  1.26%  runtime.newm
+         0     0%   100%        256  1.26%  runtime.resetspinning
+         0     0%   100%        256  1.26%  runtime.schedule
+         0     0%   100%        256  1.26%  runtime.startm
+         0     0%   100%        256  1.26%  runtime.wakep
+         0     0%   100%       2521 12.41%  sync.(*Pool).Get

@@ -1,0 +1,8 @@
+# Illustrative values in the same layout, six hours later at similar traffic (invoicing-1500.gcdump)
+          Size (Bytes) Count       Type
+        ============== =====       ====
+           49,050,000    611,000  System.String
+           21,900,000     97,000  System.Byte[]
+            9,700,000    202,000  Invoicing.Domain.InvoiceLine
+           58,400,000    912,000  System.Collections.Generic.Dictionary<System.String, Invoicing.Domain.Customer>
+            3,300,000     41,000  Invoicing.Domain.Customer

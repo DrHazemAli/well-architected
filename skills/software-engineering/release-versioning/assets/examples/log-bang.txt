@@ -1,0 +1,13 @@
+commit 3c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d
+Author: Release Bot <release-bot@example.com>
+Date:   Wed Mar 11 08:00:00 2026 +0000
+
+    feat(auth)!: require tokens issued after 2026-01-01
+
+commit 2b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c
+Author: Release Bot <release-bot@example.com>
+Date:   Tue Mar 10 18:00:00 2026 +0000
+
+    chore(deps): bump the test runner
+
+    This body mentions BREAKING CHANGE: inside a sentence, which is not a footer.

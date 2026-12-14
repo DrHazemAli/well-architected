@@ -1,0 +1,12 @@
+# checkout-api: 1,200 requests/s at peak, 40 ms of worker time each, 8 workers per instance,
+# spread evenly over 3 zones. 15 instances keep utilisation <= 0.7 even after a whole zone is lost.
+name: checkout-api
+rate_per_s: 1200
+service_ms: 40
+workers_per_instance: 8
+instances: 15
+zones: 3
+target_utilisation: 0.7
+max_utilisation: 0.7      # gate: also applies after the zone is lost
+max_wait_ms: 5            # gate: Erlang C mean queueing delay
+survive: zone

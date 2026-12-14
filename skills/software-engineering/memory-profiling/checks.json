@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "heap-diff",
+      "script": "scripts/heap_diff.py",
+      "summary": "Diffs two heap reports (jmap/jcmd histogram, pprof -top, dotnet-gcdump report or CSV) and gates on total and per-type growth.",
+      "usage": "BEFORE AFTER [--format auto|jmap|pprof|gcdump|csv] [--top N] [--max-growth PCT] [--max-type-growth SIZE] [--min-size SIZE] [--json]",
+      "cases": [
+        {
+          "name": "without a gate the leak is reported as a RESULT",
+          "args": [
+            "assets/examples/jmap-histo-before.txt",
+            "assets/examples/jmap-histo-after.txt",
+            "--top",
+            "5"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "RESULT: total 11.88 MiB -> 33.46 MiB (+181.8%",
+            "OrdersApp$Session  instances 5,000 -> 15,000"
+          ]
+        },
+        {
+          "name": "a per-type gate fails the JVM leak",
+          "args": [
+            "assets/examples/jmap-histo-before.txt",
+            "assets/examples/jmap-histo-after.txt",
+            "--max-type-growth",
+            "10MiB"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] type-growth: [B grew 20.29 MiB"
+          ]
+        },
+        {
+          "name": "a bounded cache passes both gates",
+          "args": [
+            "assets/examples/jmap-histo-steady-before.txt",
+            "assets/examples/jmap-histo-steady-after.txt",
+            "--max-growth",
+            "10",
+            "--max-type-growth",
+            "5MiB"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: total 11.89 MiB -> 11.84 MiB (-0.4%"
+          ]
+        },
+        {
+          "name": "Go allocation sites from pprof -top fail the total gate",
+          "args": [
+            "assets/examples/pprof-inuse-before.txt",
+            "assets/examples/pprof-inuse-after.txt",
+            "--max-growth",
+            "25"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[pprof inuse_space]",
+            "3.99 MiB     +88.3%  main.(*sessionStore).put",
+            "[FAIL] total-growth: total grew 53.4%"
+          ]
+        },
+        {
+          "name": "a dotnet-gcdump report finds the growing dictionary",
+          "args": [
+            "assets/examples/gcdump-report-before.txt",
+            "assets/examples/gcdump-report-after.txt",
+            "--max-type-growth",
+            "20MiB"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[gcdump]",
+            "[FAIL] type-growth: System.Collections.Generic.Dictionary<System.String, Invoicing.Domain.Customer> grew 49.59 MiB"
+          ]
+        },
+        {
+          "name": "tracemalloc CSV export diffs by source line",
+          "args": [
+            "assets/examples/tracemalloc-before.csv",
+            "assets/examples/tracemalloc-after.csv",
+            "--max-growth",
+            "100"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[csv]",
+            "audit_worker.py:18  instances 3,978 -> 19,976",
+            "[FAIL] total-growth"
+          ]
+        },
+        {
+          "name": "different pprof sample types are invalid input",
+          "args": [
+            "assets/examples/pprof-inuse-before.txt",
+            "assets/examples/pprof-objects-after.txt"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "pprof sample types differ (inuse_space vs inuse_objects)"
+          ]
+        },
+        {
+          "name": "different formats are invalid input",
+          "args": [
+            "assets/examples/jmap-histo-before.txt",
+            "assets/examples/tracemalloc-after.csv"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "different formats (jmap vs csv)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem-budget",
+      "script": "scripts/mem_budget.py",
+      "summary": "Checks that a JVM, Go, Node, .NET or other runtime's heap limit plus off-heap memory fits the container limit with headroom.",
+      "usage": "BUDGET.yaml [--min-headroom FRACTION] [--json]",
+      "cases": [
+        {
+          "name": "a fully budgeted JVM fits its container",
+          "args": [
+            "assets/examples/jvm-container-ok.yaml"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: orders-api (jvm): 1362.8 MiB of 1536.0 MiB, 11.3% free",
+            "MaxRAMPercentage 55% of 1536.0 MiB"
+          ]
+        },
+        {
+          "name": "MaxRAMPercentage=80 overflows a 1 GiB container",
+          "args": [
+            "assets/examples/jvm-container-oom.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] over-limit",
+            "[WARN] metaspace",
+            "[WARN] direct-memory",
+            "default maximum 240 MB"
+          ]
+        },
+        {
+          "name": "a percentage heap in a small container fails",
+          "args": [
+            "assets/examples/jvm-small-container.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] implicit-heap",
+            "set -Xmx explicitly"
+          ],
+          "stdout_not_contains": [
+            "over-limit",
+            "[FAIL] headroom"
+          ]
+        },
+        {
+          "name": "a stricter headroom fails the same JVM",
+          "args": [
+            "assets/examples/jvm-container-ok.yaml",
+            "--min-headroom",
+            "0.15"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] headroom: only 11.3% of the limit is free"
+          ]
+        },
+        {
+          "name": "Go with GOMEMLIMIT and declared cgo memory passes",
+          "args": [
+            "assets/examples/go-gomemlimit-ok.yaml"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: pricing (go): 446.0 MiB of 512.0 MiB",
+            "GOMEMLIMIT=400MiB (soft limit)"
+          ]
+        },
+        {
+          "name": "Go without GOMEMLIMIT fails",
+          "args": [
+            "assets/examples/go-no-limit.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] no-runtime-limit: go without GOMEMLIMIT"
+          ]
+        },
+        {
+          "name": "Node using the whole container fails on headroom",
+          "args": [
+            "assets/examples/node-no-headroom.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "v8 old space",
+            "896.0 MiB",
+            "[FAIL] headroom: only 0.0% of the limit is free"
+          ]
+        },
+        {
+          "name": ".NET container default is 75% of the limit",
+          "args": [
+            "assets/examples/dotnet-default-limit.yaml"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "768.0 MiB  container default: max(20 MB, 75% of limit)"
+          ]
+        },
+        {
+          "name": "a decimal unit for GOMEMLIMIT is invalid",
+          "args": [
+            "assets/examples/go-invalid-unit.yaml"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "GOMEMLIMIT: '400MB' is not a size"
+          ]
+        }
+      ]
+    }
+  ]
+}

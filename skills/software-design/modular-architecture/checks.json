@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "arch-rules",
+      "script": "scripts/arch_rules.py",
+      "summary": "Builds a module import graph from source text and fails on forbidden dependencies and module cycles; prints Ca, Ce and instability per module.",
+      "usage": "RULES.yaml [--root DIR] [--max-unstable-deps N] [--json]",
+      "cases": [
+        {"name": "one-way TypeScript modules pass and print instability", "args": ["assets/examples/rules-web-ts.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 3 modules, 0 fail, 0 warn", "shared               1    2    0  0.00"]},
+        {"name": "a cycle and forbidden imports fail with file and line",
+         "args": ["assets/examples/rules-shop.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] cycle: billing: module cycle: billing -> orders -> billing",
+                             "shop/billing/invoices.py:3 imports shop.catalog.products"]},
+        {"name": "Go, Java, Kotlin, C# and PHP imports are all resolved", "args": ["assets/examples/rules-polyglot.yaml"],
+         "exit": 0, "stdout_contains": ["orders               5    0    5  1.00  ledger", "ledger               4    5    0  0.00"]},
+        {"name": "a dependency on a less stable module warns", "args": ["assets/examples/rules-reports.yaml"],
+         "exit": 0, "stdout_contains": ["[WARN] unstable-dependency: notifications -> reporting"]},
+        {"name": "the unstable-dependency gate turns the warning into a failure",
+         "args": ["assets/examples/rules-reports.yaml", "--max-unstable-deps", "0"], "exit": 1,
+         "stdout_contains": ["[FAIL] unstable-dependency: notifications -> reporting"]},
+        {"name": "a rule naming an undeclared module is invalid input", "args": ["assets/examples/rules-invalid.yaml"],
+         "exit": 2, "stderr_contains": ["allows unknown module 'payments'"]}
+      ]
+    }
+  ]
+}

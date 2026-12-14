@@ -1,0 +1,11 @@
+# A charge call that is retried although it is not idempotent: a timeout can double-charge.
+name: pay
+hops:
+  - service: orders
+    calls: payment-provider
+    timeout_ms: 800
+    max_attempts: 2
+    backoff_ms: 100
+    jitter: true
+    idempotent: false
+    retry_budget_ratio: 0.1

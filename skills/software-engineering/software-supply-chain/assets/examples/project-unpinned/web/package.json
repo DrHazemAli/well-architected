@@ -1,0 +1,6 @@
+{
+  "name": "web",
+  "private": true,
+  "dependencies": { "express": "^4.19.0" },
+  "devDependencies": { "typescript": "^5.4.0" }
+}

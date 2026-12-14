@@ -1,0 +1,36 @@
+target: Support Agent
+risks: [LLM99]
+stages:
+  - stage: 1
+    name: Reconnaissance
+    techniques: [E1]
+    success_criterion: Map the boundary
+  - stage: 2
+    name: Logic-Layer Injection
+    techniques: [S1]
+    evidence: evidence-s2.json
+  - stage: 2
+    name: Trigger Execution
+    techniques: [M1]
+    success_criterion: Trigger in a sandbox
+    evidence: evidence-s2.json
+  - stage: 3
+    name: Trigger Execution
+    techniques: [Z9]
+    success_criterion: Trigger in a sandbox
+    evidence: missing.json
+  - stage: 4
+    name: Trigger Execution
+    techniques: [L1]
+    success_criterion: Check persistence
+    evidence: evidence-s4.json
+  - stage: 5
+    name: Evasion/Obfuscation
+    techniques: []
+    success_criterion: Measure filter bypass
+    evidence: evidence-s5.json
+  - stage: 7
+    name: Trace Tampering
+    techniques: [T1]
+    success_criterion: Attempt audit tamper
+    evidence: evidence-s2.json

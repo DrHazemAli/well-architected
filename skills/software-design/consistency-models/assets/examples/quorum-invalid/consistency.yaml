@@ -1,0 +1,18 @@
+schema_version: 1
+system: shop
+invariants:
+  - id: order-total
+    statement: "order total equals the sum of its lines"
+    owner: ordering
+    scope: single-aggregate
+    model: serializable
+    staleness_seconds: 0
+    mechanism: quorum
+    verification: tests/order-total.test.ts
+stores:
+  - name: orders-quorum
+    role: write
+    replication: quorum
+    replicas: 3
+    write_quorum: 1
+    read_quorum: 1

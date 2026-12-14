@@ -1,0 +1,6 @@
+# transfer(from, to) locks "from" then "to". transfer(a, b) and transfer(b, a) running at the
+# same time deadlock: two instances of one lock class taken in caller-chosen order.
+paths:
+  - name: transfer
+    where: payments/transfer.java:58
+    steps: [account, account]

@@ -1,0 +1,93 @@
+# Published contract, version 1.4.0 (OpenAPI 3.0). Baseline for the diff examples.
+openapi: 3.0.3
+info: {title: Orders API, version: 1.4.0}
+security:
+  - oauth: [orders.read]
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      parameters:
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/OrderStatus'}}
+        - {name: limit, in: query, schema: {type: integer, format: int32}}
+      responses:
+        '200':
+          description: A page of orders
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OrderPage'}
+    post:
+      operationId: createOrder
+      security:
+        - oauth: [orders.write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewOrder'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '422': {description: Validation failed}
+  /orders/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getOrder
+      responses:
+        '200':
+          description: One order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '404': {description: Not found}
+  /orders/{id}/legacy-receipt:
+    get:
+      operationId: getLegacyReceipt
+      deprecated: true
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: PDF receipt, content: {application/pdf: {schema: {type: string, format: binary}}}}
+components:
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/token
+          scopes: {orders.read: Read orders, orders.write: Create orders}
+  schemas:
+    OrderStatus: {type: string, enum: [pending, paid, shipped]}
+    NewOrder:
+      type: object
+      required: [customerId, lines]
+      properties:
+        customerId: {type: string}
+        lines: {type: array, items: {$ref: '#/components/schemas/Line'}}
+        note: {type: string}
+    Line:
+      type: object
+      required: [sku, qty]
+      properties:
+        sku: {type: string}
+        qty: {type: integer}
+    Order:
+      allOf:
+        - $ref: '#/components/schemas/NewOrder'
+        - type: object
+          required: [id, status, total]
+          properties:
+            id: {type: string}
+            status: {$ref: '#/components/schemas/OrderStatus'}
+            total: {type: number}
+            parent: {$ref: '#/components/schemas/Order'}   # recursive reference
+    OrderPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Order'}}
+        next: {type: string, nullable: true}

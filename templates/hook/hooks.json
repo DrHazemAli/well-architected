@@ -1,0 +1,17 @@
+{
+  "description": "One sentence: what this hook protects against or automates.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/path/to/hooks/scripts/your_hook.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

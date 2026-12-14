@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "api-authz-matrix",
+      "script": "scripts/api_authz_matrix.py",
+      "summary": "Validates an API authorization matrix: object scope, authentication, public reasons, public-write signatures, mass assignment against a sensitive-field policy, rate limits, duplicate endpoints, methods and versioning.",
+      "usage": "MATRIX [--strict] [--json] [--report]",
+      "cases": [
+        {
+          "name": "a safe orders matrix passes",
+          "args": ["assets/examples/orders-safe.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: orders-safe.yaml", "3 endpoints", "0 fail", "0 warn"]
+        },
+        {
+          "name": "a risky matrix fails on its named rules",
+          "args": ["assets/examples/orders-risky.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: orders-risky.yaml",
+            "[object-level-authz]",
+            "[mass-assignment]",
+            "[missing-rate-limit]",
+            "[duplicate-endpoint]",
+            "[public-write]",
+            "[invalid-method]",
+            "[WARN] [broad-scope]",
+            "[WARN] [unversioned-path]"
+          ]
+        },
+        {
+          "name": "a signed webhook passes with a warning",
+          "args": ["assets/examples/webhook-signed.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: webhook-signed.yaml", "[WARN] [signed-public-write]", "0 fail", "1 warn"]
+        },
+        {
+          "name": "--strict fails the signed public write",
+          "args": ["assets/examples/webhook-signed.yaml", "--strict"],
+          "exit": 1,
+          "stdout_contains": ["FAIL: webhook-signed.yaml", "[FAIL] [signed-public-write]", "1 fail", "0 warn"],
+          "stdout_not_contains": ["[WARN] [signed-public-write]"]
+        },
+        {
+          "name": "malformed YAML is invalid input",
+          "args": ["assets/examples/invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["not valid YAML"]
+        },
+        {
+          "name": "a missing matrix is invalid input",
+          "args": ["assets/examples/missing.yaml"],
+          "exit": 2,
+          "stderr_contains": ["does not exist"]
+        }
+      ]
+    }
+  ]
+}

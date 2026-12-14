@@ -1,0 +1,20 @@
+# Orders asks inventory for stock and inventory asks orders for open reservations, both
+# synchronously: a cycle. Each waits on the other, so one slow member stalls both.
+name: order-placement
+services:
+  gateway:
+    latency_ms: 5
+    availability: 0.9999
+    calls: [{to: orders, timeout_ms: 500}]
+  orders:
+    latency_ms: 20
+    availability: 0.999
+    calls: [{to: inventory, timeout_ms: 200}]
+  inventory:
+    latency_ms: 25
+    availability: 0.999
+    calls: [{to: orders, timeout_ms: 200}]
+entry_points:
+  - service: gateway
+    name: POST /orders
+    latency_budget_ms: 300

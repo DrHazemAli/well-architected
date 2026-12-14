@@ -1,0 +1,8 @@
+# Invalid: the second hop does not start where the first one ends.
+hops:
+  - service: web
+    calls: orders
+    timeout_ms: 1000
+  - service: payments
+    calls: ledger
+    timeout_ms: 100

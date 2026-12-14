@@ -1,0 +1,2754 @@
+{
+  "schema_version": 1,
+  "skills": [
+    {
+      "name": "api-design",
+      "description": "RESTful, GraphQL, gRPC, and API best practices",
+      "tags": [
+        "endpoint design",
+        "graphql",
+        "graphql schema",
+        "grpc",
+        "grpc service",
+        "openapi",
+        "rest",
+        "rest api",
+        "status codes",
+        "versioning",
+        "websocket"
+      ],
+      "path": "skills/software-design/api-design/SKILL.md",
+      "category": "software-design"
+    },
+    {
+      "name": "api-evolution",
+      "description": "Evolves HTTP APIs without breaking the clients that already depend on them: what counts as a breaking change in requests versus responses, additive-first design, tolerant readers, versioning strategies, deprecation and sunset with the Deprecation (RFC 9745) and Sunset (RFC 8594) headers, and consumer-driven contract tests, with a deterministic OpenAPI 3.x diff that classifies changes as breaking, risky or additive. Use when the user changes an existing API or OpenAPI spec, asks \"is this a breaking change\", plans v2 of an API, adds an enum value, removes a field or endpoint, deprecates or sunsets an endpoint, or sets up contract testing or a breaking change gate in CI.",
+      "tags": [
+        "api diff",
+        "api evolution",
+        "backward compatibility",
+        "breaking changes",
+        "consumer-driven contracts",
+        "deprecation",
+        "openapi",
+        "sunset",
+        "tolerant reader",
+        "versioning"
+      ],
+      "path": "skills/software-design/api-evolution/SKILL.md",
+      "checks": [
+        {
+          "id": "openapi-diff",
+          "script": "skills/software-design/api-evolution/scripts/openapi_diff.py",
+          "summary": "Classifies the changes between two OpenAPI 3.x documents as breaking, risky or additive, resolving local $refs.",
+          "usage": "OLD.yaml NEW.yaml [--allow RULE ...] [--allow-deprecated-removal] [--strict-enums] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "architecture-patterns",
+      "description": "Software architecture patterns and best practices",
+      "tags": [
+        "architecture",
+        "clean architecture",
+        "ddd",
+        "event-driven",
+        "hexagonal",
+        "microservices",
+        "monolith",
+        "monolithic",
+        "serverless"
+      ],
+      "path": "skills/software-design/architecture-patterns/SKILL.md",
+      "category": "software-design"
+    },
+    {
+      "name": "caching-strategies",
+      "description": "Designs and reviews application and HTTP caching: what to cache and where, cache-aside, read-through, write-through and write-behind, TTL choice from request rates, invalidation and its races, cache stampede protection (request coalescing, probabilistic early expiration), key and memory design, and HTTP caching with Cache-Control, validators and Vary, with a deterministic calculator for hit ratio, origin load, stampede size and memory. Use when the user adds Redis, Memcached or an in-process cache, picks a TTL, asks why the database still melts at expiry, mentions cache invalidation, thundering herd or cache stampede, stale data after writes, or sets Cache-Control or CDN caching headers.",
+      "tags": [
+        "cache stampede",
+        "cache-aside",
+        "cache-control",
+        "caching",
+        "http caching",
+        "invalidation",
+        "read-through",
+        "redis",
+        "request coalescing",
+        "thundering herd",
+        "ttl",
+        "write-behind",
+        "write-through"
+      ],
+      "path": "skills/software-design/caching-strategies/SKILL.md",
+      "checks": [
+        {
+          "id": "cache-calc",
+          "script": "skills/software-design/caching-strategies/scripts/cache_calc.py",
+          "summary": "Computes TTL-cache hit ratio, origin load, stampede size and memory from request rates, and gates on them.",
+          "usage": "PROFILE.yaml | --rate R --ttl S [--refill-ms MS] [--keys N] [--value-bytes B] [--coalesce] [--min-hit-ratio X] [--max-origin-rps X] [--max-stampede X] [--max-memory-mb X] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "clean-architecture",
+      "description": "Designs and checks the dependency rule inside a service or module: domain, application, infrastructure and interface layers, ports and adapters, DTO boundaries, the composition root, transaction seams and error mapping, with a deterministic checker that scans TypeScript, JavaScript, Python, Go, Rust, Java/Kotlin and C# imports for inward violations. Use when the user asks where a DTO, repository port, mapper or composition root belongs, reviews a clean/hexagonal/onion structure, fixes a domain import of ORM or framework code, or wants a CI architecture test for layer dependencies.",
+      "tags": [
+        "DTOs",
+        "architecture tests",
+        "clean architecture",
+        "composition root",
+        "dependency rule",
+        "hexagonal architecture",
+        "import rules",
+        "layers",
+        "ports and adapters",
+        "repository ports"
+      ],
+      "path": "skills/software-design/clean-architecture/SKILL.md",
+      "checks": [
+        {
+          "id": "layer-rules",
+          "script": "skills/software-design/clean-architecture/scripts/layer_rules.py",
+          "summary": "Fails imports that point from an inner layer to an outer layer, framework imports in domain, DTO-to-entity leaks and layer cycles, across eight source ecosystems.",
+          "usage": "RULES.yaml [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "consistency-models",
+      "description": "Chooses and checks the consistency model for each business invariant: linearizability, serializability, strict serializability, snapshot isolation, causal consistency, read-your-writes, monotonic reads, bounded staleness and eventual consistency, mapped to transactions, replication, quorums, sessions, sagas, outbox and conflict resolution, with a deterministic checker for a consistency.yaml manifest. Use when the user asks whether a read can be stale, which isolation level or quorum to use, how to keep data consistent across services, how to resolve conflicts, or why a replica or cache returns old data.",
+      "tags": [
+        "CAP",
+        "PACELC",
+        "bounded staleness",
+        "causal consistency",
+        "conflict resolution",
+        "consistency models",
+        "eventual consistency",
+        "linearizability",
+        "monotonic reads",
+        "outbox",
+        "quorum",
+        "read-your-writes",
+        "saga",
+        "serializability",
+        "snapshot isolation",
+        "strict serializability"
+      ],
+      "path": "skills/software-design/consistency-models/SKILL.md",
+      "checks": [
+        {
+          "id": "consistency-check",
+          "script": "skills/software-design/consistency-models/scripts/consistency_check.py",
+          "summary": "Checks a consistency manifest for a named model per invariant, strong/async read conflicts, eventual conflict and repair evidence, quorum overlap, cross-service strong claims and cache invalidation.",
+          "usage": "CONSISTENCY.yaml [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "cqrs-read-models",
+      "description": "Decides and checks command/query responsibility segregation and read models without cargo-culting: command and query contracts, write model versus derived read model, projections, eventual consistency, idempotency, rebuilds, lag and the boundary between CQRS and event sourcing, with a deterministic checker for a cqrs.yaml manifest and source imports. Use when the user asks whether to add CQRS, how to model a read model or projection, why a query handler writes, how to rebuild a projection, how to make a projector idempotent, or how to keep the write model independent of the read side.",
+      "tags": [
+        "CQRS",
+        "command query responsibility segregation",
+        "event sourcing",
+        "eventual consistency",
+        "idempotency",
+        "projections",
+        "read models",
+        "rebuild",
+        "write model"
+      ],
+      "path": "skills/software-design/cqrs-read-models/SKILL.md",
+      "checks": [
+        {
+          "id": "cqrs-check",
+          "script": "skills/software-design/cqrs-read-models/scripts/cqrs_check.py",
+          "summary": "Checks a CQRS manifest for read-only queries, declared events and read models, idempotency, rebuild and lag fields, and a one-way write-to-read dependency.",
+          "usage": "CQRS.yaml [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "data-design",
+      "description": "Data modeling, schema design, and data architecture",
+      "tags": [
+        "data model",
+        "data-governance",
+        "data-modeling",
+        "denormalization",
+        "entity relationship",
+        "etl",
+        "normalization",
+        "schema",
+        "star schema"
+      ],
+      "path": "skills/software-design/data-design/SKILL.md",
+      "category": "software-design"
+    },
+    {
+      "name": "data-partitioning",
+      "description": "Designs how data and load are split across partitions, shards or nodes: horizontal, vertical and functional partitioning, choosing a partition key from real access patterns, hash, range, directory and consistent-hash schemes, hot keys and tenant skew, rebalancing and resharding, and cross-partition queries and transactions, with a deterministic simulator that replays real key counts through hash-mod or consistent hashing to report per-partition load, skew, hot keys and keys moved on resize. Use when the user asks how to shard a database, pick a partition or shard key, fix a hot partition, noisy tenant or uneven shards, compare hash and range partitioning, use consistent hashing or virtual nodes, add shards without moving everything, or plan Cosmos DB, Kafka, Cassandra or DynamoDB partition keys.",
+      "tags": [
+        "consistent hashing",
+        "hot partition",
+        "multi-tenant",
+        "partition key",
+        "partitioning",
+        "rebalancing",
+        "scalability",
+        "sharding",
+        "skew",
+        "virtual nodes"
+      ],
+      "path": "skills/software-design/data-partitioning/SKILL.md",
+      "checks": [
+        {
+          "id": "shard-skew",
+          "script": "skills/software-design/data-partitioning/scripts/shard_skew.py",
+          "summary": "Simulates hash-mod or consistent-hash partitioning on real key counts and reports per-partition load, max/mean skew, hot keys and keys moved on resize.",
+          "usage": "KEYS.csv --partitions N [--scheme hash-mod|ring] [--vnodes V] [--resize M] [--max-skew R] [--top K] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "dependency-injection",
+      "description": "Designs and reviews dependency injection: constructor injection, a single composition root, service lifetimes (singleton, scoped, transient), captive dependencies, dependency cycles, duplicate registrations and the service-locator anti-pattern, with a deterministic linter for registration manifests and a scanner for container look-ups in application code. Use when the user registers services in a DI container (.NET IServiceCollection, Laravel service container, Spring, NestJS, InversifyJS), asks AddScoped vs AddSingleton vs AddTransient, sees \"Cannot consume scoped service from singleton\", state leaking between requests, a circular dependency error, or GetService/app()/getBean calls spread through the code.",
+      "tags": [
+        "captive dependency",
+        "composition root",
+        "constructor injection",
+        "dependency injection",
+        "ioc container",
+        "scoped",
+        "service lifetimes",
+        "service locator",
+        "singleton",
+        "transient"
+      ],
+      "path": "skills/software-design/dependency-injection/SKILL.md",
+      "checks": [
+        {
+          "id": "di-lint",
+          "script": "skills/software-design/dependency-injection/scripts/di_lint.py",
+          "summary": "Finds captive dependencies, cycles, unregistered and duplicate registrations in a DI manifest, and service-locator calls in source.",
+          "usage": "manifest REGISTRATIONS.yaml [--json] | locator PATH... [--allow GLOB] [--no-default-allow] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "design-patterns",
+      "description": "Classic and modern software design patterns",
+      "tags": [
+        "adapter",
+        "behavioral",
+        "creational",
+        "decorator",
+        "factory",
+        "functional",
+        "gang of four",
+        "gang-of-four",
+        "observer",
+        "patterns",
+        "strategy",
+        "structural"
+      ],
+      "path": "skills/software-design/design-patterns/SKILL.md",
+      "category": "software-design"
+    },
+    {
+      "name": "distributed-systems-fundamentals",
+      "description": "Explains and applies the fundamentals that every multi-node design depends on: partial failure and timeouts, replication with read and write quorums (N, R, W), consistency models, physical versus logical clocks (Lamport, vector), ordering, idempotency and deduplication, leases and fencing tokens, and majority consensus (Raft, Paxos) at the concept level, with a deterministic calculator that checks quorum overlap and failure tolerance. Use when the user asks about quorums, \"R + W > N\", replication factor, consistency levels such as QUORUM or ONE, stale reads, split brain, clock skew, last-write-wins, Lamport or vector clocks, exactly-once, idempotency, leader election or consensus, or why a distributed system lost or duplicated data.",
+      "tags": [
+        "clocks",
+        "consensus",
+        "consistency",
+        "distributed systems",
+        "fencing token",
+        "idempotency",
+        "lamport clock",
+        "ordering",
+        "quorum",
+        "raft",
+        "replication",
+        "vector clock"
+      ],
+      "path": "skills/software-design/distributed-systems-fundamentals/SKILL.md",
+      "checks": [
+        {
+          "id": "quorum-calc",
+          "script": "skills/software-design/distributed-systems-fundamentals/scripts/quorum_calc.py",
+          "summary": "Checks replica quorum settings (N, R, W, failure domains) against declared consistency and fault-tolerance requirements.",
+          "usage": "STORES.yaml [--json] | --n N --r R --w W [--domains a=1,b=1] [--require RULE] [--tolerate-node-failures K] [--tolerate-domain-failures K] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "error-handling-design",
+      "description": "Designs how a system fails: which errors are expected and which are bugs, where exceptions are caught, how errors keep their cause while crossing layers, and what clients receive, using RFC 9457 Problem Details (application/problem+json) as the HTTP error contract. Ships a deterministic checker that validates captured error responses against RFC 9457 and scans Python, JavaScript, TypeScript, Java, Kotlin, C#, Go and PHP source for swallowed exceptions (empty catch blocks, except: pass, .catch(() => {}), empty err checks). Use when the user designs API error responses, asks about Problem Details or RFC 7807/9457, sees stack traces in API responses, inconsistent error formats, errors that vanish silently, empty catch blocks, or asks how to structure exceptions and error codes.",
+      "tags": [
+        "api errors",
+        "application/problem+json",
+        "empty catch",
+        "error handling",
+        "error wrapping",
+        "exceptions",
+        "problem details",
+        "rfc 7807",
+        "rfc 9457",
+        "swallowed exceptions"
+      ],
+      "path": "skills/software-design/error-handling-design/SKILL.md",
+      "checks": [
+        {
+          "id": "error-contract",
+          "script": "skills/software-design/error-handling-design/scripts/error_contract.py",
+          "summary": "Validates captured error responses against RFC 9457 Problem Details, and scans source for swallowed exceptions.",
+          "usage": "problems SAMPLES.yaml [--require MEMBER] [--json] | scan PATH... [--marker TEXT] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "event-driven-architecture",
+      "description": "Designs event-driven systems: choosing events versus commands, publish-subscribe versus event streaming, notification versus state-carrying payloads, event envelopes (CloudEvents), naming, keys and ordering, consumer independence, and schema evolution with explicit compatibility modes, with a deterministic checker that classifies JSON Schema changes as BACKWARD, FORWARD, FULL or NONE compatible using Confluent Schema Registry's definitions. Use when the user designs domain or integration events, asks whether a schema change is breaking, mentions Kafka, Event Hubs, Event Grid, Schema Registry, Avro or JSON Schema compatibility, \"backward compatible\", event versioning, event sourcing versus event notification, or pub/sub topics.",
+      "tags": [
+        "cloudevents",
+        "compatibility",
+        "event streaming",
+        "event-driven",
+        "events",
+        "json schema",
+        "kafka",
+        "pub/sub",
+        "schema evolution",
+        "schema registry"
+      ],
+      "path": "skills/software-design/event-driven-architecture/SKILL.md",
+      "checks": [
+        {
+          "id": "schema-compat",
+          "script": "skills/software-design/event-driven-architecture/scripts/schema_compat.py",
+          "summary": "Classifies the change between JSON Schema versions of an event as BACKWARD, FORWARD, FULL or NONE compatible and fails when it is weaker than the required mode.",
+          "usage": "OLD.json NEW.json [MORE.json ...] [--mode BACKWARD|FORWARD|FULL|NONE|*_TRANSITIVE] [--policy strict|lenient] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "modular-architecture",
+      "description": "Designs and enforces module boundaries inside one codebase (a modular monolith or a large service): modules with a small public surface, an allowlist of dependencies per module, no module cycles, and dependencies that point toward stable code, with a deterministic checker that builds the import graph from Python, TypeScript/JavaScript, Go, Java/Kotlin, C# and PHP source and prints Robert C. Martin's afferent/efferent coupling and instability per module. Use when the user asks to split a monolith into modules, enforce layering or \"architecture rules\" in CI, untangle circular imports between packages, set up ArchUnit/dependency-cruiser style checks, or asks which module is too coupled or unstable.",
+      "tags": [
+        "afferent",
+        "coupling",
+        "cyclic dependencies",
+        "dependency rules",
+        "efferent",
+        "import graph",
+        "instability",
+        "layering",
+        "modular monolith",
+        "module boundaries"
+      ],
+      "path": "skills/software-design/modular-architecture/SKILL.md",
+      "checks": [
+        {
+          "id": "arch-rules",
+          "script": "skills/software-design/modular-architecture/scripts/arch_rules.py",
+          "summary": "Builds a module import graph from source text and fails on forbidden dependencies and module cycles; prints Ca, Ce and instability per module.",
+          "usage": "RULES.yaml [--root DIR] [--max-unstable-deps N] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "modular-monolith-blueprint",
+      "description": "Designs and checks a modular monolith on one deployable: module public APIs, layers inside each module, shared-kernel governance, schema ownership, transaction boundaries, cross-module calls and evolution to services, with a deterministic checker for a blueprint.yaml and repository tree. Use when the user asks how to structure a modular monolith, where a module boundary or public API belongs, whether shared code is a kernel, how modules may call each other, how to keep one deployable from becoming a distributed monolith, or how to scaffold a new service by project type.",
+      "tags": [
+        "blueprint",
+        "composition root",
+        "cross-module calls",
+        "integration events",
+        "modular monolith",
+        "module boundaries",
+        "project structure",
+        "public API",
+        "schema ownership",
+        "shared kernel"
+      ],
+      "path": "skills/software-design/modular-monolith-blueprint/SKILL.md",
+      "checks": [
+        {
+          "id": "blueprint-check",
+          "script": "skills/software-design/modular-monolith-blueprint/scripts/blueprint_check.py",
+          "summary": "Checks a modular-monolith blueprint against the tree: module API entries, layer folders, deep imports, module cycles, shared-code leaks and foreign schema writes.",
+          "usage": "BLUEPRINT.yaml [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "multi-tenancy-architecture",
+      "description": "Designs and reviews multitenant SaaS architectures: choosing silo, pool or bridge per tier and per component, tenant identity and context propagation, data isolation (database, schema or row per tenant, PostgreSQL row-level security), noisy-neighbour controls (per-tenant rate limits, quotas, metrics), tenant-aware caching, onboarding and tier upgrades, with a deterministic checker that finds SQL touching tenant-scoped tables without a tenant predicate and validates a tenancy model file. Use when the user builds a SaaS or B2B platform, asks \"database per tenant or shared tables\", adds tenant_id columns or row-level security, worries about cross-tenant data leaks or noisy neighbours, or designs pricing tiers with different isolation.",
+      "tags": [
+        "bridge",
+        "deployment stamps",
+        "multi-tenancy",
+        "noisy neighbor",
+        "pool",
+        "row-level security",
+        "saas",
+        "silo",
+        "tenant context",
+        "tenant isolation",
+        "tiers"
+      ],
+      "path": "skills/software-design/multi-tenancy-architecture/SKILL.md",
+      "checks": [
+        {
+          "id": "tenant-scope-check",
+          "script": "skills/software-design/multi-tenancy-architecture/scripts/tenant_scope_check.py",
+          "summary": "Flags SQL (in .sql files and source string literals) that reads or writes tenant-scoped tables without binding the tenant column, and validates a silo/pool/bridge tenancy model.",
+          "usage": "--config TENANCY.yaml PATH [PATH ...] | --model MODEL.yaml [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "reliable-messaging",
+      "description": "Designs and reviews asynchronous messaging that neither loses nor double-applies work: at-least-once delivery with idempotent consumers, the transactional outbox, the inbox (dedupe marker in the same transaction as the effect), dead-letter queues and poison messages, ordering, and sagas built from compensable, pivot and retryable steps, with a deterministic checker for saga step order and outbox/inbox declarations. Use when the user designs a saga or distributed transaction, asks about compensation, \"dual write\", outbox or inbox, duplicate or lost messages, exactly-once, idempotent consumers, dead-letter queues, poison messages or message retries.",
+      "tags": [
+        "at-least-once",
+        "compensation",
+        "dead-letter queue",
+        "distributed transactions",
+        "idempotent consumer",
+        "inbox",
+        "messaging",
+        "outbox",
+        "poison message",
+        "saga"
+      ],
+      "path": "skills/software-design/reliable-messaging/SKILL.md",
+      "checks": [
+        {
+          "id": "saga-check",
+          "script": "skills/software-design/reliable-messaging/scripts/saga_check.py",
+          "summary": "Validates saga step order (compensable, pivot, retryable), compensations, idempotency, and outbox/inbox/dead-letter declarations.",
+          "usage": "SAGA.yaml [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "request-pipeline-middleware",
+      "description": "Designs and reviews HTTP request pipelines built from middleware, filters or interceptors: where exception handling, HTTPS, static files, routing, CORS, authentication, authorization, rate limiting, caching, compression and session belong, what short-circuits, and how to write a middleware that wraps the rest, with a deterministic checker that validates stage order by role against the ASP.NET Core reference order. Use when the user adds or reorders middleware (ASP.NET Core Use..., Express app.use, Laravel middleware, Go http.Handler wrappers, Spring filters), sees CORS errors only on authenticated calls, a 500 page with no error body, authorization that never runs, rate limits that ignore endpoint policies, or asks \"what order should my middleware be in\".",
+      "tags": [
+        "authentication",
+        "authorization",
+        "cors",
+        "exception handling",
+        "filters",
+        "interceptors",
+        "middleware",
+        "middleware order",
+        "rate limiting",
+        "request pipeline"
+      ],
+      "path": "skills/software-design/request-pipeline-middleware/SKILL.md",
+      "checks": [
+        {
+          "id": "pipeline-order",
+          "script": "skills/software-design/request-pipeline-middleware/scripts/pipeline_order.py",
+          "summary": "Checks a request pipeline's stage order by role (exception handling, routing, CORS, authentication, authorization, caching, rate limiting) against the ASP.NET Core reference order.",
+          "usage": "PIPELINE.yaml [--json] | --roles"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "service-communication",
+      "description": "Designs how services talk to each other: synchronous request/response versus asynchronous messaging, REST/HTTP versus gRPC, parallel versus sequential calls, timeouts and deadline propagation, contracts (OpenAPI, .proto) and their compatibility, fan-out and call depth, and avoiding synchronous cycles, with a deterministic checker that computes critical-path latency, composite availability, depth and fan-out of a call graph and fails on budget breaches or cycles. Use when the user asks whether to call a service or publish an event, REST or gRPC, how long a call chain may be, why a page is slow or fails when one service is down, about latency or availability budgets across services, \"chatty\" microservices, fan-out, or circular dependencies between services.",
+      "tags": [
+        "asynchronous",
+        "availability",
+        "call graph",
+        "contracts",
+        "fan-out",
+        "grpc",
+        "latency budget",
+        "microservices",
+        "rest",
+        "service communication",
+        "synchronous",
+        "timeouts"
+      ],
+      "path": "skills/software-design/service-communication/SKILL.md",
+      "checks": [
+        {
+          "id": "call-graph-budget",
+          "script": "skills/software-design/service-communication/scripts/call_graph_budget.py",
+          "summary": "Computes critical-path latency, composite availability, depth and fan-out per entry point of a synchronous call graph, detects synchronous cycles, and fails on budget breaches.",
+          "usage": "GRAPH.yaml [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "system-design",
+      "description": "Scalability, availability, and distributed systems design",
+      "tags": [
+        "availability",
+        "caching",
+        "database",
+        "distributed",
+        "high level design",
+        "load balancer",
+        "load-balancing",
+        "scalability",
+        "scale out",
+        "system design interview"
+      ],
+      "path": "skills/software-design/system-design/SKILL.md",
+      "category": "software-design"
+    },
+    {
+      "name": "tactical-domain-modeling",
+      "description": "Models the inside of a bounded context with tactical domain-driven design: entities, value objects, aggregates and their roots, invariants, commands, domain events and repositories, with a deterministic checker for a catalogue of aggregates, commands and events (past-tense event names, exactly one owning aggregate per event, one target aggregate per command, invariants listed per aggregate, references between aggregates by id only). Use when the user designs aggregates or aggregate roots, asks how big an aggregate should be, whether to hold another entity by reference or by id, how to name domain events, where business rules belong, or sees anemic models, huge aggregates, lock contention or transactions spanning several aggregates.",
+      "tags": [
+        "aggregate",
+        "aggregate root",
+        "commands",
+        "consistency boundary",
+        "ddd",
+        "domain events",
+        "domain-driven design",
+        "entity",
+        "invariants",
+        "value object"
+      ],
+      "path": "skills/software-design/tactical-domain-modeling/SKILL.md",
+      "checks": [
+        {
+          "id": "event-catalog",
+          "script": "skills/software-design/tactical-domain-modeling/scripts/event_catalog.py",
+          "summary": "Validates aggregates, commands and domain events: past-tense event names, one owner per event, one target per command, invariants per aggregate, references between aggregates by id only.",
+          "usage": "CATALOG.yaml [--accept-word WORD] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
+      "name": "ux-principles",
+      "description": "User experience design principles for developers",
+      "tags": [
+        "accessibility",
+        "design-system",
+        "responsive",
+        "usability",
+        "ux",
+        "wcag"
+      ],
+      "path": "skills/software-design/ux-principles/SKILL.md",
+      "category": "software-design"
+    },
+    {
+      "name": "architecture-governance",
+      "description": "Sets up lightweight, fast architecture governance: architecture principles, Architecture Decision Records (ADRs), advice-process review forums, C4 diagrams, a technology radar, automated fitness functions and policy guardrails. Use when the user asks to write an ADR, set up an architecture review board, define architecture principles or standards, draw C4 diagrams, build a tech radar, add fitness functions, or make governance less of a bottleneck.",
+      "tags": [
+        "adr",
+        "architecture governance",
+        "c4 model",
+        "enterprise",
+        "fitness functions",
+        "guardrails",
+        "review board",
+        "tech radar"
+      ],
+      "path": "skills/enterprise-architecture/architecture-governance/SKILL.md",
+      "category": "enterprise-architecture"
+    },
+    {
+      "name": "data-platform-architecture",
+      "description": "Designs enterprise data platforms: separating operational and analytical data, lakehouse and medallion (bronze/silver/gold) layering, data mesh with domain-owned data products, data contracts, catalogs and lineage, master data, privacy and retention. Use when the user asks about a data lake, lakehouse, data warehouse modernization, data mesh, data products, data contracts, data governance, a data catalog, Microsoft Fabric or OneLake, Purview, master data or golden records.",
+      "tags": [
+        "data-contracts",
+        "data-governance",
+        "data-mesh",
+        "data-platform",
+        "data-products",
+        "enterprise",
+        "fabric",
+        "lakehouse",
+        "lineage",
+        "master-data",
+        "medallion"
+      ],
+      "path": "skills/enterprise-architecture/data-platform-architecture/SKILL.md",
+      "category": "enterprise-architecture"
+    },
+    {
+      "name": "enterprise-identity-access",
+      "description": "Designs enterprise identity and access: single sign-on with OpenID Connect and SAML, OAuth 2.x flows for web, SPA, mobile, daemon and service-to-service apps following current best practice (PKCE, no implicit or password grant, BFF for browsers), SCIM provisioning, RBAC vs ABAC vs ReBAC, B2B and B2C identity, workload identities and zero trust, with Microsoft Entra examples. Use when the user asks about SSO, OAuth, OIDC, SAML, tokens, SCIM, permissions, managed identities, guest or customer sign-in, or zero trust.",
+      "tags": [
+        "abac",
+        "authorization",
+        "enterprise",
+        "entra",
+        "identity",
+        "oauth",
+        "oidc",
+        "rbac",
+        "rebac",
+        "saml",
+        "scim",
+        "sso",
+        "zero trust"
+      ],
+      "path": "skills/enterprise-architecture/enterprise-identity-access/SKILL.md",
+      "category": "enterprise-architecture"
+    },
+    {
+      "name": "enterprise-integration-patterns",
+      "description": "Designs reliable integrations between enterprise systems using Enterprise Integration Patterns (channels, routing, transformation, endpoints) and modern patterns: transactional outbox, inbox and idempotent receiver, change data capture, sagas, API-led layering, event notification vs event-carried state transfer, plus failure handling and observability. Use when the user is connecting systems, choosing queues vs events vs APIs, fixing dual writes or duplicate messages, designing a saga, or debugging message flows.",
+      "tags": [
+        "cdc",
+        "eip",
+        "enterprise",
+        "event-driven",
+        "idempotency",
+        "integration",
+        "messaging",
+        "outbox",
+        "saga"
+      ],
+      "path": "skills/enterprise-architecture/enterprise-integration-patterns/SKILL.md",
+      "category": "enterprise-architecture"
+    },
+    {
+      "name": "legacy-modernization",
+      "description": "Plans and de-risks the modernization of legacy systems and estates: assessing the portfolio, choosing per workload among the Cloud Adoption Framework's retire, retain, replace or migrate decisions and its rehost, replatform, refactor, rearchitect and rebuild strategies, then delivering incrementally with strangler fig, anti-corruption layers, branch by abstraction, parallel running and phased data migration. Use when the user mentions a legacy system, mainframe, monolith migration, a rewrite, lift and shift, cloud migration waves, the 6 or 7 Rs, or strangler fig.",
+      "tags": [
+        "anti-corruption-layer",
+        "branch-by-abstraction",
+        "cloud-adoption-framework",
+        "enterprise",
+        "legacy-modernization",
+        "migration",
+        "refactor",
+        "rehost",
+        "strangler-fig"
+      ],
+      "path": "skills/enterprise-architecture/legacy-modernization/SKILL.md",
+      "category": "enterprise-architecture"
+    },
+    {
+      "name": "platform-engineering",
+      "description": "Designs internal developer platforms the way the CNCF platforms white paper and Microsoft's platform engineering guide describe them: platform as a product, golden paths, self-service with guardrails, developer portals, API governance at scale and measuring platform success with DORA and satisfaction metrics. Use when the user mentions platform engineering, an internal developer platform (IDP), golden or paved paths, Backstage, a developer portal, a platform team, self-service infrastructure, API Management or API Center governance, or DORA metrics.",
+      "tags": [
+        "api-governance",
+        "backstage",
+        "developer-experience",
+        "developer-portal",
+        "dora",
+        "enterprise",
+        "golden-paths",
+        "internal-developer-platform",
+        "platform-engineering"
+      ],
+      "path": "skills/enterprise-architecture/platform-engineering/SKILL.md",
+      "category": "enterprise-architecture"
+    },
+    {
+      "name": "strategic-ddd",
+      "description": "Applies strategic domain-driven design at enterprise scale: classifying core, supporting and generic subdomains, drawing bounded contexts, building context maps (partnership, customer-supplier, conformist, anticorruption layer, open host service, published language), running EventStorming, and aligning team boundaries with Team Topologies and Conway's law. Use when the user asks how to split a domain or monolith, where service boundaries go, what a bounded context is, how teams should own systems, or wants to run EventStorming.",
+      "tags": [
+        "bounded context",
+        "context map",
+        "conways law",
+        "ddd",
+        "domain-driven design",
+        "enterprise",
+        "event storming",
+        "team topologies"
+      ],
+      "path": "skills/enterprise-architecture/strategic-ddd/SKILL.md",
+      "category": "enterprise-architecture"
+    },
+    {
+      "name": "threat-modeling-compliance",
+      "description": "Runs threat modeling and turns its results into a secure development lifecycle and audit-ready controls: data-flow diagrams with trust boundaries, STRIDE analysis, the Microsoft Threat Modeling Tool and OWASP guidance, mitigations and risk acceptance, then mapping controls to ISO/IEC 27001, SOC 2, NIST CSF 2.0 and GDPR principles with evidence and policy as code. Use when the user asks for a threat model, STRIDE, a security design review, SDL, ASVS, compliance mapping, audit readiness, control evidence, or Azure Policy and Defender for Cloud regulatory compliance.",
+      "tags": [
+        "asvs",
+        "audit",
+        "compliance",
+        "enterprise",
+        "gdpr",
+        "iso-27001",
+        "nist-csf",
+        "owasp",
+        "policy-as-code",
+        "sdl",
+        "soc-2",
+        "stride",
+        "threat-modeling"
+      ],
+      "path": "skills/enterprise-architecture/threat-modeling-compliance/SKILL.md",
+      "category": "enterprise-architecture"
+    },
+    {
+      "name": "ai-application-security",
+      "description": "Secures LLM and agentic applications against the OWASP Top 10 for LLM Applications 2025 and the OWASP Top 10 for Agentic Applications 2026: prompt injection defences, tool and agent permission design, output handling, data leakage, RAG and memory poisoning, supply chain, unbounded consumption, and lifecycle red teaming with the LAAF methodology. Use when the user builds or reviews a chatbot, RAG app, AI agent, MCP server or tool gateway, asks about prompt injection, jailbreaks, excessive agency or AI red teaming.",
+      "tags": [
+        "agents",
+        "ai-security",
+        "laaf",
+        "least-privilege",
+        "llm",
+        "mcp",
+        "owasp-agentic",
+        "owasp-llm-top-10",
+        "prompt-injection",
+        "red-teaming"
+      ],
+      "path": "skills/software-engineering/ai-application-security/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "authorization-design",
+      "description": "Designs and reviews application authorization: choosing RBAC, ABAC or ReBAC, deny by default, object-level checks against broken object level authorization (BOLA/IDOR), tenant scoping, separation of duties, policy as code and authorization tests, with a deterministic checker that computes effective role permissions with inheritance and fails on wrong expected allow/deny cases, inheritance cycles, typos in grants and separation-of-duties conflicts. Use when the user asks about permissions, roles, RBAC, ABAC, ReBAC, access control, \"who can do what\", IDOR, BOLA, policies, gates, OPA, Cedar, OpenFGA, Zanzibar, maker-checker or multi-tenant data isolation.",
+      "tags": [
+        "abac",
+        "access control",
+        "authorization",
+        "bola",
+        "deny by default",
+        "idor",
+        "multi-tenancy",
+        "policy as code",
+        "rbac",
+        "rebac",
+        "separation of duties"
+      ],
+      "path": "skills/software-engineering/authorization-design/SKILL.md",
+      "checks": [
+        {
+          "id": "role-matrix",
+          "script": "skills/software-engineering/authorization-design/scripts/role_matrix.py",
+          "summary": "Computes effective RBAC permissions with inheritance and fails on wrong expected decisions, inheritance cycles, typos in grants and separation-of-duties conflicts.",
+          "usage": "MODEL.yaml [--forbid-wildcard] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "background-jobs-scheduling",
+      "description": "Designs and reviews background work: job queues and workers, retries with backoff, idempotency keys, poison jobs and dead-letter handling, worker timeouts versus lease or visibility timeouts, and cron-scheduled jobs (time zones, daylight saving time, overlap and concurrency policies), with a deterministic linter that computes the next run times and flags DST, overlap and retry hazards. Use when the user writes a cron expression, a Kubernetes CronJob, a scheduled task, a queue worker or a Laravel scheduler or queue job, or asks why a job ran twice, did not run, or piled up.",
+      "tags": [
+        "CronJob",
+        "background jobs",
+        "concurrency policy",
+        "cron",
+        "daylight saving time",
+        "dead letter",
+        "idempotency",
+        "poison jobs",
+        "queues",
+        "retries",
+        "scheduling",
+        "workers"
+      ],
+      "path": "skills/software-engineering/background-jobs-scheduling/SKILL.md",
+      "checks": [
+        {
+          "id": "cron-lint",
+          "script": "skills/software-engineering/background-jobs-scheduling/scripts/cron_lint.py",
+          "summary": "Parses cron schedules, lists the next runs from a given time, and flags DST, overlap and non-idempotent retry hazards.",
+          "usage": "JOBS.yaml --from RFC3339 [--count N] [--horizon-days N] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "code-health-metrics",
+      "description": "Measures and tracks code health with metrics that point to where work pays off: change hotspots (change frequency from git history multiplied by an indentation-based complexity proxy), nesting depth, churn, and ratcheted thresholds in CI, with a deterministic checker that reads a saved git log and the working tree and fails files whose hotspot score exceeds a limit. Use when the user asks where to refactor first, which files are riskiest to change, how to measure technical debt or code complexity over time, wants a complexity or hotspot gate in CI, or asks how to read churn and complexity from git history.",
+      "tags": [
+        "churn",
+        "ci gate",
+        "code health",
+        "complexity",
+        "git log",
+        "hotspots",
+        "metrics",
+        "refactoring",
+        "technical debt"
+      ],
+      "path": "skills/software-engineering/code-health-metrics/SKILL.md",
+      "checks": [
+        {
+          "id": "hotspots",
+          "script": "skills/software-engineering/code-health-metrics/scripts/hotspots.py",
+          "summary": "Ranks files by change frequency x indentation complexity from a saved git log and fails files over a score threshold.",
+          "usage": "--log GIT_LOG.txt [--root DIR] [--top N] [--max-score N] [--exclude GLOB] [--tab-width N] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "code-quality",
+      "description": "Clean code principles, SOLID, and code review practices",
+      "tags": [
+        "clean code",
+        "clean-code",
+        "code review",
+        "code smells",
+        "code-review",
+        "linting",
+        "metrics",
+        "refactor",
+        "refactoring",
+        "solid",
+        "solid principles"
+      ],
+      "path": "skills/software-engineering/code-quality/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "commit-standards",
+      "description": "Defines and enforces repository commit standards with Conventional Commits 1.0.0: atomic commits, type(scope)!: description headers, why-focused bodies, breaking-change and reference footers, revert/merge/fixup forms, and a deterministic commit_lint.py that a Husky commit-msg hook can run. Use when the user sets up commit rules, reviews a commit message or history, asks about Conventional Commits, breaking changes, trailers or commit hooks, or needs a hook/CI gate for commit messages.",
+      "tags": [
+        "atomic commits",
+        "breaking change",
+        "commit message",
+        "commit standards",
+        "commit-msg",
+        "conventional commits",
+        "git history",
+        "semantic versioning",
+        "trailers"
+      ],
+      "path": "skills/software-engineering/commit-standards/SKILL.md",
+      "checks": [
+        {
+          "id": "commit-lint",
+          "script": "skills/software-engineering/commit-standards/scripts/commit_lint.py",
+          "summary": "Checks a commit message for the Conventional Commits header, allowed type, policy length, description and body spacing, with merge/revert/fixup exceptions.",
+          "usage": "COMMIT_MSG_FILE [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "concurrency",
+      "description": "Designs and reviews concurrency inside a service: bounded worker and connection pools sized with Little's law, back-pressure and rejection instead of unbounded queues, cancellation and deadlines, lock ordering to prevent deadlocks, data-race detection, and async/await pitfalls, with deterministic checkers for pool sizes against a shared downstream limit and for lock-order inversions. Use when the user sizes a thread pool, connection pool, semaphore or worker count, sees \"too many connections\", pool exhaustion, a deadlock, a hung request, a race condition, or asks how many goroutines, threads or async tasks to run at once.",
+      "tags": [
+        "back-pressure",
+        "cancellation",
+        "concurrency",
+        "connection pool",
+        "data race",
+        "deadlock",
+        "little's law",
+        "lock ordering",
+        "semaphore",
+        "thread pool"
+      ],
+      "path": "skills/software-engineering/concurrency/SKILL.md",
+      "checks": [
+        {
+          "id": "pool-size",
+          "script": "skills/software-engineering/concurrency/scripts/pool_size.py",
+          "summary": "Sizes connection and worker pools with Little's law and checks the fleet against a downstream connection limit.",
+          "usage": "[POOLS.yaml] | --rate R --hold-ms W [--headroom H] [--instances N] [--surge S] [--pool P] [--downstream-limit M] [--reserved X] [--json]"
+        },
+        {
+          "id": "lock-order",
+          "script": "skills/software-engineering/concurrency/scripts/lock_order.py",
+          "summary": "Finds lock-order inversions and unordered nesting of one lock class in declared acquisition paths.",
+          "usage": "LOCKS.yaml [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "configuration-management",
+      "description": "Designs and reviews application configuration across environments: a typed config schema as the single contract, strict separation of config from code, layered sources and precedence, startup validation that fails fast, secrets kept out of config files and logs, and control of drift and of differences between development, staging and production, with a deterministic checker that validates env and YAML files against the schema and masks secret values. Use when the user adds a setting, an environment variable, a .env or appsettings file, a feature flag default, asks why production behaves differently from staging, or finds a password in a config file.",
+      "tags": [
+        "appsettings",
+        "config schema",
+        "configuration",
+        "dotenv",
+        "drift",
+        "environment variables",
+        "environments",
+        "secrets",
+        "twelve-factor",
+        "validation"
+      ],
+      "path": "skills/software-engineering/configuration-management/SKILL.md",
+      "checks": [
+        {
+          "id": "config-check",
+          "script": "skills/software-engineering/configuration-management/scripts/config_check.py",
+          "summary": "Validates per-environment config files against a schema: required keys, types, secrets in plain files, drift and differences that are not allowed, with secret values masked.",
+          "usage": "SCHEMA.yaml --env NAME=FILE [--env NAME=FILE ...] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "data-access-patterns",
+      "description": "Designs and reviews how application code reads and writes a relational database: repository and unit of work boundaries, ORM pitfalls (N+1 lazy loading, over-fetching, long sessions), transaction scope and isolation levels with the anomalies each allows, optimistic and pessimistic concurrency, keyset versus offset pagination, batching, and connection pooling, with a deterministic N+1 detector for query logs. Use when the user reviews ORM or SQL code, sees \"too many queries\" or slow list endpoints, asks about N+1, eager vs lazy loading, which isolation level to use, lost updates, serialization failures, pagination with OFFSET, or repository/unit of work design (EF Core, Hibernate/JPA, SQLAlchemy, Django ORM, Eloquent, ActiveRecord, Prisma).",
+      "tags": [
+        "connection pooling",
+        "data access",
+        "isolation levels",
+        "keyset pagination",
+        "n+1",
+        "optimistic locking",
+        "orm",
+        "pagination",
+        "repository",
+        "transactions",
+        "unit of work"
+      ],
+      "path": "skills/software-engineering/data-access-patterns/SKILL.md",
+      "checks": [
+        {
+          "id": "n-plus-one",
+          "script": "skills/software-engineering/data-access-patterns/scripts/n_plus_one.py",
+          "summary": "Finds N+1 query loops: the same normalised statement shape repeated within one request of a SQL query log.",
+          "usage": "LOG|- [--max-repeats N] [--pattern REGEX] [--top K] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "devops-cicd",
+      "description": "CI/CD pipelines, infrastructure as code, and deployment strategies",
+      "tags": [
+        "cd",
+        "ci",
+        "ci pipeline",
+        "deployment pipeline",
+        "docker",
+        "docker image",
+        "github-actions",
+        "gitops",
+        "kubernetes",
+        "terraform"
+      ],
+      "path": "skills/software-engineering/devops-cicd/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "documentation",
+      "description": "Technical writing, API docs, and documentation best practices",
+      "tags": [
+        "adr",
+        "api docs",
+        "api-docs",
+        "documentation",
+        "readme",
+        "runbook",
+        "runbooks",
+        "technical writing",
+        "technical-writing"
+      ],
+      "path": "skills/software-engineering/documentation/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "http-payload-optimization",
+      "description": "Checks an HTTP page payload plan against manifest budgets for headers, body, requests and transferred bytes, and reviews compression, caching and static-content policy warnings. Use when the user tunes a page weight, reviews response headers, adds Brotli or gzip, reduces request count, audits an uncached static asset, or needs a deterministic payload budget without copied byte limits.",
+      "tags": [
+        "Brotli",
+        "HTTP payload",
+        "body bytes",
+        "byte optimization",
+        "caching",
+        "compression",
+        "gzip",
+        "header optimization",
+        "headers",
+        "page weight",
+        "payload budget",
+        "request budget",
+        "static assets"
+      ],
+      "path": "skills/software-engineering/http-payload-optimization/SKILL.md",
+      "checks": [
+        {
+          "id": "payload-budget",
+          "script": "skills/software-engineering/http-payload-optimization/scripts/payload_budget.py",
+          "summary": "Checks an HTTP page plan against manifest budgets for headers, body, requests and transferred bytes, and reports policy WARNs for uncompressed text, no-gain compression and uncached static content.",
+          "usage": "MANIFEST [--strict] [--json] [--report]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "internationalization",
+      "description": "Internationalization and localization development: i18n/l10n architecture design, translation management, best practices for multilingual applications",
+      "tags": [
+        "i18n",
+        "l10n",
+        "locale",
+        "localization",
+        "rtl",
+        "translation"
+      ],
+      "path": "skills/software-engineering/internationalization/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "memory-profiling",
+      "description": "Finds and fixes memory problems in JVM, .NET, Go, Node.js and Python services: telling a leak from a high but stable working set, comparing heap snapshots to find what grows, attributing RSS to heap versus native memory, and sizing heap limits so the runtime fits its container, with deterministic tools that diff jmap, pprof, dotnet-gcdump and CSV heap reports and check a container memory budget (-Xmx/MaxRAMPercentage, GOMEMLIMIT, --max-old-space-size, GCHeapHardLimit). Use when the user sees memory growing, OOMKilled pods, exit code 137, OutOfMemoryError, \"heap out of memory\", a memory leak, high RSS, GC thrashing, or asks how to set -Xmx, GOMEMLIMIT or Node heap size for a container.",
+      "tags": [
+        "container memory",
+        "dotnet gc",
+        "gomemlimit",
+        "heap",
+        "jvm",
+        "memory",
+        "memory leak",
+        "node heap",
+        "oomkilled",
+        "profiling",
+        "tracemalloc"
+      ],
+      "path": "skills/software-engineering/memory-profiling/SKILL.md",
+      "checks": [
+        {
+          "id": "heap-diff",
+          "script": "skills/software-engineering/memory-profiling/scripts/heap_diff.py",
+          "summary": "Diffs two heap reports (jmap/jcmd histogram, pprof -top, dotnet-gcdump report or CSV) and gates on total and per-type growth.",
+          "usage": "BEFORE AFTER [--format auto|jmap|pprof|gcdump|csv] [--top N] [--max-growth PCT] [--max-type-growth SIZE] [--min-size SIZE] [--json]"
+        },
+        {
+          "id": "mem-budget",
+          "script": "skills/software-engineering/memory-profiling/scripts/mem_budget.py",
+          "summary": "Checks that a JVM, Go, Node, .NET or other runtime's heap limit plus off-heap memory fits the container limit with headroom.",
+          "usage": "BUDGET.yaml [--min-headroom FRACTION] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "observability-engineering",
+      "description": "Designs and reviews application telemetry: SLIs from user-visible symptoms, RED and USE metrics, Prometheus naming and label cardinality, structured JSON logs with W3C trace context, distributed tracing, OpenTelemetry semantic conventions, and alerts on symptoms rather than causes, with deterministic checks that estimate time-series counts per metric and validate JSON-lines logs (RFC 3339 timestamps, trace and span ids, credentials and personal data). Use when the user adds metrics, labels, logs or traces, asks about cardinality, \"too many time series\", log format, trace_id in logs, OpenTelemetry instrumentation, or noisy or missing alerts.",
+      "tags": [
+        "RED",
+        "SLI",
+        "USE",
+        "alerting",
+        "cardinality",
+        "logging",
+        "metrics",
+        "observability",
+        "opentelemetry",
+        "prometheus",
+        "structured logs",
+        "tracing",
+        "w3c trace context"
+      ],
+      "path": "skills/software-engineering/observability-engineering/SKILL.md",
+      "checks": [
+        {
+          "id": "metric-cardinality",
+          "script": "skills/software-engineering/observability-engineering/scripts/metric_cardinality.py",
+          "summary": "Estimates Prometheus series per metric from declared label cardinalities or a scrape, and flags unbounded labels, budget overruns and naming problems.",
+          "usage": "METRICS.yaml|scrape.prom [--max-series N] [--max-total N] [--json]"
+        },
+        {
+          "id": "log-schema",
+          "script": "skills/software-engineering/observability-engineering/scripts/log_schema.py",
+          "summary": "Validates JSON-lines logs: required fields, RFC 3339 timestamps, levels, W3C trace and span ids, and credential or personal data in fields.",
+          "usage": "LOGS.jsonl [--require FIELD ...] [--levels LIST] [--require-trace] [--max-findings N] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "performance-engineering",
+      "description": "Applies measurement discipline to performance work: define the metric and percentile that matter, build reproducible benchmarks with warm-up and repeated samples, profile before changing code, compare builds with medians, p95 and a Mann-Whitney U test instead of single runs, split an end-to-end latency SLO into stage budgets whose tails add up, and gate regressions in CI, with deterministic tools for benchmark comparison and latency budgets. Use when the user asks whether a change made code faster or slower, sets up benchmarks or a performance regression gate, sees noisy benchmark results, needs a latency budget per service or stage, or says \"p99\", \"tail latency\", \"benchmark\", \"regression\" or \"is this significant\".",
+      "tags": [
+        "benchmarking",
+        "latency budget",
+        "mann-whitney",
+        "percentiles",
+        "performance",
+        "profiling",
+        "regression testing",
+        "statistics",
+        "tail latency"
+      ],
+      "path": "skills/software-engineering/performance-engineering/SKILL.md",
+      "checks": [
+        {
+          "id": "bench-compare",
+          "script": "skills/software-engineering/performance-engineering/scripts/bench_compare.py",
+          "summary": "Compares two benchmark sample sets by median, p95 and a Mann-Whitney U test, and fails on a significant regression above a threshold.",
+          "usage": "BASELINE CANDIDATE [--column NAME] [--higher-is-better] [--max-regression PCT] [--alpha A] [--min-samples N] [--json]"
+        },
+        {
+          "id": "latency-budget",
+          "script": "skills/software-engineering/performance-engineering/scripts/latency_budget.py",
+          "summary": "Checks that serial and parallel stage budgets fit an end-to-end latency SLO and that stage percentiles prove the SLO percentile.",
+          "usage": "BUDGET.yaml [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "performance-optimization",
+      "description": "Profiling, optimization techniques, and performance best practices",
+      "tags": [
+        "bundle size",
+        "caching",
+        "database",
+        "frontend",
+        "optimization",
+        "optimize",
+        "performance",
+        "profiling",
+        "slow page",
+        "speed up",
+        "web vitals"
+      ],
+      "path": "skills/software-engineering/performance-optimization/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "privacy-engineering",
+      "description": "Builds privacy into systems that handle personal data: a data inventory with classification, purpose, legal basis, retention and owner per field, data minimisation, retention jobs, pseudonymisation versus anonymisation, erasure and access requests (DSAR) across every copy, and keeping personal data out of logs, fixtures and repositories, with a deterministic tool that validates the inventory and scans files for emails, phone numbers, IPs, Luhn-valid card numbers and mod-97-valid IBANs, printing masked values only. Use when the user mentions PII, personal data, GDPR, data inventory, record of processing, retention policy, right to be forgotten, DSAR, pseudonymisation, anonymisation, data minimisation or \"is there PII in this repo/log\".",
+      "tags": [
+        "anonymisation",
+        "data inventory",
+        "data minimisation",
+        "dsar",
+        "erasure",
+        "gdpr",
+        "personal data",
+        "pii",
+        "privacy",
+        "pseudonymisation",
+        "retention"
+      ],
+      "path": "skills/software-engineering/privacy-engineering/SKILL.md",
+      "checks": [
+        {
+          "id": "pii-scan",
+          "script": "skills/software-engineering/privacy-engineering/scripts/pii_scan.py",
+          "summary": "Validates a personal-data inventory (classification, purpose, legal basis, retention, owner) and scans text files for emails, phones, IPv4, Luhn-valid cards and mod-97-valid IBANs, printing masked values only.",
+          "usage": "inventory FILE.yaml [--max-retention-days N] [--json] | scan PATH [--types LIST] [--max-findings N] [--exclude GLOB] [--include-reserved] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "release-versioning",
+      "description": "Designs and reviews how software is versioned and released: Semantic Versioning 2.0.0 (major, minor, patch, pre-release and build metadata, 0.y.z), Conventional Commits as the input to version bumps, changelogs in the Keep a Changelog format, release branches and tags, and deprecation policy, with a deterministic tool that computes the next version from a commit log, validates versions with the official semver.org regex, and fails a proposed version that is lower than the commits require. Use when the user asks what the next version should be, writes a changelog or release notes, sets up semantic-release-style automation, tags a release, marks an API deprecated, or asks whether a change is breaking.",
+      "tags": [
+        "changelog",
+        "conventional commits",
+        "deprecation",
+        "keep a changelog",
+        "release",
+        "release branches",
+        "semantic versioning",
+        "semver",
+        "tags",
+        "versioning"
+      ],
+      "path": "skills/software-engineering/release-versioning/SKILL.md",
+      "checks": [
+        {
+          "id": "semver-bump",
+          "script": "skills/software-engineering/release-versioning/scripts/semver_bump.py",
+          "summary": "Computes the next SemVer version from Conventional Commits, validates versions with the semver.org regex, and fails a proposed version lower than the commits require.",
+          "usage": "--current X.Y.Z --log FILE [--check-version V] [--strict] [--json] | --validate V [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "reliability-engineering",
+      "description": "SRE principles, observability, and incident management",
+      "tags": [
+        "chaos-engineering",
+        "error budget",
+        "incident",
+        "incident-management",
+        "observability",
+        "on call",
+        "postmortem",
+        "sli",
+        "slo",
+        "sre"
+      ],
+      "path": "skills/software-engineering/reliability-engineering/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "requirements-clarification",
+      "description": "Stops a coding agent from building on a guess when a request is underspecified (\"build me an app\", \"make a dashboard\", \"make it better\"). It looks in the repository first, then asks at most four short questions in one message (WHAT the deliverable and scope are, WHY it is needed and for whom, which PROBLEM is observable today, which measurable GOAL proves success), offers defaults, writes a short brief, confirms it and only then builds. Ships a deterministic gate that detects which of the four answers a request or brief lacks and prints the questions. Use when the user asks to build, make or create an app, system, tool, feature or dashboard with little detail, says \"something like\", \"make it better/faster/modern\", or when you are unsure what done looks like, need acceptance criteria, a requirements brief, or must handle \"just do it\".",
+      "tags": [
+        "acceptance criteria",
+        "ambiguity",
+        "brief",
+        "clarification",
+        "clarifying questions",
+        "goals",
+        "non-goals",
+        "problem statement",
+        "requirements",
+        "scope"
+      ],
+      "path": "skills/software-engineering/requirements-clarification/SKILL.md",
+      "checks": [
+        {
+          "id": "brief-check",
+          "script": "skills/software-engineering/requirements-clarification/scripts/brief_check.py",
+          "summary": "Finds which of WHAT, WHY, PROBLEM and GOAL a request or written brief lacks, and prints the questions to ask.",
+          "usage": "request \"TEXT\" | request --file FILE | brief BRIEF.md|BRIEF.yaml [--allow-term WORD] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "resilience-patterns",
+      "description": "Designs and reviews code-level resilience for calls between services and to dependencies: timeouts, retries with exponential backoff and jitter, retry budgets, idempotency for safe retries, deadline propagation, circuit breakers, bulkheads, load shedding and graceful degradation, with a deterministic checker for retry storms and orphaned work. Use when the user adds or reviews retries, timeouts, circuit breakers, Polly, resilience4j, backoff, \"retry storm\", cascading failure, or asks why a dependency outage took the whole system down.",
+      "tags": [
+        "backoff",
+        "bulkhead",
+        "circuit breaker",
+        "deadline propagation",
+        "idempotency",
+        "jitter",
+        "load shedding",
+        "resilience",
+        "retries",
+        "timeouts"
+      ],
+      "path": "skills/software-engineering/resilience-patterns/SKILL.md",
+      "checks": [
+        {
+          "id": "retry-budget",
+          "script": "skills/software-engineering/resilience-patterns/scripts/retry_budget.py",
+          "summary": "Finds retry storms, orphaned work and blown deadlines in a synchronous call chain.",
+          "usage": "CHAIN.yaml [--max-amplification N] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "reuse-and-compatibility",
+      "description": "Makes a coding agent search for and reuse what already exists (functions, classes, components, dependencies, internal packages and skills) before writing anything new, extend existing abstractions instead of copying them, follow the codebase's conventions, and keep public APIs and behaviour backward compatible (add, don't change or remove; deprecate before removing). Ships a deterministic scanner that ranks existing symbols and skills for an intent, finds copy-pasted blocks, and flags overlapping libraries (two HTTP clients, date libraries, loggers, test frameworks, JSON serializers) across npm, PyPI, Go, NuGet, Composer and Maven manifests. Use when the user asks to add a feature, helper, utility or dependency, says \"don't reinvent\", \"reuse\", \"DRY\", \"duplicate code\", \"copy-paste\", \"which library should I use\", \"is there already a function for\", \"backward compatible\", \"breaking change\", \"deprecate\", or when you are about to write a new helper, install a package or change a public signature.",
+      "tags": [
+        "DRY",
+        "backward compatibility",
+        "code search",
+        "compatibility",
+        "conventions",
+        "dependencies",
+        "deprecation",
+        "duplicate",
+        "duplication",
+        "reuse",
+        "reuse existing",
+        "semver"
+      ],
+      "path": "skills/software-engineering/reuse-and-compatibility/SKILL.md",
+      "checks": [
+        {
+          "id": "reuse-scan",
+          "script": "skills/software-engineering/reuse-and-compatibility/scripts/reuse_scan.py",
+          "summary": "Ranks existing code and skills for an intent, finds copy-pasted blocks, and flags overlapping libraries in dependency manifests.",
+          "usage": "find \"INTENT\" [--root DIR] [--index skills/index.json] [--fail-if-match SCORE] | dupes --root DIR [--min-lines N] [--max-dupes N] [--ignore-identifiers] | deps --root DIR [--add PKG] [--allow CATEGORY] [--across] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "schema-migrations",
+      "description": "Plans and reviews database schema migrations that run against live PostgreSQL and MySQL tables without blocking traffic or breaking the code that is still deployed: expand/contract (parallel change), lock-aware DDL (CREATE INDEX CONCURRENTLY, NOT VALID constraints, ALGORITHM/LOCK clauses), lock timeouts, batched backfills and safe renames, type changes and drops, with a deterministic linter for migration files. Use when the user writes or reviews a migration, asks \"will this ALTER TABLE lock the table\", adds an index or NOT NULL column to a large table, renames or drops a column, or plans a zero-downtime database change.",
+      "tags": [
+        "backfill",
+        "create index concurrently",
+        "ddl",
+        "expand contract",
+        "lock_timeout",
+        "mysql",
+        "online ddl",
+        "parallel change",
+        "postgresql",
+        "schema migrations",
+        "zero downtime"
+      ],
+      "path": "skills/software-engineering/schema-migrations/SKILL.md",
+      "checks": [
+        {
+          "id": "migration-lint",
+          "script": "skills/software-engineering/schema-migrations/scripts/migration_lint.py",
+          "summary": "Flags SQL migration statements that lock busy PostgreSQL or MySQL tables, rewrite them, or break code that is still running.",
+          "usage": "PATH [PATH ...] [--dialect postgres|mysql] [--pg-version N] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "security-practices",
+      "description": "OWASP Top 10, authentication, and secure coding practices",
+      "tags": [
+        "authentication",
+        "authorization",
+        "csrf",
+        "encryption",
+        "owasp",
+        "owasp top 10",
+        "password hashing",
+        "secure coding",
+        "security",
+        "sql injection",
+        "xss"
+      ],
+      "path": "skills/software-engineering/security-practices/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "software-lifecycle",
+      "description": "Defines and checks a consistent software lifecycle: discover, define, architect, build, verify, release, operate and retire, with owners, entry and exit artifacts, gates, traceability and architecture, performance and consistency evidence at each stage, plus a deterministic checker for a lifecycle.yaml manifest. Use when the user asks where a piece of work sits in the lifecycle, what artifact or gate is missing, how architecture, performance and consistency stay aligned from design to operation, when a service may be released or retired, or how to keep one lifecycle vocabulary across teams.",
+      "tags": [
+        "SDLC",
+        "architecture lifecycle",
+        "configuration management",
+        "consistency",
+        "disposal",
+        "operations",
+        "performance lifecycle",
+        "release",
+        "retirement",
+        "software lifecycle",
+        "stage gates",
+        "traceability"
+      ],
+      "path": "skills/software-engineering/software-lifecycle/SKILL.md",
+      "checks": [
+        {
+          "id": "lifecycle-check",
+          "script": "skills/software-engineering/software-lifecycle/scripts/lifecycle_check.py",
+          "summary": "Checks an eight-stage lifecycle manifest for stage order, artifact existence, traceability, gate evidence, architecture/performance/consistency evidence, requirements coverage and retirement/data-retention coverage.",
+          "usage": "LIFECYCLE.yaml [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "software-supply-chain",
+      "description": "Hardens the software supply chain of a repository: GitHub Actions pinned to full commit SHAs, least-privilege workflow tokens, committed lockfiles and frozen installs for npm, Python, Go, Cargo and Composer, CycloneDX SBOMs with a license allowlist, and SLSA build provenance, with a deterministic checker for unpinned actions, missing permissions blocks, missing lockfiles and disallowed licenses. Use when the user asks about supply chain security, pinning GitHub Actions, \"uses: actions/checkout@v4\", GITHUB_TOKEN permissions, lockfiles, dependency confusion, SBOM, CycloneDX, license compliance, SLSA or provenance.",
+      "tags": [
+        "cyclonedx",
+        "github actions",
+        "licenses",
+        "lockfiles",
+        "permissions",
+        "provenance",
+        "sbom",
+        "sha pinning",
+        "slsa",
+        "spdx",
+        "supply chain"
+      ],
+      "path": "skills/software-engineering/software-supply-chain/SKILL.md",
+      "checks": [
+        {
+          "id": "supply-chain-check",
+          "script": "skills/software-engineering/software-supply-chain/scripts/supply_chain_check.py",
+          "summary": "Finds GitHub Actions not pinned to a full commit SHA, workflows without a permissions block, manifests without lockfiles and SBOM licenses outside an allowlist.",
+          "usage": "DIR [--sbom BOM.json (--allow-license ID ... | --license-allowlist FILE)] [--missing-permissions warn|fail] [--trust-owner OWNER ...] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "test-architecture",
+      "description": "Shapes a test suite that gives fast, trustworthy feedback: the test pyramid and testing trophy as cost/confidence trade-offs, hermetic tests with injected clocks and dependencies, test data builders, consumer-driven contract tests between services, quarantining and fixing flaky tests, and coverage gates on changed lines instead of global percentages, with deterministic tools that find flaky tests across repeated JUnit XML runs and compute diff coverage from a Cobertura report and a unified diff. Use when the user asks how to structure tests, why CI is flaky, \"test pyramid\", \"testing trophy\", contract tests, Pact, test fixtures or builders, hermetic tests, slow test suites, JUnit XML, Cobertura, diff coverage or coverage gates on pull requests.",
+      "tags": [
+        "cobertura",
+        "contract tests",
+        "diff coverage",
+        "flaky tests",
+        "hermetic tests",
+        "junit xml",
+        "test data builders",
+        "test pyramid",
+        "testing",
+        "testing trophy"
+      ],
+      "path": "skills/software-engineering/test-architecture/SKILL.md",
+      "checks": [
+        {
+          "id": "flaky-report",
+          "script": "skills/software-engineering/test-architecture/scripts/flaky_report.py",
+          "summary": "Reads JUnit XML from repeated runs and fails when tests both passed and failed (flaky); reports failure rates, consistently failing tests and the slowest tests.",
+          "usage": "RUN1.xml RUN2.xml [...] [--max-flaky N] [--top N] [--json]"
+        },
+        {
+          "id": "diff-coverage",
+          "script": "skills/software-engineering/test-architecture/scripts/diff_coverage.py",
+          "summary": "Computes coverage of the lines a change adds from a Cobertura XML report and a unified diff, and fails under a minimum.",
+          "usage": "COVERAGE.xml CHANGE.diff [--min PCT] [--require GLOB ...] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
+      "name": "testing-strategies",
+      "description": "Unit, integration, E2E testing and TDD practices",
+      "tags": [
+        "e2e",
+        "end to end",
+        "integration tests",
+        "integration-test",
+        "mocking",
+        "mocks",
+        "tdd",
+        "test driven",
+        "testing",
+        "unit tests",
+        "unit-test"
+      ],
+      "path": "skills/software-engineering/testing-strategies/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "agentic-ai-red-teaming",
+      "description": "Plans and reviews agentic AI red-team exercises against the LPCI lifecycle: authorization, scope, attempt limits, LLM risk mapping, six stages, technique ids, success criteria and evidence, with a deterministic plan gate. Use when the user tests an agent's retrieval, memory, tools or prompt boundary, asks about LAAF or LPCI, needs a red-team plan for a staging tenant, or wants a gate that rejects missing stages, unknown techniques or unapproved testing.",
+      "tags": [
+        "AI RMF",
+        "LAAF",
+        "LLM01",
+        "LLM06",
+        "LLM07",
+        "LLM08",
+        "LPCI",
+        "RAG poisoning",
+        "agent memory poisoning",
+        "agentic AI red teaming",
+        "excessive agency",
+        "memory poisoning",
+        "prompt injection",
+        "system prompt leakage",
+        "vector weaknesses"
+      ],
+      "path": "skills/cybersecurity/agentic-ai-red-teaming/SKILL.md",
+      "checks": [
+        {
+          "id": "redteam-plan",
+          "script": "skills/cybersecurity/agentic-ai-red-teaming/scripts/redteam_plan.py",
+          "summary": "Validates an agentic AI red-team plan: authorization, limits, LLM risks, the six LPCI stages, technique ids, success criteria, evidence paths and an optional technique-category minimum.",
+          "usage": "PLAN [--min-categories N] [--strict] [--json] [--report]"
+        }
+      ],
+      "category": "cybersecurity"
+    },
+    {
+      "name": "api-security",
+      "description": "Reviews an API authorization and abuse-resistance matrix for object-level and field-level authorization, public endpoints and writes, signatures, rate limits, mass assignment, duplicate endpoints, method allowlists and versioning. Use when the user designs or reviews API endpoints, asks about BOLA, BOPLA or API1/API3/API4 risk, wants a public-endpoint policy, or needs a deterministic gate for an API security register.",
+      "tags": [
+        "API authorization",
+        "API security",
+        "BOLA",
+        "BOPLA",
+        "CWE-639",
+        "IDOR",
+        "SSRF",
+        "broken object level authorization",
+        "mass assignment",
+        "object authorization",
+        "object level authorization",
+        "rate limiting"
+      ],
+      "path": "skills/cybersecurity/api-security/SKILL.md",
+      "checks": [
+        {
+          "id": "api-authz-matrix",
+          "script": "skills/cybersecurity/api-security/scripts/api_authz_matrix.py",
+          "summary": "Validates an API authorization matrix: object scope, authentication, public reasons, public-write signatures, mass assignment against a sensitive-field policy, rate limits, duplicate endpoints, methods and versioning.",
+          "usage": "MATRIX [--strict] [--json] [--report]"
+        }
+      ],
+      "category": "cybersecurity"
+    },
+    {
+      "name": "compression-and-archive-security",
+      "description": "Reviews and hardens archive handling before extraction: zip, tar, tar.gz and single gzip, bzip2 or xz streams; path traversal and absolute names, symlinks and hardlinks, expansion ratio, total uncompressed size, entry count, nested archives, duplicate names and encryption, with a deterministic guard that never writes extracted files. Use when the user accepts an archive upload, imports a zip or tar, restores a backup, reviews zip-slip or zip-bomb risk, writes an extraction policy, or needs an archive gate in CI.",
+      "tags": [
+        "ASVS 5.0",
+        "CWE-409",
+        "archive security",
+        "decompression bomb",
+        "file upload",
+        "gzip",
+        "path traversal",
+        "tar",
+        "zip bomb",
+        "zip slip"
+      ],
+      "path": "skills/cybersecurity/compression-and-archive-security/SKILL.md",
+      "checks": [
+        {
+          "id": "archive-guard",
+          "script": "skills/cybersecurity/compression-and-archive-security/scripts/archive_guard.py",
+          "summary": "Inspects zip, tar, tar.gz and single gzip/bzip2/xz streams without extracting: rejects traversal, absolute names, links, duplicates, encryption, nesting and expansion bombs before an extractor runs.",
+          "usage": "ARCHIVE [--max-ratio R] [--max-total-mb MB] [--max-entries N] [--report] [--json]"
+        }
+      ],
+      "category": "cybersecurity"
+    },
+    {
+      "name": "injection-defense",
+      "description": "Reviews application code for injection sinks across SQL, operating-system shells, HTML, native deserializers, template engines, LDAP, code evaluators and C memory copies, with a deterministic scanner for Python, JavaScript/TypeScript, Java, C#, PHP, Go, C and Ruby. Use when the user adds a query, command, renderer, deserializer or unsafe C copy, asks for an injection review, wants a SAST-style gate in CI, or needs to triage a suppression with a written reason.",
+      "tags": [
+        "CWE-89",
+        "OWASP A05",
+        "SQL injection",
+        "XSS",
+        "command injection",
+        "deserialization",
+        "injection",
+        "prompt injection",
+        "source scan"
+      ],
+      "path": "skills/cybersecurity/injection-defense/SKILL.md",
+      "checks": [
+        {
+          "id": "injection-scan",
+          "script": "skills/cybersecurity/injection-defense/scripts/injection_scan.py",
+          "summary": "Scans Python, JS/TS, Java, C#, PHP, Go, C and Ruby source for SQL, shell, code, template, LDAP, deserialization, XSS and C memory-safety sinks, and requires a reason on every suppression.",
+          "usage": "PATH [PATH ...] [--strict] [--json] [--report]"
+        }
+      ],
+      "category": "cybersecurity"
+    },
+    {
+      "name": "owasp-top10-asvs",
+      "description": "Reviews one system against the OWASP Top 10:2025 and ASVS 5.0 by validating a written register: the system name, target ASVS level, V1-V17 chapter coverage, one decision for each A01-A10 category, status, owner, evidence, accepted-risk approver and review date. Use when the user needs an OWASP Top 10 review, an ASVS gap assessment, a security register for a release or audit, or a repeatable gate that rejects missing controls, unknown ids, duplicates and reason-free accepted risk.",
+      "tags": [
+        "ASVS 5.0",
+        "OWASP Top 10 2025",
+        "access control",
+        "compliance",
+        "injection",
+        "risk acceptance",
+        "security logging",
+        "security register"
+      ],
+      "path": "skills/cybersecurity/owasp-top10-asvs/SKILL.md",
+      "checks": [
+        {
+          "id": "top10-review",
+          "script": "skills/cybersecurity/owasp-top10-asvs/scripts/top10_review.py",
+          "summary": "Validates one OWASP Top 10:2025 and ASVS 5.0 system register: level 1-3, V1-V17 chapter coverage, A01-A10 exactly once, statuses, owners, evidence, accepted-risk approvers and review dates.",
+          "usage": "REGISTER [--min-chapters N] [--strict] [--json] [--report]"
+        }
+      ],
+      "category": "cybersecurity"
+    },
+    {
+      "name": "internal-network-design",
+      "description": "Designs and reviews internal IPv4 and IPv6 address plans for Azure virtual networks: private spaces, subnet sizing, the five reserved addresses, GatewaySubnet, AzureFirewallSubnet and AzureBastionSubnet names and sizes, VNet and subnet overlap, peering and name resolution. Use when the user plans a hub-and-spoke network, allocates CIDR ranges, reviews a VNet address plan, checks peering or private DNS, or needs a deterministic gate for overlaps, host bits and reserved subnet mistakes.",
+      "tags": [
+        "Azure VNet",
+        "CIDR",
+        "IPv6 ULA",
+        "RFC 1918",
+        "RFC 6598",
+        "hub and spoke",
+        "internal network design",
+        "peering",
+        "private DNS",
+        "subnetting"
+      ],
+      "path": "skills/networking/internal-network-design/SKILL.md",
+      "checks": [
+        {
+          "id": "cidr-plan",
+          "script": "skills/networking/internal-network-design/scripts/cidr_plan.py",
+          "summary": "Validates Azure internal network plans: private CIDR parsing, VNet and subnet overlap, IPv4 /2-/29, IPv6 /64, five reserved addresses, reserved subnet names and sizes, purpose matching and peering endpoints.",
+          "usage": "PLAN [--strict] [--json] [--report]"
+        }
+      ],
+      "category": "networking"
+    },
+    {
+      "name": "devops-delivery-metrics",
+      "description": "Computes and reviews the current DORA software delivery metrics from a deployment and incident export: deployment frequency, median change lead time, change fail rate, median failed-deployment recovery time and deployment rework rate. Use when the user needs a delivery dashboard, a release retrospective, a DORA baseline, a CI or release gate, or a deterministic report that takes its window from the data instead of inventing bands.",
+      "tags": [
+        "DORA metrics",
+        "DevOps",
+        "change fail rate",
+        "change lead time",
+        "delivery performance",
+        "deployment frequency",
+        "recovery time",
+        "rework rate"
+      ],
+      "path": "skills/operations/devops-delivery-metrics/SKILL.md",
+      "checks": [
+        {
+          "id": "dora-metrics",
+          "script": "skills/operations/devops-delivery-metrics/scripts/dora_metrics.py",
+          "summary": "Computes DORA deployment frequency, median change lead time, change fail rate, median failed-deployment recovery time and rework rate from a JSON export, with optional gates.",
+          "usage": "DATA [--min-deploy-frequency N] [--max-lead-time-hours N] [--max-change-failure-rate N] [--max-recovery-hours N] [--max-rework-rate N] [--json]"
+        }
+      ],
+      "category": "operations"
+    },
+    {
+      "name": "finops-cost-engineering",
+      "description": "Computes and reviews FinOps unit economics from one estate export: total and effective cost, cost per request and tenant, allocation rate, budget variance, commitment coverage, idle spend and unit-cost change. Use when the user needs a cost review, a unit-cost baseline, an allocation or budget report, or a deterministic FinOps gate without copied industry thresholds.",
+      "tags": [
+        "FinOps",
+        "budget variance",
+        "cloud cost",
+        "commitment coverage",
+        "cost allocation",
+        "idle spend",
+        "unit cost",
+        "unit economics"
+      ],
+      "path": "skills/operations/finops-cost-engineering/SKILL.md",
+      "checks": [
+        {
+          "id": "unit-cost",
+          "script": "skills/operations/finops-cost-engineering/scripts/unit_cost.py",
+          "summary": "Computes FinOps report fields from an estate export: effective cost, cost per request and tenant, allocation rate, budget variance, commitment coverage, idle spend and unit-cost change, with optional gates.",
+          "usage": "ESTATE [--min-allocation N] [--max-budget-variance N] [--max-unit-cost-increase N] [--json]"
+        }
+      ],
+      "category": "operations"
+    },
+    {
+      "name": "mlops-lifecycle",
+      "description": "Validates an evidence-backed model release manifest across the MLOps lifecycle: immutable version, registry, model and data checksums, data lineage, evaluation metrics against manifest minima, two distinct approvals, model card and a rollback target. Use when the user promotes a model, reviews a release gate, needs a model card or approval record, or wants a deterministic check for missing evidence, moving versions and unsafe rollback.",
+      "tags": [
+        "MLOps",
+        "NIST AI RMF",
+        "approvals",
+        "data lineage",
+        "evaluation metrics",
+        "model card",
+        "model card review",
+        "model promotion",
+        "model release",
+        "release gate",
+        "rollback",
+        "technical debt"
+      ],
+      "path": "skills/operations/mlops-lifecycle/SKILL.md",
+      "checks": [
+        {
+          "id": "model-release",
+          "script": "skills/operations/mlops-lifecycle/scripts/model_release.py",
+          "summary": "Validates a model release manifest: immutable version, registry, checksums, data lineage, evaluation metrics against manifest minima, two distinct approvals with real dates, rollback and evidence paths.",
+          "usage": "MANIFEST [--strict] [--json] [--report]"
+        }
+      ],
+      "category": "operations"
+    },
+    {
+      "name": "live-db-deleted-rows-recovery",
+      "description": "Use when production rows or tables were accidentally deleted, the last backup predates the loss and WAL or binlogs cover the gap, to restore them without downtime.",
+      "tags": [
+        "backup-restore",
+        "binlog",
+        "data-recovery",
+        "gdpr",
+        "incident-response",
+        "mysql",
+        "point-in-time-recovery",
+        "postgresql",
+        "wal"
+      ],
+      "path": "skills/data-recovery/live-db-deleted-rows-recovery/SKILL.md",
+      "category": "data-recovery"
+    },
+    {
+      "name": "capacity-planning",
+      "description": "Plans how much capacity a service needs and proves it survives failures: peak demand and growth, per-request cost from load tests, Little's law, utilisation targets, Erlang C (M/M/c) queueing delay, N+1, zone-loss and region-loss headroom, and autoscaling limits, with a deterministic calculator that sizes instance counts and gates a deployment on utilisation, waiting time and surviving the loss of an instance or a zone. Use when the user asks how many instances, pods, nodes or workers they need, whether the fleet survives losing a zone, what utilisation to run at, \"capacity planning\", headroom, N+1, queueing delay, or Erlang C.",
+      "tags": [
+        "autoscaling",
+        "capacity planning",
+        "erlang c",
+        "headroom",
+        "little's law",
+        "load testing",
+        "n+1",
+        "queueing",
+        "utilisation",
+        "zone redundancy"
+      ],
+      "path": "skills/mission-critical/capacity-planning/SKILL.md",
+      "checks": [
+        {
+          "id": "capacity-calc",
+          "script": "skills/mission-critical/capacity-planning/scripts/capacity_calc.py",
+          "summary": "Sizes a fleet with Little's law and Erlang C, and gates a deployment on utilisation, queueing delay and surviving the loss of an instance or a zone.",
+          "usage": "[PLAN.yaml] | --rate R --service-ms S [--workers-per-instance K] [--instances N] [--zones Z] [--target-utilisation T] [--queue per-instance|shared] [--max-utilisation U] [--max-wait-ms W] [--survive none|instance|zone] [--json]"
+        }
+      ],
+      "category": "mission-critical"
+    },
+    {
+      "name": "global-traffic-routing",
+      "description": "Designs the global entry point of multi-region, mission-critical workloads: choosing a global load balancer, health probes wired to stamp health, failover and traffic-shifting behaviour, WAF and DDoS protection at the edge, locking origins to the edge, DNS design, and optional redundant routing, with Azure Front Door and Azure Traffic Manager examples. Use when the user asks how to route users across regions, configure Front Door or Traffic Manager, tune health probes, fail over between stamps or regions, protect origins, or remove the global entry point as a single point of failure.",
+      "tags": [
+        "azure front door",
+        "ddos",
+        "dns",
+        "failover",
+        "global routing",
+        "health probes",
+        "mission-critical",
+        "traffic manager",
+        "waf"
+      ],
+      "path": "skills/mission-critical/global-traffic-routing/SKILL.md",
+      "category": "mission-critical"
+    },
+    {
+      "name": "health-modeling",
+      "description": "Builds layered health models for mission-critical workloads: user and system flows, components and dependencies, Healthy/Degraded/Unhealthy states with thresholds, propagation rules, health endpoints, telemetry queries that compute health, dashboards and health-driven alerts and automation, with an Azure Monitor implementation. Use when the user asks for a health model, health endpoint, health checks, health score, traffic-light dashboard, alert noise reduction or \"is my system healthy\".",
+      "tags": [
+        "alerting",
+        "azure monitor",
+        "health endpoint",
+        "health model",
+        "kql",
+        "mission-critical",
+        "observability",
+        "sre"
+      ],
+      "path": "skills/mission-critical/health-modeling/SKILL.md",
+      "category": "mission-critical"
+    },
+    {
+      "name": "mission-critical-architecture",
+      "description": "Guides the design of mission-critical workloads using Microsoft's mission-critical design methodology: reliability targets and composite SLO math, critical flows, active-active multi-region design, deployment stamps and scale units, global versus regional resources, and failure domains. Use when the user says mission-critical, five nines, 99.99%, active-active, multi-region, deployment stamps, scale units or blast radius, or asks whether a workload needs that level of reliability.",
+      "tags": [
+        "active-active",
+        "azure well-architected",
+        "composite slo",
+        "deployment stamps",
+        "mission-critical",
+        "multi-region",
+        "reliability",
+        "scale units"
+      ],
+      "path": "skills/mission-critical/mission-critical-architecture/SKILL.md",
+      "checks": [
+        {
+          "id": "composite-slo",
+          "script": "skills/mission-critical/mission-critical-architecture/scripts/composite_slo.py",
+          "summary": "Composite availability for serial chains, redundant copies and multi-stamp flows.",
+          "usage": "serial A1 A2 ... | redundant A --copies N | flow --global A... --stamp A... --stamps N"
+        }
+      ],
+      "category": "mission-critical"
+    },
+    {
+      "name": "mission-critical-operations",
+      "description": "Defines how mission-critical workloads are operated day to day and in a crisis: automation-first runbooks, incident management roles and severity, on-call design, change management through pipelines, disaster recovery drills with failover and failback, secret, key and certificate rotation, quota and capacity management, access control for operators, and recurring operational reviews, with Azure implementation notes. Use when the user asks for runbooks, an incident process, on-call setup, DR drill plan, key or certificate rotation, capacity or quota planning, or an operations review for a highly available workload.",
+      "tags": [
+        "capacity",
+        "change management",
+        "disaster recovery",
+        "incident management",
+        "key rotation",
+        "mission-critical",
+        "on-call",
+        "operations",
+        "quotas",
+        "runbooks"
+      ],
+      "path": "skills/mission-critical/mission-critical-operations/SKILL.md",
+      "category": "mission-critical"
+    },
+    {
+      "name": "multi-region-data",
+      "description": "Designs the data layer of multi-region, mission-critical workloads: classifying data by consistency and loss tolerance, choosing replication topology (single-write vs multi-write), consistency vs availability trade-offs, Azure Cosmos DB multi-region writes and conflict resolution, Azure SQL failover groups, geo-replicated caching, write buffering with queues, backups and point-in-time restore, and RPO/RTO per data store. Use when the user asks how to replicate data across regions, pick a consistency level, resolve write conflicts, set RPO/RTO, or fail over a database.",
+      "tags": [
+        "azure sql",
+        "backup",
+        "conflict resolution",
+        "consistency",
+        "cosmos db",
+        "data replication",
+        "mission-critical",
+        "multi-region",
+        "rpo",
+        "rto"
+      ],
+      "path": "skills/mission-critical/multi-region-data/SKILL.md",
+      "category": "mission-critical"
+    },
+    {
+      "name": "resilience-testing",
+      "description": "Plans and runs resilience validation for mission-critical workloads: failure mode analysis, hypothesis-driven fault injection and chaos experiments, load and stress testing combined with faults, failover and failback drills, game days and tabletop exercises, resilience tests in the pipeline, and interpreting results into backlog items, with Azure Chaos Studio and Azure Load Testing examples. Use when the user asks for an FMA, chaos engineering, a game day, load test plan, failover test, or how to prove a design actually survives failures.",
+      "tags": [
+        "azure chaos studio",
+        "azure load testing",
+        "chaos engineering",
+        "failure mode analysis",
+        "game day",
+        "load testing",
+        "mission-critical",
+        "resilience testing"
+      ],
+      "path": "skills/mission-critical/resilience-testing/SKILL.md",
+      "category": "mission-critical"
+    },
+    {
+      "name": "zero-downtime-deployment",
+      "description": "Designs release processes that ship changes to mission-critical workloads without user-visible downtime: immutable infrastructure, ephemeral blue/green at the deployment-stamp level, canary and progressive exposure with bake times, health-gated pipelines, ephemeral environments, feature flags, expand/contract schema changes and fast rollback, with Azure Front Door and Azure App Configuration examples. Use when the user asks how to deploy without downtime, plan a blue/green or canary rollout, change a database schema safely, or design pipeline gates and rollback.",
+      "tags": [
+        "blue-green",
+        "canary",
+        "ci/cd",
+        "expand contract",
+        "feature flags",
+        "mission-critical",
+        "progressive exposure",
+        "rollback",
+        "zero downtime"
+      ],
+      "path": "skills/mission-critical/zero-downtime-deployment/SKILL.md",
+      "category": "mission-critical"
+    },
+    {
+      "name": "azure-ai-apps",
+      "description": "Designs and reviews generative AI applications on Azure with Microsoft Foundry (formerly Azure AI Foundry) and Azure OpenAI: model deployment types and quota, retrieval-augmented generation with Azure AI Search (hybrid search, semantic ranker, agentic retrieval), guardrails and content safety, evaluation, managed identity, network isolation and the Microsoft Foundry baseline chat reference architecture. Use when the user builds a chat, RAG or agent app on Azure, picks deployment types, hits 429s, or hardens an AI workload for production.",
+      "tags": [
+        "ai-agents",
+        "azure",
+        "azure-ai-search",
+        "azure-openai",
+        "content-safety",
+        "evaluation",
+        "generative-ai",
+        "microsoft-foundry",
+        "rag",
+        "responsible-ai"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-ai-apps/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "azure-app-hosting",
+      "description": "Chooses and configures Azure application hosting: App Service, Azure Container Apps, AKS, Azure Functions (Flex Consumption, Premium, Dedicated), Static Web Apps, Container Instances and VMs, following Microsoft's compute decision tree. Covers scaling, deployment slots and revisions, VNet integration, private endpoints, zone redundancy and common mistakes. Use when the user asks where to host an app on Azure, App Service vs Container Apps vs AKS, Functions plans, slots, revisions or zone-redundant hosting.",
+      "tags": [
+        "aks",
+        "app-service",
+        "azure",
+        "azure-functions",
+        "compute",
+        "container-apps",
+        "hosting",
+        "static-web-apps",
+        "zone-redundancy"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-app-hosting/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "azure-data-services",
+      "description": "Chooses and configures Azure operational data services: Azure SQL Database, Azure Cosmos DB (partition keys, consistency levels, RU/s planning, multi-region), Azure Database for PostgreSQL flexible server, Azure Storage redundancy, and Azure Managed Redis (the successor to Azure Cache for Redis), including backup, HA and DR options and passwordless access. Use when the user asks which Azure database to use, Cosmos DB partition key or RU questions, SQL failover groups, Postgres HA, storage LRS/ZRS/GZRS or Redis on Azure.",
+      "tags": [
+        "azure",
+        "azure-managed-redis",
+        "azure-sql",
+        "azure-storage",
+        "backup",
+        "cosmos-db",
+        "disaster-recovery",
+        "partitioning",
+        "postgresql",
+        "redis"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-data-services/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "azure-iac-bicep",
+      "description": "Guides infrastructure as code on Azure with Bicep: language best practices, modules and Azure Verified Modules, .bicepparam parameter files, linting, what-if, deployment stacks, Azure Developer CLI templates and GitHub Actions pipelines that sign in with OpenID Connect federated credentials, plus a neutral comparison with Terraform AzureRM and AzAPI. Use when the user writes or reviews Bicep, sets up an infrastructure pipeline for Azure, or chooses between Bicep and Terraform.",
+      "tags": [
+        "arm",
+        "azd",
+        "azure",
+        "azure-verified-modules",
+        "bicep",
+        "deployment-stacks",
+        "github-actions",
+        "infrastructure-as-code",
+        "oidc",
+        "terraform",
+        "what-if"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-iac-bicep/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "azure-identity-security",
+      "description": "Secures Azure workloads with identity first: Microsoft Entra ID app registrations and OpenID Connect sign-in through MSAL, managed identities, workload identity federation (GitHub Actions OIDC with no stored secrets), least-privilege Azure RBAC, Key Vault with RBAC and purge protection, private endpoints with private DNS, Microsoft Defender for Cloud and Zero Trust principles. Use when the user asks how an Azure app should authenticate, how to remove secrets or connection strings, how to set up GitHub Actions to Azure, or how to lock down Key Vault.",
+      "tags": [
+        "azure",
+        "defender-for-cloud",
+        "entra-id",
+        "github-actions",
+        "key-vault",
+        "managed-identity",
+        "oidc",
+        "private-endpoint",
+        "rbac",
+        "workload-identity-federation",
+        "zero-trust"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-identity-security/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "azure-landing-zones",
+      "description": "Designs and reviews Azure landing zones following the Cloud Adoption Framework: design areas, management group and subscription hierarchy, Azure Policy and RBAC at scale, platform versus workload (application) landing zones, subscription vending, hub-and-spoke versus Virtual WAN networking, and the Bicep/Terraform accelerators built on Azure Verified Modules. Use when the user mentions landing zones, CAF, enterprise-scale, management groups, subscription design, policy guardrails or hub-spoke.",
+      "tags": [
+        "azure",
+        "azure-policy",
+        "caf",
+        "cloud-adoption-framework",
+        "hub-spoke",
+        "landing-zones",
+        "management-groups",
+        "rbac",
+        "subscription-vending",
+        "virtual-wan"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-landing-zones/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "azure-messaging-integration",
+      "description": "Chooses and designs Azure messaging and integration: Service Bus, Event Grid, Event Hubs, Storage queues, API Management and Logic Apps, with reliable-messaging patterns such as competing consumers, sessions, dead-lettering, duplicate detection, idempotent handlers, claim-check and transactional outbox. Use when the user asks \"Service Bus or Event Grid\", designs queues, topics, events or streaming on Azure, sees duplicate or poison messages, or sets up API Management products, policies, versions or gateways.",
+      "tags": [
+        "api-management",
+        "azure",
+        "event-grid",
+        "event-hubs",
+        "idempotency",
+        "integration",
+        "logic-apps",
+        "messaging",
+        "outbox",
+        "service-bus",
+        "storage-queues"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-messaging-integration/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "azure-observability",
+      "description": "Designs and reviews observability on Azure with Azure Monitor, Application Insights and Log Analytics: OpenTelemetry-based instrumentation (Microsoft and Azure Monitor OpenTelemetry Distros), distributed tracing, KQL for failures, latency percentiles and dependency errors, alerts and action groups, workbooks and Grafana, and telemetry cost control with sampling, data collection rules and table plans. Use when the user instruments an app on Azure, writes KQL, sets up alerting, or asks why the Log Analytics bill is high.",
+      "tags": [
+        "alerts",
+        "application-insights",
+        "azure",
+        "azure-monitor",
+        "kql",
+        "log-analytics",
+        "observability",
+        "opentelemetry",
+        "telemetry-cost",
+        "workbooks"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-observability/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "azure-well-architected",
+      "description": "Applies the Azure Well-Architected Framework to a workload: the five pillars, their design principles and checklists, cross-pillar trade-offs, Well-Architected Review assessments and turning findings into a prioritized backlog. Use when the user asks for a Well-Architected review, WAF assessment, architecture review on Azure, pillar checklist, reliability or cost review, Azure Advisor findings, or \"is this design production-ready on Azure\".",
+      "tags": [
+        "architecture-review",
+        "azure",
+        "cost-optimization",
+        "operational-excellence",
+        "performance-efficiency",
+        "reliability",
+        "security",
+        "waf",
+        "well-architected"
+      ],
+      "path": "skills/cloud/microsoft/azure/azure-well-architected/SKILL.md",
+      "category": "azure"
+    },
+    {
+      "name": "foundry-agents",
+      "description": "Builds and reviews agents on Microsoft Foundry Agent Service (formerly Azure AI Foundry Agent Service): prompt, hosted and ephemeral agents, agent versions, conversations and the Responses API, tools (MCP, function calling, file search, code interpreter, Foundry IQ / Azure AI Search, OpenAPI, A2A, toolboxes), basic vs standard setup, bring-your-own resources, private networking and Microsoft Agent Framework for multi-agent work. Use when the user creates a Foundry agent, adds tools, migrates from threads/runs or connected agents, or secures agent infrastructure.",
+      "tags": [
+        "a2a",
+        "agent-framework",
+        "ai-agents",
+        "azure",
+        "azure-ai-projects",
+        "foundry-agent-service",
+        "function-calling",
+        "mcp",
+        "microsoft-foundry",
+        "responses-api"
+      ],
+      "path": "skills/cloud/microsoft/microsoft-foundry/foundry-agents/SKILL.md",
+      "category": "microsoft-foundry"
+    },
+    {
+      "name": "foundry-evaluation",
+      "description": "Plans and runs evaluations of models and agents in Microsoft Foundry: built-in quality, RAG, agent and safety evaluators, custom and rubric evaluators, datasets, cloud evaluation runs with the Foundry SDK (Python and C#), local evaluation, continuous evaluation on production traffic, the AI Red Teaming Agent, and quality gates in GitHub Actions or azd. Use when the user asks to evaluate, test or benchmark a Foundry agent or model, set pass thresholds, red team, or block a release on evaluation results.",
+      "tags": [
+        "azure",
+        "continuous-evaluation",
+        "evaluation",
+        "evaluators",
+        "github-actions",
+        "llm-as-judge",
+        "microsoft-foundry",
+        "pyrit",
+        "quality-gates",
+        "red-teaming"
+      ],
+      "path": "skills/cloud/microsoft/microsoft-foundry/foundry-evaluation/SKILL.md",
+      "category": "microsoft-foundry"
+    },
+    {
+      "name": "foundry-models",
+      "description": "Chooses, deploys and operates models in Microsoft Foundry Models: catalog (sold by Azure vs partners and community), deployment types (Global, Data Zone, Standard, Provisioned, Batch, Developer), TPM and RPM quota, 429 handling, model router, fine-tuning at a practical level, model versions, auto-upgrade and retirement. Use when the user picks a model or deployment type, hits 429 or quota limits, plans PTU, uses model router, fine-tunes, or gets a model retirement notice.",
+      "tags": [
+        "azure",
+        "azure-openai",
+        "deployment-types",
+        "fine-tuning",
+        "foundry-models",
+        "microsoft-foundry",
+        "model-retirement",
+        "model-router",
+        "provisioned-throughput",
+        "quota"
+      ],
+      "path": "skills/cloud/microsoft/microsoft-foundry/foundry-models/SKILL.md",
+      "category": "microsoft-foundry"
+    },
+    {
+      "name": "foundry-observability",
+      "description": "Instruments and monitors Microsoft Foundry apps and agents: server-side agent tracing, client-side OpenTelemetry tracing in Python and C#, Application Insights connection, GenAI spans, content recording and PII, model deployment metrics (tokens, latency, PTU utilization), diagnostic logs, the Agent Monitoring Dashboard, alerts and token cost tracking. Use when the user asks to trace, debug, monitor or log a Foundry agent or model, track token usage or cost, or set up production monitoring and alerts.",
+      "tags": [
+        "application-insights",
+        "azure",
+        "azure-monitor",
+        "cost",
+        "microsoft-foundry",
+        "monitoring",
+        "observability",
+        "opentelemetry",
+        "token-usage",
+        "tracing"
+      ],
+      "path": "skills/cloud/microsoft/microsoft-foundry/foundry-observability/SKILL.md",
+      "category": "microsoft-foundry"
+    },
+    {
+      "name": "foundry-safety-guardrails",
+      "description": "Configures and tunes safety guardrails in Microsoft Foundry: guardrail controls (content filters) for models and agents, harm severity blocking levels, Prompt Shields for jailbreak and indirect attacks, spotlighting, groundedness, protected material, PII, blocklists, and the Azure AI Content Safety API for apps outside Foundry. Use when the user sets up content filters or guardrails, sees false positives or blocked responses, defends against prompt injection, or needs responsible AI controls.",
+      "tags": [
+        "azure",
+        "blocklists",
+        "content-filters",
+        "content-safety",
+        "guardrails",
+        "jailbreak",
+        "microsoft-foundry",
+        "prompt-injection",
+        "prompt-shields",
+        "responsible-ai"
+      ],
+      "path": "skills/cloud/microsoft/microsoft-foundry/foundry-safety-guardrails/SKILL.md",
+      "category": "microsoft-foundry"
+    },
+    {
+      "name": "ai-ml-integration",
+      "description": "AI/ML APIs, LLM integration, and intelligent application patterns",
+      "tags": [
+        "anthropic",
+        "embeddings",
+        "langchain",
+        "openai",
+        "rag",
+        "vector-db"
+      ],
+      "path": "skills/development-stacks/ai-ml-integration/SKILL.md",
+      "category": "development-stacks"
+    },
+    {
+      "name": "backend",
+      "description": "Backend development with Node.js, Express, NestJS, and server patterns",
+      "tags": [
+        "api",
+        "authentication",
+        "express",
+        "fastify",
+        "middleware",
+        "nestjs",
+        "node api",
+        "nodejs"
+      ],
+      "path": "skills/development-stacks/backend/SKILL.md",
+      "category": "development-stacks"
+    },
+    {
+      "name": "cloud-platforms",
+      "description": "AWS, GCP, Azure services and cloud-native development",
+      "tags": [
+        "aws",
+        "azure",
+        "cloudflare",
+        "gcp",
+        "lambda",
+        "s3",
+        "serverless"
+      ],
+      "path": "skills/development-stacks/cloud-platforms/SKILL.md",
+      "category": "development-stacks"
+    },
+    {
+      "name": "database",
+      "description": "Database design, SQL, NoSQL, and data management patterns",
+      "tags": [
+        "indexes",
+        "indexing",
+        "migrations",
+        "mongodb",
+        "mysql",
+        "postgres",
+        "postgresql",
+        "prisma",
+        "query plan",
+        "redis"
+      ],
+      "path": "skills/development-stacks/database/SKILL.md",
+      "category": "development-stacks"
+    },
+    {
+      "name": "edge-iot",
+      "description": "Edge computing, IoT protocols, and embedded systems integration",
+      "tags": [
+        "arduino",
+        "edge",
+        "embedded",
+        "esp32",
+        "iot",
+        "mqtt",
+        "raspberry-pi"
+      ],
+      "path": "skills/development-stacks/edge-iot/SKILL.md",
+      "category": "development-stacks"
+    },
+    {
+      "name": "frontend",
+      "description": "Modern frontend development with React, Vue, and web technologies",
+      "tags": [
+        "bundlers",
+        "css",
+        "nextjs",
+        "react",
+        "state-management",
+        "typescript",
+        "vue"
+      ],
+      "path": "skills/development-stacks/frontend/SKILL.md",
+      "category": "development-stacks"
+    },
+    {
+      "name": "kubernetes-workloads",
+      "description": "Designs and reviews Kubernetes workload manifests for production: resource requests and limits, readiness, liveness and startup probes, pinned images, Pod Security Standards (runAsNonRoot, allowPrivilegeEscalation, capabilities, seccomp), replicas with PodDisruptionBudgets and topology spread, graceful termination, and CronJob settings, with a deterministic linter for Deployment, StatefulSet and CronJob YAML. Use when the user writes or reviews a Deployment, StatefulSet, CronJob, Helm chart output or kustomize build, asks about probes, PDBs, \"latest\" tags, CrashLoopBackOff from liveness probes, pods evicted during node drains, or pod security.",
+      "tags": [
+        "cronjob",
+        "deployment",
+        "graceful shutdown",
+        "kubernetes",
+        "manifests",
+        "pod security standards",
+        "poddisruptionbudget",
+        "probes",
+        "resources",
+        "statefulset",
+        "topology spread"
+      ],
+      "path": "skills/development-stacks/kubernetes-workloads/SKILL.md",
+      "checks": [
+        {
+          "id": "k8s-lint",
+          "script": "skills/development-stacks/kubernetes-workloads/scripts/k8s_lint.py",
+          "summary": "Lints Deployment, StatefulSet and CronJob manifests for resources, probes, image pinning, Pod Security Standards fields, disruption budgets, spread and graceful shutdown.",
+          "usage": "MANIFEST.yaml [MANIFEST.yaml ...] [--profile restricted|baseline] [--json]"
+        }
+      ],
+      "category": "development-stacks"
+    },
+    {
+      "name": "mobile",
+      "description": "Mobile development with React Native, Flutter, and native patterns",
+      "tags": [
+        "android",
+        "expo",
+        "flutter",
+        "ios",
+        "mobile-ui",
+        "react-native"
+      ],
+      "path": "skills/development-stacks/mobile/SKILL.md",
+      "category": "development-stacks"
+    },
+    {
+      "name": "realtime-systems",
+      "description": "WebSocket, real-time communication, and event-driven architectures",
+      "tags": [
+        "events",
+        "live updates",
+        "pubsub",
+        "real-time",
+        "server sent events",
+        "socket io",
+        "socket-io",
+        "sse",
+        "websocket"
+      ],
+      "path": "skills/development-stacks/realtime-systems/SKILL.md",
+      "category": "development-stacks"
+    },
+    {
+      "name": "cpp",
+      "description": "Modern C++ programming patterns and idioms",
+      "tags": [
+        "c++",
+        "cpp",
+        "memory",
+        "raii",
+        "stl",
+        "templates"
+      ],
+      "path": "skills/programming-languages/cpp/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "csharp-dotnet",
+      "description": "C# and .NET development patterns",
+      "tags": [
+        "aspnet",
+        "async",
+        "csharp",
+        "dotnet",
+        "linq"
+      ],
+      "path": "skills/programming-languages/csharp-dotnet/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "go",
+      "description": "Go programming patterns and idioms",
+      "tags": [
+        "channels",
+        "concurrency",
+        "go",
+        "golang",
+        "goroutines"
+      ],
+      "path": "skills/programming-languages/go/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "java-kotlin",
+      "description": "Java and Kotlin programming patterns",
+      "tags": [
+        "android",
+        "java",
+        "jvm",
+        "kotlin",
+        "spring"
+      ],
+      "path": "skills/programming-languages/java-kotlin/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "javascript-typescript",
+      "description": "Modern JavaScript and TypeScript development patterns",
+      "tags": [
+        "async",
+        "es6",
+        "javascript",
+        "nodejs",
+        "types",
+        "typescript"
+      ],
+      "path": "skills/programming-languages/javascript-typescript/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "php",
+      "description": "Modern PHP programming patterns",
+      "tags": [
+        "composer",
+        "laravel",
+        "oop",
+        "php",
+        "traits"
+      ],
+      "path": "skills/programming-languages/php/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "python",
+      "description": "Python programming patterns and best practices",
+      "tags": [
+        "async",
+        "dataclasses",
+        "decorators",
+        "python",
+        "typing"
+      ],
+      "path": "skills/programming-languages/python/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "ruby",
+      "description": "Ruby programming patterns and idioms",
+      "tags": [
+        "blocks",
+        "gems",
+        "metaprogramming",
+        "rails",
+        "ruby"
+      ],
+      "path": "skills/programming-languages/ruby/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "rust",
+      "description": "Rust programming patterns and ownership concepts",
+      "tags": [
+        "async",
+        "lifetimes",
+        "ownership",
+        "rust",
+        "traits"
+      ],
+      "path": "skills/programming-languages/rust/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "shell-bash",
+      "description": "Shell scripting and Bash programming patterns",
+      "tags": [
+        "automation",
+        "bash",
+        "cli",
+        "scripting",
+        "shell"
+      ],
+      "path": "skills/programming-languages/shell-bash/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "sql",
+      "description": "SQL patterns for database querying and design",
+      "tags": [
+        "database",
+        "mysql",
+        "postgresql",
+        "queries",
+        "sql"
+      ],
+      "path": "skills/programming-languages/sql/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "swift",
+      "description": "Swift programming patterns for iOS and macOS",
+      "tags": [
+        "concurrency",
+        "ios",
+        "macos",
+        "swift",
+        "swiftui"
+      ],
+      "path": "skills/programming-languages/swift/SKILL.md",
+      "category": "programming-languages"
+    },
+    {
+      "name": "application-patterns",
+      "description": "Common application development patterns and implementations",
+      "tags": [
+        "admin",
+        "authentication",
+        "crud",
+        "dashboard",
+        "file-upload",
+        "forms",
+        "search"
+      ],
+      "path": "skills/domain-applications/application-patterns/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "communication-systems",
+      "description": "Email, notifications, and messaging system patterns",
+      "tags": [
+        "email",
+        "messaging",
+        "notifications",
+        "push",
+        "webhooks"
+      ],
+      "path": "skills/domain-applications/communication-systems/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "content-platforms",
+      "description": "CMS, blogging platforms, and content management patterns",
+      "tags": [
+        "blog",
+        "cms",
+        "content",
+        "markdown",
+        "media",
+        "rich-text"
+      ],
+      "path": "skills/domain-applications/content-platforms/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "desktop-apps",
+      "description": "Desktop application development with Electron and Tauri",
+      "tags": [
+        "cross-platform",
+        "desktop",
+        "electron",
+        "native",
+        "tauri"
+      ],
+      "path": "skills/domain-applications/desktop-apps/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "developer-tools",
+      "description": "CLI tools, SDKs, and developer experience patterns",
+      "tags": [
+        "api-client",
+        "cli",
+        "devtools",
+        "dx",
+        "sdk"
+      ],
+      "path": "skills/domain-applications/developer-tools/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "e-commerce",
+      "description": "E-commerce platforms, payment processing, and shopping cart patterns",
+      "tags": [
+        "cart",
+        "checkout",
+        "e-commerce",
+        "inventory",
+        "payments",
+        "stripe"
+      ],
+      "path": "skills/domain-applications/e-commerce/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "game-development",
+      "description": "Game development patterns, architectures, and best practices",
+      "tags": [
+        "ai",
+        "ecs",
+        "flame",
+        "flutter",
+        "game",
+        "godot",
+        "multiplayer",
+        "physics",
+        "unity",
+        "unreal"
+      ],
+      "path": "skills/domain-applications/game-development/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "flame-game-dev",
+      "description": "Complete guide to Flame Engine 2D game development - core, systems, templates, deployment",
+      "tags": [
+        "flame",
+        "flame engine",
+        "flutter",
+        "game development"
+      ],
+      "path": "skills/domain-applications/game-development/flame/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "flame-core",
+      "description": "Flame Engine core fundamentals - components, input, collision, camera, animation, scenes",
+      "tags": [
+        "2d-games",
+        "dart",
+        "flame",
+        "flutter",
+        "game-engine"
+      ],
+      "path": "skills/domain-applications/game-development/flame/flame-core/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "flame-systems",
+      "description": "Flame Engine 14 game systems - quest, dialogue, inventory, combat, save/load, shop, crafting, and more",
+      "tags": [
+        "dart",
+        "flame",
+        "flutter",
+        "game-systems",
+        "rpg"
+      ],
+      "path": "skills/domain-applications/game-development/flame/flame-systems/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "flame-templates",
+      "description": "Game type templates for Flame Engine - RPG, Platformer, Roguelike starter code",
+      "tags": [
+        "dart",
+        "flame",
+        "flutter",
+        "game-templates",
+        "starter"
+      ],
+      "path": "skills/domain-applications/game-development/flame/flame-templates/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "saas-platforms",
+      "description": "SaaS architecture, multi-tenancy, and subscription management",
+      "tags": [
+        "billing",
+        "multi-tenancy",
+        "onboarding",
+        "plans",
+        "saas",
+        "subscription billing",
+        "subscriptions",
+        "trial"
+      ],
+      "path": "skills/domain-applications/saas-platforms/SKILL.md",
+      "category": "domain-applications"
+    },
+    {
+      "name": "analyze-repo",
+      "description": "Enterprise-grade repository analysis with arc42/C4 architecture documentation, technical debt quantification, security assessment, and multi-stakeholder reporting",
+      "tags": [
+        "actionable",
+        "analysis",
+        "arc42",
+        "architecture",
+        "c4-model",
+        "due-diligence",
+        "mermaid",
+        "report",
+        "security",
+        "technical-debt",
+        "visualization"
+      ],
+      "path": "skills/tools-integrations/analyze-repo/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "api-tools",
+      "description": "API testing, documentation, and development tools",
+      "tags": [
+        "curl",
+        "httpie",
+        "insomnia",
+        "openapi",
+        "postman",
+        "swagger"
+      ],
+      "path": "skills/tools-integrations/api-tools/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "auto-dev-setup",
+      "description": "Set up the Auto-Dev workflow to enable Human-in-the-Loop automated development",
+      "tags": [
+        "automation",
+        "ci-cd",
+        "github-actions",
+        "human-in-the-loop",
+        "workflow"
+      ],
+      "path": "skills/tools-integrations/auto-dev-setup/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "automation-scripts",
+      "description": "Build automation, task runners, and scripting tools",
+      "tags": [
+        "automation",
+        "bash",
+        "make",
+        "npm-scripts",
+        "nx",
+        "turbo"
+      ],
+      "path": "skills/tools-integrations/automation-scripts/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "claude-code-plugin",
+      "description": "Complete guide to Claude Code Plugin development, publishing, installation, updates, and Marketplace management",
+      "tags": [
+        "plugin manifest",
+        "plugin marketplace"
+      ],
+      "path": "skills/tools-integrations/claude-code-plugin/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "claude-code-sdk",
+      "description": "Claude Code SDK integration for building AI-powered applications with OAuth and API Key authentication",
+      "tags": [
+        "ai-agent",
+        "anthropic",
+        "claude",
+        "fastapi",
+        "oauth",
+        "sdk",
+        "sse",
+        "streaming"
+      ],
+      "path": "skills/tools-integrations/claude-code-sdk/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "development-environment",
+      "description": "IDE setup, dev containers, and local development tools",
+      "tags": [
+        "devcontainers",
+        "docker",
+        "dotfiles",
+        "terminal",
+        "vscode"
+      ],
+      "path": "skills/tools-integrations/development-environment/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "git-workflows",
+      "description": "Git version control, branching strategies, and collaboration patterns",
+      "tags": [
+        "branching",
+        "branching strategy",
+        "git",
+        "github",
+        "gitlab",
+        "hooks",
+        "merge",
+        "merge conflict",
+        "pull request flow",
+        "rebase"
+      ],
+      "path": "skills/tools-integrations/git-workflows/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "husky",
+      "description": "Installs and reviews Husky git hooks: the root `prepare` script, `.husky` hook files, commit-msg and pre-commit wiring, fast hook design, bypass policy, CI parity and troubleshooting, with a deterministic husky_check.py that validates a repository's Husky setup. Use when the user asks to install Husky, add a git hook, fix a hook that does not run, decide between commit-msg, pre-commit and pre-push, keep hooks fast, or make local hooks match CI.",
+      "tags": [
+        "ci parity",
+        "commit-msg",
+        "git hooks",
+        "hook performance",
+        "husky",
+        "local guardrails",
+        "pre-commit",
+        "pre-push",
+        "prepare script"
+      ],
+      "path": "skills/tools-integrations/husky/SKILL.md",
+      "checks": [
+        {
+          "id": "husky-check",
+          "script": "skills/tools-integrations/husky/scripts/husky_check.py",
+          "summary": "Checks the root prepare script, husky dependency, committed hook files, executable bits and referenced hook scripts.",
+          "usage": "REPO [--json]"
+        }
+      ],
+      "category": "tools-integrations"
+    },
+    {
+      "name": "monitoring-logging",
+      "description": "Application monitoring, logging systems, and alerting",
+      "tags": [
+        "alerting",
+        "alerts",
+        "dashboards",
+        "datadog",
+        "grafana",
+        "logging",
+        "metrics",
+        "monitoring",
+        "prometheus",
+        "prometheus setup"
+      ],
+      "path": "skills/tools-integrations/monitoring-logging/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "project-management",
+      "description": "Agile methodologies, issue tracking, and team collaboration tools",
+      "tags": [
+        "agile",
+        "github-projects",
+        "jira",
+        "kanban",
+        "linear",
+        "scrum"
+      ],
+      "path": "skills/tools-integrations/project-management/SKILL.md",
+      "category": "tools-integrations"
+    },
+    {
+      "name": "skill-router",
+      "description": "Selects Well Architected skills for an engineering task. Use when the user asks which skill to load or when a task could fit several skills or platforms.",
+      "tags": [
+        "routing",
+        "skill-discovery",
+        "skill-selection"
+      ],
+      "path": "skills/tools-integrations/skill-router/SKILL.md",
+      "category": "tools-integrations"
+    }
+  ]
+}

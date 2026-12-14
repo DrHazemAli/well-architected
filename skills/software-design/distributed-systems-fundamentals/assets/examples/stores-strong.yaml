@@ -1,0 +1,24 @@
+# Quorum settings that meet their declared requirements.
+# Three replicas, one per availability zone, QUORUM reads and writes (the Dynamo paper's common
+# (N,R,W) = (3,2,2) configuration).
+stores:
+  - name: orders
+    replicas: 3
+    read: quorum          # floor(3/2) + 1 = 2
+    write: quorum
+    failure_domains:      # replicas per availability zone; must add up to replicas
+      zone-1: 1
+      zone-2: 1
+      zone-3: 1
+    requires:
+      reads_see_latest_write: true        # R + W > N
+      no_concurrent_write_quorums: true   # W > N/2
+      tolerate_node_failures: 1           # reads and writes survive one replica down
+      tolerate_domain_failures: 1         # ... and one whole zone down
+      write_survives_domain_loss: true    # an acknowledged write is never held by one zone only
+
+  # A cache-like store where stale reads are acceptable: reported, no requirements declared.
+  - name: session-cache
+    replicas: 3
+    read: one
+    write: one

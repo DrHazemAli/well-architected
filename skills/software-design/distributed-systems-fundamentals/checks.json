@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "quorum-calc",
+      "script": "scripts/quorum_calc.py",
+      "summary": "Checks replica quorum settings (N, R, W, failure domains) against declared consistency and fault-tolerance requirements.",
+      "usage": "STORES.yaml [--json] | --n N --r R --w W [--domains a=1,b=1] [--require RULE] [--tolerate-node-failures K] [--tolerate-domain-failures K] [--json]",
+      "cases": [
+        {"name": "quorum reads and writes across three zones meet every requirement",
+         "args": ["assets/examples/stores-strong.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: 2 store(s), all 7 declared requirement(s) met", "[PASS] write-survives-domain-loss", "R=2 [quorum]"]},
+        {"name": "ONE/ONE reads and a two-zone W=2 ledger fail their requirements",
+         "args": ["assets/examples/stores-weak.yaml"], "exit": 1,
+         "stdout_contains": ["FAIL: 2 of 2 store(s)", "[FAIL] reads-see-latest-write: R + W = 2 <= N = 3", "[FAIL] no-concurrent-write-quorums", "[FAIL] write-survives-domain-loss", "[FAIL] domain-failures-reads"]},
+        {"name": "flags without requirements only report",
+         "args": ["--n", "5", "--r", "2", "--w", "4"], "exit": 0,
+         "stdout_contains": ["RESULT: 1 store(s), no requirements declared", "reads 3, writes 1", "group of 5 tolerates 2"]},
+        {"name": "a required overlap fails from flags",
+         "args": ["--n", "5", "--r", "one", "--w", "quorum", "--require", "reads-see-latest-write"], "exit": 1,
+         "stdout_contains": ["[FAIL] reads-see-latest-write: R + W = 4 <= N = 5"]},
+        {"name": "failure domains that do not add up to N are invalid",
+         "args": ["assets/examples/stores-domains-mismatch.yaml"], "exit": 2,
+         "stderr_contains": ["add up to 4 replicas, but replicas is 3"]},
+        {"name": "per-datacenter levels are rejected, not guessed",
+         "args": ["--n", "3", "--r", "local_quorum", "--w", "2"], "exit": 2,
+         "stderr_contains": ["not modelled"]}
+      ]
+    }
+  ]
+}

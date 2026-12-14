@@ -1,0 +1,6 @@
+vnets:
+  - name: hub
+    spaces: [10.0.0.0/16]
+    subnets:
+      - {name: GatewaySubnet, prefix: 10.0.0.0/28, purpose: gateway}
+      - {name: app, prefix: 10.0.1.0/24, purpose: workload, hosts_needed: 100}

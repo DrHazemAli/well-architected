@@ -1,0 +1,15 @@
+# Checkout: 99% of requests within 800 ms. Seven stages, each budgeted at p99.9, so at most
+# 7 x 0.1% = 0.7% of requests can have any stage over budget: 99.3% >= 99% is guaranteed.
+name: checkout
+slo: {percentile: 99, latency_ms: 800}
+stage_percentile: 99.9
+stages:
+  serial:
+    - {name: edge-tls-routing, budget_ms: 30, observed_ms: 18}
+    - {name: auth, budget_ms: 40, observed_ms: 31}
+    - parallel:                               # fan-out: the slowest branch decides
+        - {name: pricing, budget_ms: 180, observed_ms: 150}
+        - {name: inventory, budget_ms: 150, observed_ms: 95}
+        - {name: recommendations, budget_ms: 120}
+    - {name: payment, budget_ms: 350, observed_ms: 290}
+    - {name: render, budget_ms: 60}

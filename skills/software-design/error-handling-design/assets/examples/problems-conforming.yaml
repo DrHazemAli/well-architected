@@ -1,0 +1,32 @@
+# Captured error responses from an orders API that follow RFC 9457 Problem Details.
+samples:
+  - name: order not found
+    http_status: 404
+    content_type: application/problem+json
+    body:
+      type: https://errors.example.com/orders/not-found
+      title: Order not found
+      status: 404
+      detail: Order 1234 does not exist or is not visible to you.
+      instance: /orders/1234
+  - name: validation failed
+    http_status: 422
+    content_type: application/problem+json; charset=utf-8
+    body:
+      type: https://errors.example.com/validation
+      title: Your request is not valid
+      status: 422
+      detail: 2 fields need attention.
+      instance: urn:uuid:6f1c2a9e-4b7d-4c1e-9a55-0b8c3d2e7f10
+      errors:                      # extension member: name is a letter + letters/digits/_ , >= 3 chars
+        - pointer: /quantity
+          detail: must be greater than 0
+        - pointer: /shippingAddress/postalCode
+          detail: is required
+  - name: rate limited, no extra semantics
+    http_status: 429
+    content_type: application/problem+json
+    body:
+      type: about:blank             # same as omitting type: the status code says it all
+      title: Too Many Requests      # so the title is the HTTP status phrase
+      status: 429

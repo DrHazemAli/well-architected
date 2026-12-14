@@ -1,0 +1,2 @@
+fix(cart): reject negative quantity
+The cart accepted negative quantities.

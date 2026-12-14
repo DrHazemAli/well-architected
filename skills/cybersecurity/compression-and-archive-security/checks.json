@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "archive-guard",
+      "script": "scripts/archive_guard.py",
+      "summary": "Inspects zip, tar, tar.gz and single gzip/bzip2/xz streams without extracting: rejects traversal, absolute names, links, duplicates, encryption, nesting and expansion bombs before an extractor runs.",
+      "usage": "ARCHIVE [--max-ratio R] [--max-total-mb MB] [--max-entries N] [--report] [--json]",
+      "cases": [
+        {
+          "name": "a safe zip passes",
+          "args": [
+            "assets/examples/archive-safe.zip"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: archive-safe.zip",
+            "zip, 3 entries",
+            "ratio"
+          ]
+        },
+        {
+          "name": "a safe tar.gz passes",
+          "args": [
+            "assets/examples/archive-safe.tar.gz"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: archive-safe.tar.gz",
+            "tar.gz, 3 entries"
+          ]
+        },
+        {
+          "name": "a zip-slip member fails",
+          "args": [
+            "assets/examples/archive-zip-slip.zip"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: archive-zip-slip.zip",
+            "[traversal]",
+            "../../etc/passwd"
+          ]
+        },
+        {
+          "name": "a high expansion ratio fails before extraction",
+          "args": [
+            "assets/examples/archive-bomb.zip"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: archive-bomb.zip",
+            "[expansion-ratio]",
+            "> 100"
+          ]
+        },
+        {
+          "name": "a nested archive fails by default",
+          "args": [
+            "assets/examples/archive-nested-bomb.zip"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: archive-nested-bomb.zip",
+            "[nested-archive]",
+            "payload.zip"
+          ]
+        },
+        {
+          "name": "raising the ratio limit passes the same bomb",
+          "args": [
+            "assets/examples/archive-bomb.zip",
+            "--max-ratio",
+            "5000"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: archive-bomb.zip"
+          ]
+        },
+        {
+          "name": "a corrupt file is invalid input",
+          "args": [
+            "assets/examples/archive-invalid.zip"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "not a valid"
+          ]
+        },
+        {
+          "name": "a missing path is invalid input",
+          "args": [
+            "assets/examples/does-not-exist.zip"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "does not exist"
+          ]
+        }
+      ]
+    }
+  ]
+}

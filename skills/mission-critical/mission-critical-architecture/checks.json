@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "composite-slo",
+      "script": "scripts/composite_slo.py",
+      "summary": "Composite availability for serial chains, redundant copies and multi-stamp flows.",
+      "usage": "serial A1 A2 ... | redundant A --copies N | flow --global A... --stamp A... --stamps N",
+      "json": false,
+      "cases": [
+        {"name": "serial chain multiplies availabilities", "args": ["serial", "99.99", "99.95", "99.9"],
+         "exit": 0, "stdout_contains": ["serial: 99.8400650%"]},
+        {"name": "three redundant copies", "args": ["redundant", "99.84", "--copies", "3"],
+         "exit": 0, "stdout_contains": ["3 copies: 99.9999996%"]},
+        {"name": "availability above 100 is invalid input", "args": ["serial", "101"],
+         "exit": 2, "stderr_contains": ["availability must be in (0, 100]"]}
+      ]
+    }
+  ]
+}

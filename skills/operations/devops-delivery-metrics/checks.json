@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "dora-metrics",
+      "script": "scripts/dora_metrics.py",
+      "summary": "Computes DORA deployment frequency, median change lead time, change fail rate, median failed-deployment recovery time and rework rate from a JSON export, with optional gates.",
+      "usage": "DATA [--min-deploy-frequency N] [--max-lead-time-hours N] [--max-change-failure-rate N] [--max-recovery-hours N] [--max-rework-rate N] [--json]",
+      "cases": [
+        {
+          "name": "valid data reports RESULT with no gates",
+          "args": ["assets/examples/deployments.json"],
+          "exit": 0,
+          "stdout_contains": [
+            "RESULT: deployments.json",
+            "6 deployments",
+            "30.0 days",
+            "deployment_frequency_per_day 0.200",
+            "median_change_lead_time_hours 2.125",
+            "change_fail_rate 0.333",
+            "median_failed_deployment_recovery_hours 5.000",
+            "rework_rate 0.167"
+          ]
+        },
+        {
+          "name": "met gates report PASS",
+          "args": [
+            "assets/examples/deployments.json",
+            "--min-deploy-frequency", "0.1",
+            "--max-lead-time-hours", "3",
+            "--max-change-failure-rate", "0.4",
+            "--max-recovery-hours", "6",
+            "--max-rework-rate", "0.2"
+          ],
+          "exit": 0,
+          "stdout_contains": ["PASS: deployments.json", "deployment_frequency_per_day 0.200"]
+        },
+        {
+          "name": "a missed gate reports FAIL",
+          "args": ["assets/examples/deployments.json", "--max-change-failure-rate", "0.2"],
+          "exit": 1,
+          "stdout_contains": ["FAIL: deployments.json", "[gate] change_fail_rate 0.333 > 0.200"]
+        },
+        {
+          "name": "an event without timestamps is invalid input",
+          "args": ["assets/examples/invalid.json"],
+          "exit": 2,
+          "stderr_contains": ["deployed_at: missing timestamp"]
+        },
+        {
+          "name": "a missing export is invalid input",
+          "args": ["assets/examples/missing.json"],
+          "exit": 2,
+          "stderr_contains": ["does not exist"]
+        }
+      ]
+    }
+  ]
+}

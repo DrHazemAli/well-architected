@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "husky-check",
+      "script": "scripts/husky_check.py",
+      "summary": "Checks the root prepare script, husky dependency, committed hook files, executable bits and referenced hook scripts.",
+      "usage": "REPO [--json]",
+      "cases": [
+        {"name": "a valid Husky setup passes", "args": ["assets/examples/valid"], "exit": 0,
+         "stdout_contains": ["PASS: 1 hook(s), 0 fail, 0 warn"]},
+        {"name": "a missing prepare script fails", "args": ["assets/examples/no-prepare"], "exit": 1,
+         "stdout_contains": ["scripts.prepare must contain"]},
+        {"name": "a non-executable hook fails", "args": ["assets/examples/not-executable"], "exit": 1,
+         "stdout_contains": ["hook is not executable"]},
+        {"name": "a hook referencing a missing script fails", "args": ["assets/examples/missing-script"], "exit": 1,
+         "stdout_contains": ["references missing file scripts/missing.py"]},
+        {"name": "a directory without package.json is invalid input", "args": ["assets/examples/invalid"], "exit": 2,
+         "stderr_contains": ["cannot read"]}
+      ]
+    }
+  ]
+}

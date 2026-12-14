@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "semver-bump",
+      "script": "scripts/semver_bump.py",
+      "summary": "Computes the next SemVer version from Conventional Commits, validates versions with the semver.org regex, and fails a proposed version lower than the commits require.",
+      "usage": "--current X.Y.Z --log FILE [--check-version V] [--strict] [--json] | --validate V [--json]",
+      "cases": [
+        {"name": "a feat and a fix after 1.4.2 give 1.5.0",
+         "args": ["--current", "1.4.2", "--log", "assets/examples/log-minor.txt"], "exit": 0,
+         "stdout_contains": ["RESULT: 1.4.2 -> 1.5.0 (minor)", "3 commits: 0 breaking, 1 feat, 1 fix, 1 other"]},
+        {"name": "a BREAKING CHANGE footer requires 2.0.0, so 1.5.0 fails the gate",
+         "args": ["--current", "1.4.2", "--log", "assets/examples/log-breaking-footer.txt", "--check-version", "1.5.0"],
+         "exit": 1,
+         "stdout_contains": ["FAIL: 1.5.0 against required 2.0.0 (major from 1.4.2)", "breaking: refactor(api): rename customer fields",
+                             "[FAIL] check-version: 1.5.0 is lower than the required 2.0.0", "[WARN] non-conventional"]},
+        {"name": "a release candidate of the required version passes",
+         "args": ["--current", "1.4.2", "--log", "assets/examples/log-breaking-footer.txt", "--check-version", "2.0.0-rc.1"],
+         "exit": 0, "stdout_contains": ["PASS: 2.0.0-rc.1 against required 2.0.0"]},
+        {"name": "a '!' breaking change in 0.y.z bumps the minor version, not to 1.0.0",
+         "args": ["--current", "0.9.3", "--log", "assets/examples/log-bang.txt"], "exit": 0,
+         "stdout_contains": ["RESULT: 0.9.3 -> 0.10.0 (minor)", "breaking: feat(auth)!: require tokens", "release 1.0.0 deliberately"]},
+        {"name": "a bigger bump than needed passes with a warning",
+         "args": ["--current", "1.4.2", "--log", "assets/examples/log-minor.txt", "--check-version", "2.0.0"], "exit": 0,
+         "stdout_contains": ["[WARN] over-bump: 2.0.0 is a major bump; the commits need minor"]},
+        {"name": "--strict fails non-conventional commit headers",
+         "args": ["--current", "1.4.2", "--log", "assets/examples/log-breaking-footer.txt", "--strict"], "exit": 1,
+         "stdout_contains": ["FAIL: 1.4.2 -> 2.0.0 (major)", "[FAIL] non-conventional"]},
+        {"name": "a valid pre-release with build metadata passes validation",
+         "args": ["--validate", "1.1.2-prerelease+meta"], "exit": 0,
+         "stdout_contains": ["PASS: 1.1.2-prerelease+meta is a valid SemVer 2.0.0 version"]},
+        {"name": "a leading zero in a numeric pre-release identifier fails validation",
+         "args": ["--validate", "1.2.3-0123"], "exit": 1, "stdout_contains": ["FAIL: '1.2.3-0123' is not a valid SemVer 2.0.0 version"]},
+        {"name": "a log that is not git log output is invalid input",
+         "args": ["--current", "1.4.2", "--log", "assets/examples/log-not-git.txt"], "exit": 2,
+         "stderr_contains": ["neither NUL separators nor 'commit <sha>' lines"]},
+        {"name": "an invalid current version is invalid input",
+         "args": ["--current", "v1.4.2", "--log", "assets/examples/log-minor.txt"], "exit": 2,
+         "stderr_contains": ["--current 'v1.4.2' is not a valid SemVer 2.0.0 version"]}
+      ]
+    }
+  ]
+}

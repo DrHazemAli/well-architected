@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "retry-budget",
+      "script": "scripts/retry_budget.py",
+      "summary": "Finds retry storms, orphaned work and blown deadlines in a synchronous call chain.",
+      "usage": "CHAIN.yaml [--max-amplification N] [--json]",
+      "cases": [
+        {"name": "retries at one layer with nested timeouts pass", "args": ["assets/examples/chain-safe.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: checkout", "amplification 3x"]},
+        {"name": "three retrying layers fail on amplification, orphaned work and deadline",
+         "args": ["assets/examples/chain-retry-storm.yaml"], "exit": 1,
+         "stdout_contains": ["amplification 27x", "[FAIL] amplification", "[FAIL] orphaned-work", "[FAIL] deadline", "[WARN] multi-layer"]},
+        {"name": "retrying a non-idempotent charge fails", "args": ["assets/examples/chain-non-idempotent.yaml"],
+         "exit": 1, "stdout_contains": ["[FAIL] non-idempotent"]},
+        {"name": "a raised limit lets the storm's amplification through but not its other failures",
+         "args": ["assets/examples/chain-retry-storm.yaml", "--max-amplification", "27"], "exit": 1,
+         "stdout_contains": ["[FAIL] orphaned-work"], "stdout_not_contains": ["[FAIL] amplification"]},
+        {"name": "a broken path is invalid input", "args": ["assets/examples/chain-broken.yaml"],
+         "exit": 2, "stderr_contains": ["list one continuous path"]}
+      ]
+    }
+  ]
+}

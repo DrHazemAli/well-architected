@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "k8s-lint",
+      "script": "scripts/k8s_lint.py",
+      "summary": "Lints Deployment, StatefulSet and CronJob manifests for resources, probes, image pinning, Pod Security Standards fields, disruption budgets, spread and graceful shutdown.",
+      "usage": "MANIFEST.yaml [MANIFEST.yaml ...] [--profile restricted|baseline] [--json]",
+      "cases": [
+        {"name": "a hardened Deployment with a PDB and zone spread passes the Restricted profile",
+         "args": ["assets/examples/deployment-hardened.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: 1 workloads (restricted): 0 fail, 0 warn", "PDBs: 1"]},
+        {"name": "latest image, no requests, privileged, identical probes and missing PDB fail",
+         "args": ["assets/examples/deployment-risky.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] image-tag: Deployment/web: container web: image nginx:latest uses the latest tag",
+                             "[FAIL] requests: Deployment/web", "[FAIL] privileged: Deployment/web",
+                             "[FAIL] privilege-escalation: Deployment/web", "[FAIL] run-as-non-root: Deployment/web",
+                             "[FAIL] no-pdb: Deployment/web", "[WARN] probe-identical: Deployment/web",
+                             "[WARN] no-spread: Deployment/web",
+                             "[FAIL] image-tag: StatefulSet/ledger-db: container db: image registry.example.com/platform/ledger-db has no tag",
+                             "[FAIL] grace-zero: StatefulSet/ledger-db", "[WARN] pdb-blocks-drain: StatefulSet/ledger-db"]},
+        {"name": "the baseline profile downgrades Restricted-only rules to warnings but keeps privileged",
+         "args": ["assets/examples/deployment-risky.yaml", "--profile", "baseline"], "exit": 1,
+         "stdout_contains": ["FAIL: 2 workloads (baseline): 6 fail, 9 warn", "[FAIL] privileged: Deployment/web",
+                             "[WARN] run-as-non-root: Deployment/web"]},
+        {"name": "a digest-pinned CronJob passes with warnings for concurrencyPolicy and timeZone",
+         "args": ["assets/examples/cronjob-report.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: 1 workloads", "[WARN] cronjob-concurrency", "[WARN] cronjob-timezone"],
+         "stdout_not_contains": ["readiness"]},
+        {"name": "a file without workloads is invalid input",
+         "args": ["assets/examples/service-only.yaml"], "exit": 2,
+         "stderr_contains": ["no Deployment, StatefulSet or CronJob found"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Invalid: hold_ms is missing, so Little's law has no W.
+downstream:
+  name: orders-db
+  max_connections: 200
+pools:
+  - service: orders-api
+    rate_per_s: 600
+    instances: 6

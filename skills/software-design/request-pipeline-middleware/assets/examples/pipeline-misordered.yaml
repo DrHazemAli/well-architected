@@ -1,0 +1,23 @@
+# The same API after a few "small" edits: the exception handler moved down, CORS ended up after
+# authentication, authorization before routing, and endpoint rate limits before routing.
+name: orders-api
+pipeline:
+  - name: UseHttpsRedirection
+    role: https-redirection
+  - name: UseRateLimiter
+    role: rate-limiting
+    scope: endpoint
+  - name: UseAuthentication
+    role: authentication
+  - name: UseAuthorization
+    role: authorization
+  - name: UseRouting
+    role: routing
+  - name: UseCors
+    role: cors
+  - name: UseExceptionHandler
+    role: exception-handling
+  - name: MapControllers
+    role: endpoint
+  - name: UseResponseCompression
+    role: response-compression

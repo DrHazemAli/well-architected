@@ -1,0 +1,3 @@
+# Invalid: a table may not be both tenant-scoped and global.
+tables: [orders, plans]
+global_tables: [plans]

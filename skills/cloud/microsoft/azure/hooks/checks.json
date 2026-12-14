@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "block-destructive-azure",
+      "script": "scripts/block_destructive_azure.py",
+      "summary": "Blocks Azure CLI commands that delete resources or whole environments (exit 2 blocks).",
+      "usage": "reads a Claude Code PreToolUse event on stdin",
+      "json": false,
+      "cases": [
+        {"name": "read-only az command passes", "args": [], "exit": 0,
+         "stdin": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az group list -o table\"}}"},
+        {"name": "resource group delete is blocked", "args": [], "exit": 2,
+         "stdin": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az group delete --name rg-prod --yes\"}}",
+         "stderr_contains": ["deletes a resource group"]}
+      ]
+    }
+  ]
+}

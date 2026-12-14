@@ -1,0 +1,3 @@
+revert: feat(api): add pagination
+
+This reverts commit 1a2b3c4.

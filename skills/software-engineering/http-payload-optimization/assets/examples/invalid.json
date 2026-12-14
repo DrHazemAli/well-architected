@@ -1,0 +1,10 @@
+{
+  "page": "/checkout",
+  "budgets": {
+    "headers_bytes": "big",
+    "body_bytes": 150000,
+    "requests": 20,
+    "total_bytes": 600000
+  },
+  "routes": []
+}

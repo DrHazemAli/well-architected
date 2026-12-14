@@ -1,0 +1,28 @@
+# Error responses as many APIs first ship them. Each one breaks RFC 9457 in a different way.
+samples:
+  - name: plain JSON media type and a leaked stack trace
+    http_status: 500
+    content_type: application/json
+    body:
+      title: Internal Server Error
+      status: 500
+      detail: "System.InvalidOperationException: Sequence contains no elements\n   at Orders.Api.OrderService.Get(Int32 id) in /src/Orders.Api/OrderService.cs:line 42"
+  - name: status in the body disagrees with the response
+    http_status: 400
+    content_type: application/problem+json
+    body:
+      type: https://errors.example.com/validation
+      title: Validation failed
+      status: "422"                 # a string, and not the HTTP status either
+      instance: /orders/new attempt # spaces are not allowed in a URI reference
+  - name: about:blank with a custom title and short extension names
+    http_status: 409
+    content_type: application/problem+json
+    body:
+      title: Order already paid
+      status: 409
+      id: 7                         # extension names need three or more characters
+  - name: not even JSON
+    http_status: 502
+    content_type: application/problem+json
+    body_text: "<html><body>Bad Gateway</body></html>"

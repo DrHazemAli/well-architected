@@ -1,0 +1,5 @@
+# Invalid: "optional" is not a saga step type (use compensable, pivot or retryable).
+saga: refund
+steps:
+  - name: refund-card
+    type: optional

@@ -1,0 +1,15 @@
+schema_version: 1
+root: shop
+blueprint: modular-monolith
+module_api: folder
+layer_layout: in-module
+dto_policy: boundary-specific
+repository_ports: domain
+edge_adapter: interface
+shared_style: kernel-and-platform
+shared_paths: [src/shared/kernel, src/shared/platform]
+composition_root: src/bootstrap
+modules:
+  - name: ordering
+    path: src/modules/ordering
+    owns: [ordering]

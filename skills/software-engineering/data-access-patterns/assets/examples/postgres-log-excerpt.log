@@ -1,0 +1,9 @@
+# PostgreSQL log lines; log_line_prefix includes the application_name, which the app sets to req=<id>.
+# Run with: --pattern '\[req=(?P<request>[^\]]+)\].*?statement: (?P<sql>.+)$'
+2026-01-05 10:00:00.101 UTC [4711] [req=r-9f1] LOG:  statement: SELECT * FROM invoices WHERE account_id = 17
+2026-01-05 10:00:00.104 UTC [4711] [req=r-9f1] LOG:  statement: SELECT * FROM invoice_lines WHERE invoice_id = 301
+2026-01-05 10:00:00.106 UTC [4711] [req=r-9f1] LOG:  statement: SELECT * FROM invoice_lines WHERE invoice_id = 302
+2026-01-05 10:00:00.108 UTC [4711] [req=r-9f1] LOG:  statement: SELECT * FROM invoice_lines WHERE invoice_id = 303
+2026-01-05 10:00:00.111 UTC [4711] [req=r-9f1] LOG:  statement: SELECT * FROM invoice_lines WHERE invoice_id = 304
+2026-01-05 10:00:00.120 UTC [4712] [req=r-a20] LOG:  statement: SELECT * FROM accounts WHERE id = 17
+2026-01-05 10:00:00.121 UTC [4711] [req=r-9f1] LOG:  duration: 0.412 ms

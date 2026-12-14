@@ -1,0 +1,62 @@
+system: Payments API
+asvs:
+  level: 2
+  chapters:
+    - V1
+    - V2
+    - V3
+    - V4
+    - V5
+    - V6
+    - V7
+    - V8
+    - V9
+    - V10
+    - V11
+    - V12
+    - V13
+    - V14
+    - V15
+    - V16
+    - V17
+controls:
+  - id: A01
+    status: mitigate
+    owner: platform-security
+    evidence: register-evidence.md
+  - id: A02
+    status: mitigate
+    owner: cloud-platform
+    evidence: https://example.com/evidence/a02
+  - id: A03
+    status: transfer
+    owner: procurement
+    evidence: register-evidence.md
+  - id: A04
+    status: accept
+    owner: ciso-office
+    approver: CISO
+    review_by: "2026-12-31"
+  - id: A05
+    status: avoid
+    owner: app-security
+  - id: A06
+    status: mitigate
+    owner: product-security
+    evidence: register-evidence.md
+  - id: A07
+    status: transfer
+    owner: identity-team
+    evidence: https://example.com/evidence/a07
+  - id: A08
+    status: accept
+    owner: supply-chain
+    approver: CTO
+    review_by: "2027-03-31"
+  - id: A09
+    status: mitigate
+    owner: observability
+    evidence: register-evidence.md
+  - id: A10
+    status: avoid
+    owner: platform-security

@@ -1,0 +1,5 @@
+{"timestamp":"2026-03-09 04:15:02","level":"info","message":"order created","trace_id":"4BF92F3577B34DA6A3CE929D0E0E4736","span_id":"00f067aa0ba902b7"}
+{"timestamp":"2026-02-30T10:00:00Z","level":"verbose","message":"","trace_id":"00000000000000000000000000000000"}
+{"timestamp":"2026-03-09T04:15:03Z","level":"info","message":"login","user":{"email":"jane.doe@example.com","password":"hunter2"},"span_id":"00f067aa0ba902b7"}
+{"timestamp":"2026-03-09T04:15:04Z","level":"info","message":"charge","card":"4111 1111 1111 1111","headers":{"authorization":"Bearer abc.def.ghi"},"client_ip":"203.0.113.7"}
+not json at all

@@ -1,0 +1,33 @@
+# Extra routing phrases for skills whose files are frozen to their source text
+# (the skills listed in tools/repo/translation-only.txt). Each phrase is
+# merged into that skill's tags in skills/index.json, which `wa skills route`
+# and the skill-router skill read. Keep phrases to words a user would type for
+# that skill and not for a newer, more specific one; the specific skills are
+# listed in a comment so a reviewer can check the split.
+skills:
+  # Broad profiling and tuning; measurement and regression gates live in
+  # performance-engineering, memory in memory-profiling.
+  performance-optimization: [slow page, speed up, optimize, bundle size, web vitals]
+  # Test levels and TDD; suite structure, flaky tests and diff coverage live in test-architecture.
+  testing-strategies: [unit tests, integration tests, end to end, test driven, mocks]
+  # Big-picture scaling; quorums in distributed-systems-fundamentals,
+  # partitioning in data-partitioning, caching maths in caching-strategies.
+  system-design: [system design interview, scale out, high level design, load balancer]
+  design-patterns: [gang of four, factory, strategy, observer, adapter, decorator]
+  code-quality: [clean code, solid principles, code smells, code review, refactor]
+  security-practices: [owasp top 10, xss, csrf, sql injection, password hashing, secure coding]
+  reliability-engineering: [sre, error budget, incident, postmortem, on call]
+  api-design: [rest api, graphql schema, grpc service, endpoint design, status codes]
+  architecture-patterns: [microservices, monolith, serverless, clean architecture, hexagonal]
+  data-design: [data model, entity relationship, normalization, star schema, etl]
+  database: [postgres, mysql, mongodb, redis, indexes, query plan]
+  devops-cicd: [ci pipeline, docker image, terraform, deployment pipeline]
+  monitoring-logging: [grafana, datadog, prometheus setup, dashboards, alerts]
+  saas-platforms: [saas, subscription billing, plans, trial, onboarding]
+  internationalization: [i18n, l10n, translation, localization, locale, rtl]
+  git-workflows: [branching strategy, rebase, merge conflict, pull request flow]
+  documentation: [readme, adr, runbook, api docs, technical writing]
+  claude-code-plugin: [plugin manifest, plugin marketplace]
+  realtime-systems: [websocket, server sent events, socket io, live updates]
+  backend: [node api, express, nestjs, fastify]
+  flame-game-dev: [flame, game development, flutter, flame engine]

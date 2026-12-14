@@ -1,0 +1,8 @@
+# 31 February never exists, and day-of-week is "*", so the job never runs.
+jobs:
+  - name: leap-audit
+    schedule: "0 3 31 2 *"
+    time_zone: Etc/UTC
+    max_runtime: 1h
+    concurrency_policy: Forbid
+    idempotent: true

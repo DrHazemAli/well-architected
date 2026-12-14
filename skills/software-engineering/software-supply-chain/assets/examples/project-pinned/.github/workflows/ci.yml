@@ -1,0 +1,32 @@
+# Hardened CI workflow: every third-party action pinned to a full commit SHA,
+# read-only token by default, write scopes granted per job.
+# The SHAs below are illustrative; resolve real ones from each action's release.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # vX.Y.Z
+      - uses: actions/setup-node@89abcdef0123456789abcdef0123456789abcdef # vX.Y.Z
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: web
+      - uses: ./.github/actions/report   # local action in this repository: not checked
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write          # only this job publishes
+    steps:
+      - uses: docker://alpine@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        with:
+          args: echo build

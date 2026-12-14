@@ -1,0 +1,17 @@
+# Every path takes locks in the order ledger < account < audit, and account locks are always
+# taken by ascending account id, so nesting two of them is safe.
+ordered: [account]           # instances sorted by account id before locking
+reentrant: [config]          # a ReentrantLock / RLock / Java synchronized monitor
+paths:
+  - name: transfer
+    where: payments/transfer.go:41
+    steps: [ledger, account, account, audit]
+  - name: refund
+    where: payments/refund.go:18
+    steps: [ledger, account, audit]
+  - name: reload-config
+    where: config/reload.go:12
+    steps: [config, config]
+  - name: nightly-close
+    where: jobs/close.go:30
+    steps: [ledger, release ledger, audit]

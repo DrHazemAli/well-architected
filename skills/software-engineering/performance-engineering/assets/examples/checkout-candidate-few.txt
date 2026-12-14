@@ -1,0 +1,9 @@
+# Only 8 runs: too few for the normal approximation
+13.114
+13.263
+13.424
+13.244
+13.124
+12.853
+13.177
+13.247

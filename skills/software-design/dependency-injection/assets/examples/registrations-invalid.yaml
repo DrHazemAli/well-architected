@@ -1,0 +1,4 @@
+# Invalid: "request" is not a lifetime this tool knows (use singleton, scoped or transient).
+services:
+  - service: ICurrentUser
+    lifetime: request

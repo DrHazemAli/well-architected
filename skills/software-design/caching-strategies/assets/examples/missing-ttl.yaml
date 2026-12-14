@@ -1,0 +1,6 @@
+# Invalid: no ttl_s at the top level or on the class.
+name: sessions
+classes:
+  - name: all
+    keys: 1000
+    rate_per_key: 0.5

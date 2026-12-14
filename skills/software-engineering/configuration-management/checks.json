@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "config-check",
+      "script": "scripts/config_check.py",
+      "summary": "Validates per-environment config files against a schema: required keys, types, secrets in plain files, drift and differences that are not allowed, with secret values masked.",
+      "usage": "SCHEMA.yaml --env NAME=FILE [--env NAME=FILE ...] [--json]",
+      "cases": [
+        {"name": "three environments with secret references and allowed differences pass",
+         "args": ["assets/examples/config-schema.yaml", "--env", "development=assets/examples/development.env",
+                  "--env", "staging=assets/examples/staging.env", "--env", "production=assets/examples/production.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 3 environments, 7 schema keys: 0 fail, 0 warn"]},
+        {"name": "a drifted production file fails and never prints the secret values",
+         "args": ["assets/examples/config-schema.yaml", "--env", "development=assets/examples/development.env",
+                  "--env", "staging=assets/examples/staging.env", "--env", "production=assets/examples/production-drifted.yaml"],
+         "exit": 1,
+         "stdout_contains": ["[FAIL] secret-in-file: production: DATABASE_URL", "[FAIL] secret-pattern: production: DATABASE_URL",
+                             "[FAIL] type: production: HTTP_PORT: value '80800' is above the maximum 65535",
+                             "[FAIL] not-allowed-diff: *: LOG_LEVEL: may differ only in development",
+                             "[FAIL] not-allowed-diff: *: REQUEST_TIMEOUT: must be equal in every environment",
+                             "[FAIL] unknown-key: production: LEGACY_SMTP_PASSWORD", "[WARN] secret-name: production: LEGACY_SMTP_PASSWORD"],
+         "stdout_not_contains": ["change-me-not-real", "not-a-real-password"]},
+        {"name": "credential shapes in an undeclared key and a bad boolean fail, masked",
+         "args": ["assets/examples/config-schema.yaml", "--env", "staging=assets/examples/staging-leaky.env",
+                  "--env", "production=assets/examples/production.yaml"],
+         "exit": 1,
+         "stdout_contains": ["[FAIL] secret-pattern: staging: EXPORT_BUCKET_KEY: value has the shape of a credential: AWS access key id",
+                             "[FAIL] type: staging: FEATURE_NEW_CHECKOUT: value 'yes' is not a boolean"],
+         "stdout_not_contains": ["AKIAEXAMPLEKEY000000"]},
+        {"name": "an unsupported type in the schema is invalid input",
+         "args": ["assets/examples/config-schema-invalid.yaml", "--env", "production=assets/examples/production.yaml"],
+         "exit": 2, "stderr_contains": ["type must be one of"]},
+        {"name": "a malformed .env line is invalid input",
+         "args": ["assets/examples/config-schema.yaml", "--env", "staging=assets/examples/staging-malformed.env"],
+         "exit": 2, "stderr_contains": ["staging-malformed.env:3: expected KEY=VALUE"]}
+      ]
+    }
+  ]
+}

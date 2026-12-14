@@ -1,0 +1,18 @@
+# The same four answers as brief-complete.md, in YAML (keys: what, why, problem, goal,
+# optional non_goals and acceptance). Values may be strings or lists of strings.
+what: >-
+  A nightly job that emails each account owner a PDF statement of the previous day's
+  transactions, reusing the existing statement renderer in billing/statements.
+why: >-
+  Account owners ask support for daily statements so their accountants can reconcile; emailing
+  them removes those requests and lets owners close their books each morning.
+problem: >-
+  Today support agents generate statements by hand on request: 120 requests last month, about
+  6 minutes each, and owners wait up to 2 business days.
+goal:
+  - Statement requests to support fall below 10 per month within 2 months of launch.
+  - The job finishes for all 3,000 accounts in under 30 minutes.
+non_goals:
+  - No change to the statement layout.
+acceptance:
+  - Done when every owner with transactions yesterday receives exactly one email by 07:00 local time.

@@ -1,0 +1,16 @@
+period: 2026-01
+currency: USD
+total_cost: not-a-number
+budget: 15000
+allocated_cost: 10800
+commitment:
+  covered_cost: 6000
+  savings_pct: 20
+drivers:
+  requests: 12000000
+  tenants: 40
+previous:
+  cost: 11000
+  requests: 10000000
+services:
+  - {name: api, cost: 7000, usage: 10000000}

@@ -1,0 +1,3 @@
+# Invalid: a sample is not a number (a unit was pasted with it)
+12.1
+12.4 ms

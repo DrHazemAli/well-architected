@@ -1,0 +1,45 @@
+# Checkout built as a deep chain of sequential synchronous calls: latencies add up, every hop's
+# availability multiplies, and orders and inventory call each other synchronously.
+name: checkout
+services:
+  gateway:
+    latency_ms: 5
+    availability: 0.9999
+    calls: [{to: checkout-api, timeout_ms: 2000}]
+  checkout-api:
+    latency_ms: 20
+    availability: 0.999
+    calls:
+      - {to: customer, timeout_ms: 200}
+      - {to: cart, timeout_ms: 200}
+      - {to: pricing, timeout_ms: 100}    # pricing's own path is slower than this timeout
+      - {to: tax, timeout_ms: 200}
+      - {to: fraud, timeout_ms: 300}
+      - {to: payments, timeout_ms: 800}
+  customer: {latency_ms: 40, availability: 0.999}
+  cart:     {latency_ms: 30, availability: 0.999}
+  pricing:
+    latency_ms: 60
+    availability: 0.999
+    calls: [{to: promotions, timeout_ms: 150}]
+  promotions: {latency_ms: 70, availability: 0.998}
+  tax:      {latency_ms: 50, availability: 0.999}
+  fraud:
+    latency_ms: 120
+    availability: 0.998
+    calls: [{to: risk-model, timeout_ms: 200}]
+  risk-model: {latency_ms: 90, availability: 0.995}
+  payments:
+    latency_ms: 150
+    availability: 0.999
+    calls:
+      - to: ledger                        # no timeout
+  ledger: {latency_ms: 40, availability: 0.9995}
+entry_points:
+  - service: gateway
+    name: POST /checkout
+    latency_budget_ms: 500
+    availability_target: 0.995
+limits:
+  max_depth: 2
+  max_fan_out: 4

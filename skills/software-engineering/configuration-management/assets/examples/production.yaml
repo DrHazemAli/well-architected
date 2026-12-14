@@ -1,0 +1,5 @@
+# Production, as YAML. HTTP_PORT, LOG_LEVEL and REQUEST_TIMEOUT fall back to schema defaults.
+DATABASE_URL: vault:orders/production/database-url
+PAYMENTS_API_KEY: vault:orders/production/payments-api-key
+PAYMENTS_BASE_URL: https://api.payments.example.com
+FEATURE_NEW_CHECKOUT: false

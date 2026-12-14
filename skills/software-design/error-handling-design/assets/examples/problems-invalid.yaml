@@ -1,0 +1,5 @@
+# Invalid input: every sample needs the HTTP status it was returned with.
+samples:
+  - name: missing status line
+    content_type: application/problem+json
+    body: {title: Not Found}

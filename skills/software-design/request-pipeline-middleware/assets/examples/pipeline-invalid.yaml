@@ -1,0 +1,4 @@
+# Invalid: "auth" is ambiguous; use authentication or authorization.
+pipeline:
+  - name: UseAuth
+    role: auth

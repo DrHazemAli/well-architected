@@ -1,0 +1,22 @@
+schema_version: 1
+root: .
+write_model:
+  paths: [src/modules/ordering/domain, src/modules/ordering/application]
+read_models:
+  - name: order_summary
+    paths: [src/modules/ordering/read/order-summary.ts]
+    source_events: [OrderPlaced, OrderCancelled]
+    idempotency_key: event_id
+    rebuild: src/modules/ordering/read/rebuild-order-summary.sql
+    lag_metric: order_summary_lag_seconds
+commands:
+  - name: PlaceOrder
+    handler: src/modules/ordering/application/place-order.ts
+    writes: [orders, outbox]
+    returns: id
+queries:
+  - name: GetOrderSummary
+    handler: src/modules/ordering/read/get-order-summary.ts
+    reads: [order_summary]
+    writes: [order_summary]
+events: [OrderPlaced, OrderCancelled]

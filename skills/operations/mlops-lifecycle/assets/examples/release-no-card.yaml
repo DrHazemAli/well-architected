@@ -1,0 +1,22 @@
+model:
+  name: fraud-scorer
+  version: 2.3.0
+  registry: registry.example.com/models/fraud-scorer
+  sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+data:
+  dataset: transactions
+  snapshot: "2026-01-15"
+  sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  lineage: evidence-lineage.json
+evaluation:
+  suite: offline-fraud-v2
+  run_id: eval-2026-02-01
+  evidence: evidence-lineage.json
+  metrics:
+    - {name: auc, value: 0.93, min: 0.90}
+approvals:
+  - {role: model-owner, name: Ada Lovelace, date: "2026-02-02"}
+  - {role: reviewer, name: Grace Hopper, date: "2026-02-03"}
+rollback:
+  target_version: 2.2.0
+  sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc

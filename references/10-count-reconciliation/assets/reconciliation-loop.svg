@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 620" width="1220" height="620" role="img" aria-label="Reconciliation: compare, queue, repair, prove">
+<defs>
+<marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6feb"/></marker>
+<marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+<marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+</defs>
+<rect x="0" y="0" width="1220" height="620" fill="#f8fafc"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#10233a">Reconciliation: compare, queue, repair, prove</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" fill="#4b5b70">The ledger is the source of truth; every derived number has a recomputation query and a schedule</text>
+<rect x="40" y="110" width="200" height="90" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="140.0" y="150.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">Ledger</text>
+<text x="140.0" y="168.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">immutable entries</text>
+<rect x="40" y="250" width="200" height="80" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="140.0" y="286.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">Balance cache</text>
+<text x="140.0" y="303.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">derived, rebuildable</text>
+<rect x="40" y="390" width="200" height="80" rx="10" fill="#fdf3d7" stroke="#b45309" stroke-width="1.6"/>
+<text x="140.0" y="426.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">Provider statement</text>
+<text x="140.0" y="443.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">settlement report</text>
+<rect x="380" y="235" width="220" height="100" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="490.0" y="280.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">Reconciliation job</text>
+<text x="490.0" y="298.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">key, tolerance, schedule</text>
+<rect x="700" y="235" width="190" height="100" rx="10" fill="#fdf3d7" stroke="#b45309" stroke-width="1.6"/>
+<text x="795.0" y="280.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Mismatch queue</text>
+<text x="795.0" y="298.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">aged, escalated</text>
+<rect x="950" y="200" width="230" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="1065.0" y="264.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#10233a">Repair paths</text>
+<text x="1065.0" y="281.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#10233a">1 rebuild from source</text>
+<text x="1065.0" y="298.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#10233a">2 post correcting entry</text>
+<text x="1065.0" y="315.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#10233a">3 manual, approved</text>
+<line x1="140.0" y1="200.0" x2="140.0" y2="250.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="112.0" y="214.0" width="56.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="140.0" y="228.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">derive</text>
+<line x1="240.0" y1="192.1" x2="380.0" y2="244.1" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="278.5" y="207.1" width="63.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="310.0" y="221.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">entries</text>
+<line x1="236.6" y1="390.0" x2="380.0" y2="330.6" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="280.3" y="349.3" width="56.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="308.3" y="363.3" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">settle</text>
+<line x1="240.0" y1="288.6" x2="380.0" y2="286.6" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="278.5" y="276.6" width="63.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="310.0" y="290.6" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">compare</text>
+<line x1="600.0" y1="285.0" x2="700.0" y2="285.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="615.0" y="274.0" width="70.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="650.0" y="288.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">mismatch</text>
+<line x1="890.0" y1="285.0" x2="950.0" y2="285.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="895.5" y="274.0" width="49.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="920.0" y="288.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">route</text>
+<text x="40" y="574" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">Repairs are rebuilds from the source, correcting entries, or approved manual adjustments.</text>
+<text x="40" y="594" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">Editing an original record is not a repair path: it destroys the evidence that the drift existed.</text>
+</svg>

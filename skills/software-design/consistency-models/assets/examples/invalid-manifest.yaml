@@ -1,0 +1,11 @@
+schema_version: 1
+system: shop
+invariants:
+  - id: order-total
+    statement: "order total equals the sum of its lines"
+    owner: ordering
+    scope: single-aggregate
+    model: strong
+    staleness_seconds: 0
+    mechanism: single-node-transaction
+    verification: tests/order-total.test.ts

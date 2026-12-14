@@ -1,0 +1,66 @@
+# Sample answers for waf_scorecard.py. Copy it, replace the statuses with your own and add
+# checks that matter to your workload. The five pillars are those of the Azure Well-Architected
+# Framework; the checks are a starting point written for this repository, not Microsoft's list.
+pillars:
+  Reliability:
+    - id: RE-01
+      check: Critical user flows are identified and each has an availability and latency target
+      status: yes
+      weight: 2
+    - id: RE-02
+      check: Production runs across availability zones, or the single-zone risk is accepted in writing
+      status: partial
+      weight: 2
+      note: database is zone-redundant, app tier is not yet
+    - id: RE-03
+      check: Backups are restored in a test at least once a quarter
+      status: no
+    - id: RE-04
+      check: A health model drives alerts, not individual resource metrics alone
+      status: partial
+  Security:
+    - id: SE-01
+      check: Workloads authenticate to Azure services with managed identities, not keys
+      status: yes
+      weight: 2
+    - id: SE-02
+      check: Secrets that cannot be removed live in Key Vault with rotation
+      status: yes
+    - id: SE-03
+      check: Data services are reachable only over private endpoints or restricted networks
+      status: no
+      weight: 2
+    - id: SE-04
+      check: A threat model exists and is reviewed when the architecture changes
+      status: partial
+  Cost Optimization:
+    - id: CO-01
+      check: Every resource carries owner and cost-center tags enforced by Azure Policy
+      status: partial
+    - id: CO-02
+      check: Budgets and alerts exist per environment
+      status: yes
+    - id: CO-03
+      check: Non-production environments scale down or shut down outside working hours
+      status: no
+  Operational Excellence:
+    - id: OE-01
+      check: All infrastructure is deployed from code through a pipeline, no portal changes
+      status: yes
+      weight: 2
+    - id: OE-02
+      check: Releases use progressive exposure with automated rollback
+      status: partial
+    - id: OE-03
+      check: Runbooks exist for the top five failure modes and are exercised
+      status: no
+  Performance Efficiency:
+    - id: PE-01
+      check: Load tests run against production-like scale before major releases
+      status: partial
+    - id: PE-02
+      check: Autoscale rules are based on measured saturation signals
+      status: yes
+    - id: PE-03
+      check: Caching strategy is documented with expiry and invalidation rules
+      status: n/a

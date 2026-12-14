@@ -1,0 +1,12 @@
+# refund takes the audit lock before the account lock; transfer does the opposite.
+# Run concurrently, each can hold one lock and wait forever for the other.
+paths:
+  - name: transfer
+    where: payments/transfer.go:41
+    steps: [ledger, account, audit]
+  - name: refund
+    where: payments/refund.go:18
+    steps: [audit, account]
+  - name: report
+    where: reports/daily.go:77
+    steps: [cache, ledger]

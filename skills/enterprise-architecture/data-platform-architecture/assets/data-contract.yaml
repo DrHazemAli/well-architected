@@ -1,0 +1,89 @@
+# Illustrative data contract.
+# Shape inspired by the Open Data Contract Standard (ODCS) as described in
+# "Data Contracts" (Harrer and Wider, martinfowler.com). Field names here are
+# illustrative: align them with the exact ODCS version and tooling you adopt
+# (for example the Data Contract CLI) before validating in CI.
+# Keep this file in Git next to the pipeline that produces the data.
+
+id: sales.daily-revenue
+name: Daily revenue by channel
+version: 1.3.0            # SemVer: remove/rename column = major, add column = minor, fix = patch
+status: active            # draft | active | deprecated | retired
+
+owner:
+  team: sales-analytics
+  productOwner: "Sales analytics data product owner"
+  support:
+    channel: "#sales-data-support"
+    hours: "business days, 09:00-17:00 local"
+
+description:
+  purpose: >-
+    Daily recognised revenue per sales channel for finance reporting and forecasting.
+  limitations: >-
+    Excludes marketplace orders until settlement. Not suitable for real-time decisions.
+  usage: "Read via the SQL endpoint; pin major version 1."
+
+classification: Confidential   # from the organization-wide scheme
+personalData: false
+
+servers:                       # location only, never credentials
+  production:
+    type: lakehouse-sql-endpoint
+    workspace: sales-gold
+    table: gold.daily_revenue
+
+schema:
+  - name: revenue_date
+    type: date
+    required: true
+    description: Business date in the reporting time zone (UTC).
+  - name: channel
+    type: string
+    required: true
+    description: Sales channel.
+    allowedValues: [web, store, partner]
+  - name: revenue_usd
+    type: decimal(18,2)
+    required: true
+    description: Recognised revenue converted to USD at the daily rate.
+  - name: order_count
+    type: integer
+    required: true
+    description: Number of orders contributing to revenue.
+
+quality:
+  - rule: unique
+    columns: [revenue_date, channel]
+  - rule: notNull
+    columns: [revenue_date, channel, revenue_usd]
+  - rule: rowCountMin
+    threshold: 3                # one row per channel per day
+  - rule: sql
+    description: Revenue is never negative.
+    query: "SELECT COUNT(*) FROM gold.daily_revenue WHERE revenue_usd < 0"
+    mustBe: 0
+
+slos:
+  freshness: "Data for day D available by 06:00 UTC on D+1"
+  availability: "Reads available during business hours"
+  retention: "7 years"          # set by the record type's approved retention rule
+
+lineage:
+  upstream:
+    - sales.order-events@2      # source-aligned product and pinned major version
+    - finance.fx-rates@1
+
+access:
+  roles:
+    - name: finance-reporting
+      grants: read
+    - name: sales-leadership
+      grants: read
+  requestProcess: "Request through the catalog; approved by the product owner."
+
+lifecycle:
+  deprecationPolicy: "Major versions supported for 90 days after the next major is active."
+  changelog:
+    - version: 1.3.0
+      change: "Added order_count (minor, backward compatible)."

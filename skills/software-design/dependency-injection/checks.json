@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "di-lint",
+      "script": "scripts/di_lint.py",
+      "summary": "Finds captive dependencies, cycles, unregistered and duplicate registrations in a DI manifest, and service-locator calls in source.",
+      "usage": "manifest REGISTRATIONS.yaml [--json] | locator PATH... [--allow GLOB] [--no-default-allow] [--json]",
+      "cases": [
+        {"name": "lifetimes that nest and a scope factory pass", "args": ["manifest", "assets/examples/registrations-safe.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: orders-api: 0 fail, 0 warn"]},
+        {"name": "singleton holding scoped services fails, directly and through a transient",
+         "args": ["manifest", "assets/examples/registrations-captive.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] captive-dependency: InvoiceCache", "InvoiceService -> IInvoiceNumberGenerator -> BillingDbContext",
+                             "[WARN] captive-transient: InvoiceService", "[WARN] duplicate: IEmailSender"]},
+        {"name": "a cycle and an unregistered dependency fail",
+         "args": ["manifest", "assets/examples/registrations-cycle.yaml"], "exit": 1,
+         "stdout_contains": ["PricingService -> PromotionService -> ProductService -> PricingService", "[FAIL] unregistered: PromotionService"]},
+        {"name": "an unknown lifetime is invalid input", "args": ["manifest", "assets/examples/registrations-invalid.yaml"],
+         "exit": 2, "stderr_contains": ["must be one of singleton, scoped, transient"]},
+        {"name": "locator calls in application code fail; composition roots are allowed",
+         "args": ["locator", "assets/examples/locator-sample"], "exit": 1,
+         "stdout_contains": ["src/OrderController.cs:10", "app/Http/InvoiceController.php:9", "src/Program.cs"],
+         "stdout_not_contains": ["BillingServiceProvider.php:"]},
+        {"name": "without the default allow list the composition roots are reported too",
+         "args": ["locator", "assets/examples/locator-sample", "--no-default-allow"], "exit": 1,
+         "stdout_contains": ["src/Program.cs:4", "BillingServiceProvider.php:11"]},
+        {"name": "constructor injection only passes", "args": ["locator", "assets/examples/locator-clean"],
+         "exit": 0, "stdout_contains": ["PASS: 0 service-locator call(s) in 1 file(s) scanned"]},
+        {"name": "a missing path is invalid input", "args": ["locator", "assets/examples/no-such-dir"],
+         "exit": 2, "stderr_contains": ["does not exist"]}
+      ]
+    }
+  ]
+}

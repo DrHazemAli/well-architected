@@ -1,0 +1,8 @@
+# Invalid: the gateway calls a service that the file does not describe.
+services:
+  gateway:
+    latency_ms: 5
+    availability: 0.9999
+    calls: [search]
+entry_points:
+  - service: gateway

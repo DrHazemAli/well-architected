@@ -1,0 +1,4 @@
+# Invalid: a step must be a lock name or "release NAME".
+paths:
+  - name: transfer
+    steps: [ledger, "lock account then audit"]

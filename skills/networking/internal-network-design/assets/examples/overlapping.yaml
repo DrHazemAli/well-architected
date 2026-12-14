@@ -1,0 +1,45 @@
+vnets:
+  - name: hub
+    spaces: [10.0.0.0/16]
+    subnets:
+      - {name: GatewaySubnet, prefix: 10.0.0.0/28, purpose: gateway}
+      - {name: AzureFirewallSubnet, prefix: 10.0.1.0/27, purpose: firewall}
+      - {name: AzureBastionSubnet, prefix: 10.0.2.0/27, purpose: bastion}
+      - {name: app, prefix: 10.4.0.0/24, purpose: workload}
+      - {name: app, prefix: 10.0.3.0/24, purpose: workload}
+      - {name: data, prefix: 10.0.3.0/25, purpose: gateway}
+      - {name: odd, prefix: 10.0.5.0/24, purpose: unknown}
+      - {name: capacity, prefix: 10.0.6.0/24, purpose: workload, hosts_needed: 300}
+  - name: spoke
+    spaces: [10.0.0.0/24]
+    subnets:
+      - {name: app, prefix: 10.2.0.0/24, purpose: workload}
+  - name: public
+    spaces: [203.0.113.0/24]
+    subnets:
+      - {name: app, prefix: 203.0.113.0/24, purpose: workload}
+  - name: badcidr
+    spaces: [10.9.1.1/16]
+    subnets:
+      - {name: app, prefix: 10.9.1.0/24, purpose: workload}
+  - name: small
+    spaces: [10.10.0.0/30]
+    subnets:
+      - {name: app, prefix: 10.10.0.0/30, purpose: workload}
+  - name: notcidr
+    spaces: [10.12.0.0/33]
+    subnets:
+      - {name: app, prefix: 10.12.0.0/24, purpose: workload}
+  - name: edge
+    spaces: [10.0.0.0/25]
+    subnets:
+      - {name: app, prefix: 10.0.0.0/25, purpose: workload}
+  - name: hub
+    spaces: [10.11.0.0/16]
+    subnets:
+      - {name: app, prefix: 10.11.0.0/24, purpose: workload}
+peerings:
+  - {from: hub, to: missing}
+  - {from: hub, to: hub}
+  - {from: hub, to: spoke}
+  - {from: edge, to: spoke}

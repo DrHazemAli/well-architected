@@ -1,0 +1,38 @@
+<?xml version="1.0" ?>
+<!-- Cobertura report in the shape coverage.py writes with `coverage xml`, after the tests ran
+     total() with and without the HALF coupon and shipping_cost(1). refunds.py was never imported,
+     so it is absent. Line 2 of shipping.py is a comment and is not listed. -->
+<coverage version="7.6.0" timestamp="0" lines-valid="13" lines-covered="11" line-rate="0.8462" branches-covered="0" branches-valid="0" branch-rate="0" complexity="0">
+	<sources>
+		<source>/ci/workspace/shop</source>
+	</sources>
+	<packages>
+		<package name="app" line-rate="0.8462" branch-rate="0" complexity="0">
+			<classes>
+				<class name="pricing.py" filename="app/pricing.py" complexity="0" line-rate="0.8889" branch-rate="0">
+					<methods/>
+					<lines>
+						<line number="1" hits="1"/>
+						<line number="2" hits="1"/>
+						<line number="5" hits="1"/>
+						<line number="6" hits="1"/>
+						<line number="7" hits="1"/>
+						<line number="8" hits="1"/>
+						<line number="9" hits="1"/>
+						<line number="10" hits="0"/>
+						<line number="11" hits="1"/>
+					</lines>
+				</class>
+				<class name="shipping.py" filename="app/shipping.py" complexity="0" line-rate="0.75" branch-rate="0">
+					<methods/>
+					<lines>
+						<line number="1" hits="1"/>
+						<line number="3" hits="1"/>
+						<line number="4" hits="1"/>
+						<line number="5" hits="0"/>
+					</lines>
+				</class>
+			</classes>
+		</package>
+	</packages>
+</coverage>

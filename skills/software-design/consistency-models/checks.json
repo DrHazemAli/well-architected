@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "consistency-check",
+      "script": "scripts/consistency_check.py",
+      "summary": "Checks a consistency manifest for a named model per invariant, strong/async read conflicts, eventual conflict and repair evidence, quorum overlap, cross-service strong claims and cache invalidation.",
+      "usage": "CONSISTENCY.yaml [--json]",
+      "cases": [
+        {"name": "a strict serializable single-node invariant passes",
+         "args": ["assets/examples/strong-valid/consistency.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: 1 invariants, 2 stores, 0 fail, 0 warn"]},
+        {"name": "an eventual cross-service invariant with repair evidence passes",
+         "args": ["assets/examples/eventual-valid/consistency.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: 1 invariants, 3 stores, 0 fail, 0 warn"]},
+        {"name": "a strong invariant with an asynchronous read replica fails",
+         "args": ["assets/examples/strong-async-invalid/consistency.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] strong-async-read: order-total"]},
+        {"name": "a read and write quorum that does not overlap fails",
+         "args": ["assets/examples/quorum-invalid/consistency.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] quorum-no-overlap: orders-quorum"]},
+        {"name": "a cross-service strong claim with a saga fails",
+         "args": ["assets/examples/cross-service-strong/consistency.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] cross-service-strong: stock-not-negative"]},
+        {"name": "an eventual invariant without conflict resolution fails",
+         "args": ["assets/examples/eventual-no-conflict/consistency.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] eventual-incomplete: stock-not-negative"]},
+        {"name": "an unknown model is invalid input", "args": ["assets/examples/invalid-manifest.yaml"],
+         "exit": 2, "stderr_contains": ["model must be one of"]}
+      ]
+    }
+  ]
+}

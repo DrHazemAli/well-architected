@@ -1,0 +1,1 @@
+This is a release note, not a unified diff: it has no +++ file headers.

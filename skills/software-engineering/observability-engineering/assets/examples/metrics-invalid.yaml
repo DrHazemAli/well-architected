@@ -1,0 +1,6 @@
+# Invalid: a histogram must say how many buckets it has.
+metrics:
+  - name: job_duration_seconds
+    type: histogram
+    labels:
+      job: 8

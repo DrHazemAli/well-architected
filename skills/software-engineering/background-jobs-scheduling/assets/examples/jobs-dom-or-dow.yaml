@@ -1,0 +1,9 @@
+# Day-of-month and day-of-week are both restricted, so cron runs on the 1st of the month OR on
+# any Monday (POSIX OR rule), not only on Mondays that are the 1st.
+jobs:
+  - name: month-start-report
+    schedule: "0 6 1 * 1"
+    time_zone: Etc/UTC
+    max_runtime: 15m
+    concurrency_policy: Forbid
+    idempotent: true

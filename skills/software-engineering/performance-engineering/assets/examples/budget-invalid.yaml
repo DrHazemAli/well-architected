@@ -1,0 +1,8 @@
+# Invalid: a group cannot be both serial and parallel.
+name: checkout
+slo: {percentile: 99, latency_ms: 800}
+stages:
+  serial:
+    - {name: edge, budget_ms: 30}
+  parallel:
+    - {name: pricing, budget_ms: 180}

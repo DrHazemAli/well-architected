@@ -1,0 +1,7 @@
+# The classic OOM kill: 80% of a 1 GiB container for the heap leaves too little for everything
+# else the JVM allocates outside the heap.
+name: orders-api
+container_limit: 1Gi
+runtime: jvm
+jvm_options: "-XX:MaxRAMPercentage=80"
+threads: 200

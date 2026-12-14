@@ -1,0 +1,11 @@
+# Invalid: "business_need" is not one of the six Article 6(1) bases this tool accepts.
+name: invalid
+datasets:
+  - name: leads
+    owner: sales
+    fields:
+      - name: phone
+        classification: personal
+        purpose: sales calls
+        legal_basis: business_need
+        retention_days: 180

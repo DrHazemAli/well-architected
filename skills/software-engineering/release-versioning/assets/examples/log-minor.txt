@@ -1,0 +1,21 @@
+commit 9c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d
+Author: Release Bot <release-bot@example.com>
+Date:   Mon Mar 9 10:12:00 2026 +0000
+
+    feat(orders): add order export endpoint
+
+    Exports orders as CSV for the finance team.
+
+commit 8b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c
+Author: Release Bot <release-bot@example.com>
+Date:   Fri Mar 6 16:40:00 2026 +0000
+
+    fix: handle empty cart in checkout
+
+    Refs: #482
+
+commit 7a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b
+Author: Release Bot <release-bot@example.com>
+Date:   Thu Mar 5 09:05:00 2026 +0000
+
+    docs: describe the export format

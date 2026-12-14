@@ -1,0 +1,5 @@
+root: shop-ts
+layers:
+  - name: domain
+    paths: ["src/modules/*/domain/**"]
+    allow: [missing]

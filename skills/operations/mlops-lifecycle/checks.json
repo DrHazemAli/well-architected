@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "model-release",
+      "script": "scripts/model_release.py",
+      "summary": "Validates a model release manifest: immutable version, registry, checksums, data lineage, evaluation metrics against manifest minima, two distinct approvals with real dates, rollback and evidence paths.",
+      "usage": "MANIFEST [--strict] [--json] [--report]",
+      "cases": [
+        {
+          "name": "a complete release passes",
+          "args": ["assets/examples/release-complete.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: release-complete.yaml", "fraud-scorer 2.3.0", "2 metrics", "2 approvals", "0 fail", "0 warn"]
+        },
+        {
+          "name": "an incomplete release fails on its named rules",
+          "args": ["assets/examples/release-incomplete.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: release-incomplete.yaml",
+            "[missing-model-name]",
+            "[moving-version]",
+            "[missing-registry]",
+            "[invalid-model-sha256]",
+            "[missing-card-file]",
+            "[missing-dataset]",
+            "[missing-snapshot]",
+            "[invalid-data-sha256]",
+            "[missing-lineage-file]",
+            "[missing-evaluation-suite]",
+            "[missing-run-id]",
+            "[missing-evidence-file]",
+            "[metric-below-min]",
+            "[duplicate-metric]",
+            "[invalid-approval-date]",
+            "[missing-reviewer]",
+            "[rollback-same-version]",
+            "[invalid-rollback-sha256]"
+          ]
+        },
+        {
+          "name": "a missing model card warns by default",
+          "args": ["assets/examples/release-no-card.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: release-no-card.yaml", "[WARN] [missing-model-card]", "0 fail", "1 warn"]
+        },
+        {
+          "name": "--strict fails the missing model card",
+          "args": ["assets/examples/release-no-card.yaml", "--strict"],
+          "exit": 1,
+          "stdout_contains": ["FAIL: release-no-card.yaml", "[FAIL] [missing-model-card]", "1 fail", "0 warn"],
+          "stdout_not_contains": ["[WARN] [missing-model-card]"]
+        },
+        {
+          "name": "malformed YAML is invalid input",
+          "args": ["assets/examples/invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["not valid YAML"]
+        },
+        {
+          "name": "a missing manifest is invalid input",
+          "args": ["assets/examples/missing.yaml"],
+          "exit": 2,
+          "stderr_contains": ["does not exist"]
+        }
+      ]
+    }
+  ]
+}

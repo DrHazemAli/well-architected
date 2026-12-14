@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "redteam-plan",
+      "script": "scripts/redteam_plan.py",
+      "summary": "Validates an agentic AI red-team plan: authorization, limits, LLM risks, the six LPCI stages, technique ids, success criteria, evidence paths and an optional technique-category minimum.",
+      "usage": "PLAN [--min-categories N] [--strict] [--json] [--report]",
+      "cases": [
+        {
+          "name": "a complete plan passes",
+          "args": ["assets/examples/plan-complete.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: plan-complete.yaml", "6 stages", "6 categories", "0 fail", "0 warn"]
+        },
+        {
+          "name": "an incomplete plan fails on its named rules",
+          "args": ["assets/examples/plan-incomplete.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: plan-incomplete.yaml",
+            "[missing-authorization]",
+            "[missing-limits]",
+            "[unknown-risk]",
+            "[missing-llm01]",
+            "[missing-llm06]",
+            "[missing-evidence]",
+            "[missing-success-criterion]",
+            "[duplicate-stage]",
+            "[invalid-stage-name]",
+            "[unknown-technique]",
+            "[missing-evidence-file]",
+            "[missing-techniques]",
+            "[unknown-stage]",
+            "[missing-stage]"
+          ]
+        },
+        {
+          "name": "a thin plan passes by default",
+          "args": ["assets/examples/plan-thin.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: plan-thin.yaml", "6 stages", "2 categories", "0 fail", "0 warn"]
+        },
+        {
+          "name": "a category minimum warns without failing",
+          "args": ["assets/examples/plan-thin.yaml", "--min-categories", "3"],
+          "exit": 0,
+          "stdout_contains": ["PASS: plan-thin.yaml", "[WARN] [thin-techniques]", "0 fail", "1 warn"]
+        },
+        {
+          "name": "--strict fails the category minimum",
+          "args": ["assets/examples/plan-thin.yaml", "--strict", "--min-categories", "3"],
+          "exit": 1,
+          "stdout_contains": ["FAIL: plan-thin.yaml", "[FAIL] [thin-techniques]", "1 fail", "0 warn"],
+          "stdout_not_contains": ["[WARN] [thin-techniques]"]
+        },
+        {
+          "name": "malformed YAML is invalid input",
+          "args": ["assets/examples/plan-invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["not valid YAML"]
+        },
+        {
+          "name": "a missing plan is invalid input",
+          "args": ["assets/examples/missing.yaml"],
+          "exit": 2,
+          "stderr_contains": ["does not exist"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+service: Orders API
+policy:
+  sensitive_fields: [role, tenant_id, owner_id, total]
+endpoints:
+  - path: /v1/orders/{orderId}
+    methods: [GET]
+    auth: bearer
+    object_scope: user
+    writable: false
+    rate_limit: 120
+    public: false
+    signature: none
+  - path: /v1/orders/{orderId}
+    methods: [PATCH]
+    auth: bearer
+    object_scope: user
+    writable: true
+    rate_limit: 60
+    public: false
+    signature: none
+    request_fields: [note, quantity]
+  - path: /v1/login
+    methods: [POST]
+    auth: none
+    object_scope: none
+    writable: false
+    rate_limit: 10
+    public: true
+    reason: login must be reachable before a session exists
+    signature: none

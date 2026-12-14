@@ -1,0 +1,12 @@
+root: dto-leak
+layers:
+  - name: domain
+    paths: ["src/modules/*/domain/**"]
+    allow: [domain]
+  - name: api
+    paths: ["src/modules/*/api/**"]
+    allow: [api, domain]
+forbid:
+  - from: ["**/api/**", "**/*.dto.*"]
+    to: ["**/domain/**"]
+    message: "a DTO or published contract imports a domain entity"

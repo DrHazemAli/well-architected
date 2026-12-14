@@ -1,0 +1,41 @@
+root: shop-ts-bad
+layers:
+  - name: domain
+    paths: ["src/modules/*/domain/**"]
+    allow: [domain, shared-kernel]
+  - name: application
+    paths: ["src/modules/*/application/**"]
+    allow: [application, domain, shared-kernel]
+  - name: infrastructure
+    paths: ["src/modules/*/infrastructure/**"]
+    allow: [infrastructure, application, domain, shared-platform]
+  - name: interface
+    paths: ["src/modules/*/interface/**"]
+    allow: [interface, application, shared-platform]
+  - name: api
+    paths: ["src/modules/*/api/**"]
+    allow: [api, shared-kernel]
+  - name: shared-kernel
+    paths: ["src/shared/kernel/**"]
+    allow: []
+  - name: shared-platform
+    paths: ["src/shared/platform/**"]
+    allow: []
+framework_imports:
+  - typeorm
+  - "@nestjs/typeorm"
+  - prisma
+  - express
+  - springframework
+  - jakarta.persistence
+  - gorm.io
+  - sqlx
+  - diesel
+  - sqlalchemy
+  - django.db
+  - fastapi
+  - microsoft.entityframeworkcore
+forbid:
+  - from: ["**/api/**", "**/*.dto.*"]
+    to: ["**/domain/**", "**/infrastructure/**"]
+    message: "a DTO or published contract imports a domain entity or persistence type"

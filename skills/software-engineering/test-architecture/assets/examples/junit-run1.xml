@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Run 1 of the same commit. Times are in seconds. -->
+<testsuites name="checkout-service" tests="6" failures="0" errors="0" skipped="1" time="4.211">
+  <testsuite name="unit" tests="4" time="0.311">
+    <testcase classname="cart.PricingTest" name="applies_percentage_discount" time="0.004"/>
+    <testcase classname="cart.PricingTest" name="rounds_half_even" time="0.003"/>
+    <testcase classname="cart.ClockTest" name="expires_at_midnight" time="0.002"/>
+    <testcase classname="cart.TaxTest" name="eu_vat_rates" time="0.001"><skipped message="data file not available"/></testcase>
+  </testsuite>
+  <testsuite name="integration" tests="2" time="3.900">
+    <testcase classname="orders.RepositoryIT" name="saves_and_loads_order" time="1.200"/>
+    <testcase classname="orders.CheckoutApiIT" name="returns_201_for_valid_cart" time="2.700"/>
+  </testsuite>
+</testsuites>

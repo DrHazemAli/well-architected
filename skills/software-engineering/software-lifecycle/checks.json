@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "lifecycle-check",
+      "script": "scripts/lifecycle_check.py",
+      "summary": "Checks an eight-stage lifecycle manifest for stage order, artifact existence, traceability, gate evidence, architecture/performance/consistency evidence, requirements coverage and retirement/data-retention coverage.",
+      "usage": "LIFECYCLE.yaml [--json]",
+      "cases": [
+        {"name": "a complete eight-stage lifecycle passes", "args": ["assets/examples/valid/lifecycle.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 8 stages, 17 artifacts, 0 fail, 0 warn"]},
+        {"name": "a stage entry that is not an earlier exit fails",
+         "args": ["assets/examples/broken-trace/lifecycle.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] broken-trace: define"]},
+        {"name": "missing architecture, performance or consistency evidence fails",
+         "args": ["assets/examples/missing-evidence/lifecycle.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] missing-evidence: architect"]},
+        {"name": "a requirement that no stage traces fails",
+         "args": ["assets/examples/untraced-requirement/lifecycle.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] untraced-requirement: requirements"]},
+        {"name": "a retirement plan without data retention in the retire gate fails",
+         "args": ["assets/examples/retirement-incomplete/lifecycle.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] retirement-incomplete: retire"]},
+        {"name": "a gate whose evidence is not a stage exit fails",
+         "args": ["assets/examples/gate-no-exit/lifecycle.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] gate-no-exit: release"]},
+        {"name": "an artifact that exits two stages fails",
+         "args": ["assets/examples/duplicate-exit/lifecycle.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] duplicate-exit: define"]},
+        {"name": "an unknown stage id is invalid input",
+         "args": ["assets/examples/invalid-stage/lifecycle.yaml"], "exit": 2,
+         "stderr_contains": ["stages[7].id must be 'retire'"]}
+      ]
+    }
+  ]
+}

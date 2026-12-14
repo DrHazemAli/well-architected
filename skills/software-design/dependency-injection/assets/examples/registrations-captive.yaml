@@ -1,0 +1,26 @@
+# Lifetime mistakes that compile and pass unit tests, then leak state between requests.
+name: billing-api
+external:
+  ILogger: singleton
+services:
+  - service: BillingDbContext
+    lifetime: scoped
+  - service: ICurrentUser
+    implementation: HttpCurrentUser
+    lifetime: scoped              # per request
+  - service: IInvoiceNumberGenerator
+    implementation: SequenceInvoiceNumberGenerator
+    lifetime: transient
+    depends_on: [BillingDbContext]
+  - service: InvoiceCache
+    lifetime: singleton           # holds ICurrentUser: every request sees the first user
+    depends_on: [ICurrentUser, ILogger]
+  - service: InvoiceService
+    lifetime: singleton           # holds a transient that holds the scoped DbContext
+    depends_on: [IInvoiceNumberGenerator]
+  - service: IEmailSender
+    implementation: SmtpEmailSender
+    lifetime: singleton
+  - service: IEmailSender         # registered twice by two modules; single injection gets one
+    implementation: QueueEmailSender
+    lifetime: singleton

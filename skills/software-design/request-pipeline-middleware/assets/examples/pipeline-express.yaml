@@ -1,0 +1,19 @@
+# An Express app. Express registers error-handling middleware (four arguments) last, but it handles
+# errors from everything registered before it, so it is the outermost stage: list it first.
+# Static assets are public on purpose, so the static-files warning is expected and accepted.
+name: storefront-web
+pipeline:
+  - name: errorHandler(err, req, res, next)
+    role: exception-handling
+  - name: express.static("public")
+    role: static-files
+  - name: cors()
+    role: cors
+  - name: authenticate
+    role: authentication
+  - name: authorize
+    role: authorization
+  - name: requestLogger
+    role: custom
+  - name: router
+    role: endpoint

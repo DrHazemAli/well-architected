@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "blueprint-check",
+      "script": "scripts/blueprint_check.py",
+      "summary": "Checks a modular-monolith blueprint against the tree: module API entries, layer folders, deep imports, module cycles, shared-code leaks and foreign schema writes.",
+      "usage": "BLUEPRINT.yaml [--json]",
+      "cases": [
+        {"name": "a two-module blueprint passes", "args": ["assets/examples/shop/blueprint.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 2 modules, 13 files, 0 fail, 0 warn"]},
+        {"name": "a module importing another module's infrastructure fails",
+         "args": ["assets/examples/shop-deep-import/blueprint.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] deep-import: src/modules/billing/application/create-invoice.ts:2"]},
+        {"name": "two modules importing each other's API fail as a cycle",
+         "args": ["assets/examples/shop-cycle/blueprint.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] module-cycle: <modules>:0 (module cycle: billing -> ordering -> billing)"]},
+        {"name": "a migration writing another module's table fails",
+         "args": ["assets/examples/shop-data/blueprint.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] foreign-table: src/modules/billing/migrations/001.sql:1"]},
+        {"name": "shared code importing a module fails", "args": ["assets/examples/shop-shared/blueprint.yaml"],
+         "exit": 1, "stdout_contains": ["[FAIL] shared-leak: src/shared/kernel/money.ts:1"]},
+        {"name": "an unknown module API style is invalid input",
+         "args": ["assets/examples/blueprint-invalid.yaml"], "exit": 2,
+         "stderr_contains": ["module_api must be one of"]}
+      ]
+    }
+  ]
+}

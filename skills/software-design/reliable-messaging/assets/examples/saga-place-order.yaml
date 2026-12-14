@@ -1,0 +1,51 @@
+# A safe orchestrated order saga: undoable steps first, one point of no return, then steps that
+# only move forward and are safe to repeat. Every publisher uses an outbox, every consumer an inbox.
+saga: place-order
+steps:
+  - name: create-order            # order in PENDING state (a semantic lock other sagas can see)
+    service: orders
+    type: compensable
+    compensation: cancel-order
+    compensation_idempotent: true # cancelling twice leaves the order CANCELLED once
+  - name: reserve-stock
+    service: inventory
+    type: compensable
+    compensation: release-stock
+    compensation_idempotent: true
+  - name: capture-payment         # once the card is charged, the saga only moves forward
+    service: payments
+    type: pivot
+  - name: confirm-order
+    service: orders
+    type: retryable
+    idempotent: true
+    idempotency_key: order_id
+  - name: schedule-shipment
+    service: shipping
+    type: retryable
+    idempotent: true
+    idempotency_key: order_id
+
+messaging:
+  - service: orders
+    publishes: [OrderCreated, OrderConfirmed]
+    consumes: [PaymentCaptured]
+    outbox: {same_transaction: true}
+    inbox: {dedupe_key: message_id, same_transaction: true}
+    dead_letter: {max_delivery_attempts: 10}
+  - service: inventory
+    publishes: [StockReserved]
+    consumes: [OrderCreated]
+    outbox: {same_transaction: true}
+    inbox: {dedupe_key: message_id, same_transaction: true}
+    dead_letter: {max_delivery_attempts: 10}
+  - service: payments
+    publishes: [PaymentCaptured]
+    consumes: [StockReserved]
+    outbox: {same_transaction: true}
+    inbox: {dedupe_key: message_id, same_transaction: true}
+    dead_letter: {max_delivery_attempts: 5}
+  - service: shipping
+    consumes: [OrderConfirmed]
+    inbox: {dedupe_key: message_id, same_transaction: true}
+    dead_letter: {max_delivery_attempts: 10}

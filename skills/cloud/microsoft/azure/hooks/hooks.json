@@ -1,0 +1,17 @@
+{
+  "description": "Azure guardrail: blocks commands that delete Azure resources or whole environments, so a person runs them on purpose.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/cloud/microsoft/azure/hooks/scripts/block_destructive_azure.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

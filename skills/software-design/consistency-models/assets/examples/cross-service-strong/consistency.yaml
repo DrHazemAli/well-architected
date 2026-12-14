@@ -1,0 +1,15 @@
+schema_version: 1
+system: shop
+invariants:
+  - id: stock-not-negative
+    statement: "stock never goes below zero"
+    owner: inventory
+    scope: cross-service
+    model: serializable
+    staleness_seconds: 0
+    mechanism: saga
+    verification: tests/stock-invariant.test.ts
+stores:
+  - name: inventory-primary
+    role: write
+    replication: sync

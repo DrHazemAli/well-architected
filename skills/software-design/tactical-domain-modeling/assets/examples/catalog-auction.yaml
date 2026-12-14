@@ -1,0 +1,33 @@
+# Auction context. "Rebid" is the past tense of "rebid" but is not in the built-in word list, so
+# the event-tense rule fails until the word is accepted: --accept-word Rebid
+context: auctions
+aggregates:
+  - name: Auction
+    id: AuctionId
+    entities: [Bid]
+    fields:
+      seller: SellerId
+      bids: List<Bid>
+    invariants:
+      - A bid must exceed the current highest bid by at least the minimum increment.
+      - No bids are accepted after the auction closes.
+commands:
+  - name: PlaceBid
+    aggregate: Auction
+    emits: [BidPlaced]
+  - name: RebidAfterOutbid
+    aggregate: Auction
+    emits: [AuctionRebid]
+  - name: CloseAuction
+    aggregate: Auction
+    emits: [AuctionClosed]
+events:
+  - name: BidPlaced
+    aggregate: Auction
+    payload: {auctionId: AuctionId, amount: Money}
+  - name: AuctionRebid
+    aggregate: Auction
+    payload: {auctionId: AuctionId, amount: Money}
+  - name: AuctionClosed
+    aggregate: Auction
+    payload: {auctionId: AuctionId}

@@ -1,0 +1,13 @@
+service: Payments Webhooks
+policy:
+  sensitive_fields: [role, tenant_id]
+endpoints:
+  - path: /v1/webhooks/payments
+    methods: [POST]
+    auth: hmac
+    object_scope: none
+    writable: true
+    rate_limit: 120
+    public: true
+    reason: signed payment callback
+    signature: hmac-sha256

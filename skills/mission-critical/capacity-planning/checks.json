@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "capacity-calc",
+      "script": "scripts/capacity_calc.py",
+      "summary": "Sizes a fleet with Little's law and Erlang C, and gates a deployment on utilisation, queueing delay and surviving the loss of an instance or a zone.",
+      "usage": "[PLAN.yaml] | --rate R --service-ms S [--workers-per-instance K] [--instances N] [--zones Z] [--target-utilisation T] [--queue per-instance|shared] [--max-utilisation U] [--max-wait-ms W] [--survive none|instance|zone] [--json]",
+      "cases": [
+        {"name": "fleet sized for zone loss passes", "args": ["assets/examples/plan-checkout-zone-safe.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 15 instances at utilisation 0.400, survives zone loss", "after losing 5: 10 instances: utilisation 0.600"]},
+        {"name": "fleet that looks idle fails after losing a zone", "args": ["assets/examples/plan-checkout-zone-unsafe.yaml"],
+         "exit": 1, "stdout_contains": ["FAIL: 12 instances at utilisation 0.500", "utilisation 0.750 > max 0.7", "mean queueing delay 7.14 ms > max 5 ms", "zone loss: 14 instances"]},
+        {"name": "sizing without instances prints a RESULT", "args": ["assets/examples/plan-sizing-only.yaml"],
+         "exit": 0, "stdout_contains": ["RESULT: 9 instances at target 0.7 (10 with N+1)", "zone loss: 14 instances over 3 zones", "wait target: 9 instances"]},
+        {"name": "Erlang C matches the hand-computed M/M/7 example", "args": ["--rate", "100", "--service-ms", "50", "--workers-per-instance", "7", "--instances", "1"],
+         "exit": 0, "stdout_contains": ["P(wait) 0.3241", "mean wait 8.10 ms", "mean response 58.10 ms", "in system 5.81"]},
+        {"name": "an overloaded deployment is unstable", "args": ["--rate", "100", "--service-ms", "50", "--instances", "4"],
+         "exit": 1, "stdout_contains": ["[FAIL] unstable: utilisation 1.250 >= 1 at 4 instances"]},
+        {"name": "N+1 fails when the survivor would exceed the utilisation gate", "args": ["--rate", "100", "--service-ms", "50", "--workers-per-instance", "7", "--instances", "2", "--survive", "instance", "--max-utilisation", "0.7"],
+         "exit": 1, "stdout_contains": ["[FAIL] survive: after losing one instance, utilisation 0.714 > max 0.7"]},
+        {"name": "surviving an instance loss with one instance is invalid input", "args": ["--rate", "100", "--service-ms", "50", "--instances", "1", "--survive", "instance"],
+         "exit": 2, "stderr_contains": ["survive: instance needs at least 2 instances"]},
+        {"name": "a percentage instead of a fraction is invalid input", "args": ["assets/examples/plan-invalid.yaml"],
+         "exit": 2, "stderr_contains": ["target_utilisation must be <= 1, got 70"]}
+      ]
+    }
+  ]
+}

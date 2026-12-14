@@ -1,0 +1,37 @@
+# Data inventory for an online shop: every personal field has a purpose, a legal basis,
+# a retention period and an owner; each dataset says how erasure requests are honoured.
+name: shop-platform
+datasets:
+  - name: customers
+    owner: crm-team
+    erasure: delete
+    fields:
+      - name: customer_id
+        classification: internal
+      - name: email
+        classification: personal
+        purpose: account sign-in and order receipts
+        legal_basis: contract
+        retention_days: 1095          # 3 years after last order (example policy)
+      - name: marketing_opt_in
+        classification: personal
+        purpose: newsletter delivery
+        legal_basis: consent
+        retention_days: 730
+  - name: orders
+    owner: commerce-team
+    erasure: anonymise                # keep order totals for finance, drop the link to the person
+    fields:
+      - name: order_total
+        classification: confidential
+      - name: shipping_address
+        classification: personal
+        purpose: delivery
+        legal_basis: contract
+        retention_days: 90
+      - name: invoice_copy
+        classification: personal
+        purpose: statutory bookkeeping
+        legal_basis: legal_obligation
+        retention_days: 3650          # set from your jurisdiction's bookkeeping rule
+        owner: finance-team

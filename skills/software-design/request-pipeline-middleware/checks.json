@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "pipeline-order",
+      "script": "scripts/pipeline_order.py",
+      "summary": "Checks a request pipeline's stage order by role (exception handling, routing, CORS, authentication, authorization, caching, rate limiting) against the ASP.NET Core reference order.",
+      "usage": "PIPELINE.yaml [--json] | --roles",
+      "cases": [
+        {"name": "the reference ASP.NET Core order passes", "args": ["assets/examples/pipeline-aspnetcore.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: orders-api: 10 stages, 0 fail, 0 warn"]},
+        {"name": "a misordered pipeline fails on exception handling, CORS, routing and rate limiting",
+         "args": ["assets/examples/pipeline-misordered.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] exception-first: 1.UseHttpsRedirection", "[FAIL] cors-before-authentication",
+                             "[FAIL] routing-before-authorization", "[FAIL] routing-before-rate-limiting",
+                             "[WARN] after-endpoint: 9.UseResponseCompression"]},
+        {"name": "an Express pipeline with public static files passes with warnings",
+         "args": ["assets/examples/pipeline-express.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: storefront-web", "[WARN] static-files-before-authentication"],
+         "stdout_not_contains": ["[FAIL]"]},
+        {"name": "the role list is printed", "args": ["--roles"], "exit": 0,
+         "stdout_contains": ["RESULT: known roles", "exception-handling"]},
+        {"name": "an unknown role is invalid input", "args": ["assets/examples/pipeline-invalid.yaml"],
+         "exit": 2, "stderr_contains": ["'auth' is not a known role"]}
+      ]
+    }
+  ]
+}

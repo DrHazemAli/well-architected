@@ -1,0 +1,61 @@
+service: Orders API
+policy:
+  sensitive_fields: [role, tenant_id, owner_id, total, status]
+endpoints:
+  - path: /orders/{orderId}
+    methods: [GET]
+    auth: bearer
+    object_scope: none
+    writable: false
+    rate_limit: 120
+    public: false
+    signature: none
+  - path: /orders/{orderId}
+    methods: [PATCH]
+    auth: bearer
+    object_scope: user
+    writable: true
+    rate_limit: 60
+    public: false
+    signature: none
+    request_fields: [status, role, note]
+  - path: /orders/{orderId}
+    methods: [PATCH]
+    auth: bearer
+    object_scope: user
+    writable: true
+    rate_limit: 60
+    public: false
+    signature: none
+    request_fields: [note]
+  - path: /login
+    methods: [POST]
+    auth: none
+    object_scope: none
+    writable: false
+    public: true
+    signature: none
+  - path: /v1/admin/export
+    methods: [TRACE]
+    auth: none
+    object_scope: global
+    writable: true
+    public: true
+    reason: public export
+    signature: none
+  - path: /v1/users/{userId}
+    methods: [GET]
+    auth: bearer
+    object_scope: global
+    writable: false
+    rate_limit: 120
+    public: false
+    signature: none
+  - path: /v1/reports
+    methods: [GET]
+    auth: bearer
+    object_scope: user
+    writable: false
+    expensive: true
+    public: false
+    signature: none

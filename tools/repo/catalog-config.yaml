@@ -1,0 +1,8 @@
+# Repository-wide settings used by tools/repo/build_catalog.py.
+marketplace_name: well-architected
+owner:
+  name: Hazem Ali
+description: >-
+  Engineering skills for coding agents covering software design, enterprise architecture,
+  mission-critical systems, Microsoft Azure and Microsoft Foundry, languages, stacks and tooling.
+version: 1.0.0

@@ -1,0 +1,20 @@
+# Every layer retries three times with no backoff: 27 attempts reach the database per click,
+# and each caller times out while its callee is still retrying.
+name: search
+deadline_ms: 3000
+hops:
+  - service: web
+    calls: api
+    timeout_ms: 2000
+    max_attempts: 3
+    idempotent: true
+  - service: api
+    calls: orders
+    timeout_ms: 1000
+    max_attempts: 3
+    idempotent: true
+  - service: orders
+    calls: database
+    timeout_ms: 500
+    max_attempts: 3
+    idempotent: true

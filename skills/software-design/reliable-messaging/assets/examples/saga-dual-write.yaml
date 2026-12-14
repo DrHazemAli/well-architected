@@ -1,0 +1,23 @@
+# Correct step order, but messages can be lost or applied twice: the order service writes to its
+# database and then publishes directly, and the inventory service has no dedupe key.
+saga: place-order
+steps:
+  - name: create-order
+    service: orders
+    type: compensable
+    compensation: cancel-order
+    compensation_idempotent: true
+  - name: capture-payment
+    service: payments
+    type: pivot
+  - name: release-for-picking
+    service: inventory
+    type: retryable
+    idempotent: true
+    idempotency_key: order_id
+messaging:
+  - service: orders
+    publishes: [OrderCreated]
+    outbox: {same_transaction: false}   # "save, then publish": the dual-write problem
+  - service: inventory
+    consumes: [PaymentCaptured]         # no inbox, no dead-letter limit

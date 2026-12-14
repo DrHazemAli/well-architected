@@ -1,0 +1,21 @@
+# Typical drift: tag-pinned actions, a branch ref, a short SHA, no permissions block,
+# a docker action by tag, and pull_request_target.
+name: release
+on:
+  pull_request_target:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: some-org/setup-tool@main
+      - uses: other-org/deploy-action@a1b2c3d
+      - uses: docker://alpine:3.20
+  publish:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - uses: some-org/publish

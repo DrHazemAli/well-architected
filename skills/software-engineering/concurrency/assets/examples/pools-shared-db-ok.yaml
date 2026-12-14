@@ -1,0 +1,25 @@
+# Three services share one PostgreSQL primary. Pools are sized with Little's law and the
+# whole fleet, including instances added during a rolling deploy, fits under max_connections.
+downstream:
+  name: orders-db
+  max_connections: 200       # server setting
+  reserved: 20               # superuser, migrations, monitoring, replication
+pools:
+  - service: orders-api
+    rate_per_s: 600          # peak queries per second needing a connection, whole fleet
+    hold_ms: 20              # mean time a request holds a connection
+    instances: 6
+    surge: 2                 # maxSurge during a rolling update
+    pool: 4
+  - service: billing-worker
+    rate_per_s: 50
+    hold_ms: 120
+    instances: 2
+    surge: 1
+    pool: 5
+  - service: reporting
+    rate_per_s: 5
+    hold_ms: 900
+    instances: 1
+    surge: 1
+    pool: 8

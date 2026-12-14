@@ -1,0 +1,10 @@
+# Tenancy model with gaps the validator should catch.
+tenant_context: request-body:tenantId     # client-controlled
+tiers:
+  - name: free
+    model: pool                            # no data isolation, no rate limit
+  - name: business
+    model: bridge
+    components: {compute: pool, database: pool}   # not a mix: this is a pool
+  - name: legacy
+    model: shared-ish

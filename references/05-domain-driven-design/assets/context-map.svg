@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-label="A context map with owners, patterns and directions">
+<defs>
+<marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6feb"/></marker>
+<marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+<marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="620" fill="#f8fafc"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#10233a">A context map with owners, patterns and directions</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" fill="#4b5b70">Each edge names the relationship, so the integration cost is visible before it is built</text>
+<rect x="60" y="120" width="320" height="80" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="220.0" y="165.2" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Sales context</text>
+<rect x="60" y="270" width="320" height="80" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="220.0" y="315.2" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Fulfilment context</text>
+<rect x="60" y="420" width="320" height="80" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="220.0" y="465.2" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Billing context</text>
+<rect x="620" y="120" width="300" height="80" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="770.0" y="155.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Shared kernel</text>
+<text x="770.0" y="173.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Money, OrderId</text>
+<rect x="620" y="270" width="300" height="80" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="770.0" y="305.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Anti-corruption layer</text>
+<text x="770.0" y="323.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">port + adapter + mapper</text>
+<rect x="620" y="420" width="300" height="80" rx="10" fill="#fdf3d7" stroke="#b45309" stroke-width="1.6"/>
+<text x="770.0" y="455.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Legacy CRM</text>
+<text x="770.0" y="473.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">vendor model</text>
+<line x1="220.0" y1="200.0" x2="220.0" y2="270.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="146.5" y="224.0" width="147.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="220.0" y="238.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">customer / supplier</text>
+<line x1="220.0" y1="350.0" x2="220.0" y2="420.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="157.0" y="374.0" width="126.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="220.0" y="388.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">published events</text>
+<line x1="380.0" y1="160.0" x2="620.0" y2="160.0" stroke="#64748b" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr-g)"/>
+<rect x="447.5" y="149.0" width="105.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500.0" y="163.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">shared kernel</text>
+<line x1="366.7" y1="420.0" x2="623.3" y2="350.0" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+<rect x="428.5" y="374.0" width="133.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="495.0" y="388.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">port in own terms</text>
+<line x1="770.0" y1="350.0" x2="770.0" y2="420.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="731.5" y="374.0" width="77.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="770.0" y="388.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">translate</text>
+<text x="40" y="574" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">The anti-corruption layer keeps a vendor or legacy model out of the domain; the shared kernel stays deliberately small.</text>
+</svg>

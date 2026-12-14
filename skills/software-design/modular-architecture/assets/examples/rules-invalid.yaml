@@ -1,0 +1,6 @@
+# Invalid: 'orders' allows a module that is not declared.
+root: shop-py
+modules:
+  - name: orders
+    paths: ["shop/orders/**"]
+    allow: [payments]

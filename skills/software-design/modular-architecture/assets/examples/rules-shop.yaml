@@ -1,0 +1,20 @@
+# Module rules for the Python sample in shop-py/. It has a cycle (orders <-> billing) and a
+# forbidden dependency (billing -> catalog), so the check fails.
+root: shop-py
+modules:
+  - name: orders
+    paths: ["shop/orders/**"]
+    namespaces: ["shop.orders"]
+    allow: [billing, catalog, shared]
+  - name: billing
+    paths: ["shop/billing/**"]
+    namespaces: ["shop.billing"]
+    allow: [shared]              # billing sees only shared code
+  - name: catalog
+    paths: ["shop/catalog/**"]
+    namespaces: ["shop.catalog"]
+    allow: [shared]
+  - name: shared
+    paths: ["shop/shared/**"]
+    namespaces: ["shop.shared"]
+    allow: []                    # the stable core depends on nothing

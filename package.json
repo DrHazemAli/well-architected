@@ -1,0 +1,13 @@
+{
+  "name": "well-architected",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Engineering skills and CLI for coding agents",
+  "license": "MIT",
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}

@@ -1,0 +1,12 @@
+# No two paths disagree directly, but the three together form a ring:
+# cache -> session, session -> quota, quota -> cache. Three threads can deadlock.
+paths:
+  - name: login
+    where: auth/login.py:88
+    steps: [cache, session]
+  - name: rate-limit
+    where: auth/quota.py:31
+    steps: [session, quota]
+  - name: evict
+    where: cache/evict.py:12
+    steps: [quota, cache]

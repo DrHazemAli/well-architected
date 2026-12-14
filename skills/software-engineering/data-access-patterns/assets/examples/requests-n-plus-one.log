@@ -1,0 +1,21 @@
+# GET /orders?page=1 before the fix: the ORM lazy-loads items once per order (N+1),
+# and POST /import inserts rows one statement at a time.
+req-201	SELECT id, customer_id, total FROM orders WHERE customer_id = 42 ORDER BY id DESC LIMIT 8
+req-201	SELECT id, order_id, sku, qty FROM order_items WHERE order_id = 981
+req-201	SELECT id, order_id, sku, qty FROM order_items WHERE order_id = 980
+req-201	SELECT id, order_id, sku, qty FROM order_items WHERE order_id = 979
+req-201	SELECT id, order_id, sku, qty FROM order_items WHERE order_id = 978
+req-201	SELECT id, order_id, sku, qty FROM order_items WHERE order_id = 977
+req-201	SELECT id, order_id, sku, qty FROM order_items WHERE order_id = 976
+req-201	SELECT id, order_id, sku, qty FROM order_items WHERE order_id = 975
+req-201	SELECT id, order_id, sku, qty FROM order_items WHERE order_id = 974
+req-201	SELECT id, name FROM customers WHERE id = 42
+req-202	INSERT INTO stock_levels (sku, warehouse_id, qty) VALUES ('SKU-1', 3, 10);
+req-202	INSERT INTO stock_levels (sku, warehouse_id, qty) VALUES ('SKU-2', 3, 20);
+req-202	INSERT INTO stock_levels (sku, warehouse_id, qty) VALUES ('SKU-3', 3, 30);
+req-202	INSERT INTO stock_levels (sku, warehouse_id, qty) VALUES ('SKU-4', 3, 40);
+req-202	INSERT INTO stock_levels (sku, warehouse_id, qty) VALUES ('SKU-5', 3, 50);
+req-202	INSERT INTO stock_levels (sku, warehouse_id, qty) VALUES ('SKU-6', 3, 60);
+req-202	INSERT INTO stock_levels (sku, warehouse_id, qty) VALUES ('SKU-7', 3, 70);
+req-203	SELECT id, name FROM customers WHERE id = 7
+req-203	SELECT id, name FROM customers WHERE id = 7

@@ -1,0 +1,9 @@
+# A 384 MiB sidecar-sized JVM relying on the default 25%: 96 MiB on paper, but the JVM's
+# small-memory ergonomics pick a different heap (126 MiB on OpenJDK 21). Set -Xmx explicitly.
+name: audit-forwarder
+container_limit: 384Mi
+runtime: jvm
+jvm_options: "-XX:MaxMetaspaceSize=64m -XX:ReservedCodeCacheSize=32m -XX:MaxDirectMemorySize=16m -Xss512k"
+threads: 40
+overhead:
+  - {name: native, size: 32Mi}

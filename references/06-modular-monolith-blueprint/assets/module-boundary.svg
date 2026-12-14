@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" role="img" aria-label="Two modules, one deployable">
+<defs>
+<marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6feb"/></marker>
+<marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+<marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+</defs>
+<rect x="0" y="0" width="1100" height="620" fill="#f8fafc"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#10233a">Two modules, one deployable</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" fill="#4b5b70">Each module owns its schema and publishes a narrow contract; nothing else crosses</text>
+<rect x="60" y="120" width="420" height="300" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="76" y="146" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#10233a">Billing module</text>
+<rect x="620" y="120" width="420" height="300" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="636" y="146" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#10233a">Fulfilment module</text>
+<rect x="90" y="175" width="170" height="58" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="175.0" y="208.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Api (public)</text>
+<rect x="90" y="250" width="170" height="58" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="175.0" y="283.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Domain</text>
+<rect x="90" y="325" width="170" height="58" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="175.0" y="350.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">Persistence</text>
+<text x="175.0" y="367.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">schema: billing</text>
+<rect x="850" y="175" width="170" height="58" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="935.0" y="208.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Api (public)</text>
+<rect x="850" y="250" width="170" height="58" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="935.0" y="283.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Domain</text>
+<rect x="850" y="325" width="170" height="58" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="935.0" y="350.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">Persistence</text>
+<text x="935.0" y="367.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">schema: fulfilment</text>
+<rect x="510" y="470" width="200" height="62" rx="10" fill="#fdf3d7" stroke="#b45309" stroke-width="1.6"/>
+<text x="610.0" y="497.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">Integration event</text>
+<text x="610.0" y="514.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">published after commit</text>
+<line x1="260.0" y1="204.0" x2="850.0" y2="204.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="485.0" y="193.0" width="140.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="555.0" y="207.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">published contract</text>
+<line x1="231.8" y1="308.0" x2="549.3" y2="470.0" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+<rect x="362.5" y="378.0" width="56.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="390.5" y="392.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">raises</text>
+<line x1="655.4" y1="470.0" x2="892.5" y2="308.0" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+<rect x="742.5" y="378.0" width="63.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="774.0" y="392.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">handles</text>
+<line x1="260.0" y1="354.0" x2="850.0" y2="354.0" stroke="#64748b" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr-g)"/>
+<rect x="509.5" y="343.0" width="91.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="555.0" y="357.0" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">not allowed</text>
+<text x="40" y="574" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">Cross-module reads go through the contract or an event. A join across schemas is the boundary dissolving.</text>
+</svg>

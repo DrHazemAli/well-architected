@@ -1,0 +1,9 @@
+# What drift looks like: a literal credential, a port typo, a debug log level in production,
+# a timeout changed in one environment only, and a key nobody declared.
+DATABASE_URL: postgres://orders:change-me-not-real@db.example.com:5432/orders
+PAYMENTS_API_KEY: vault:orders/production/payments-api-key
+PAYMENTS_BASE_URL: https://api.payments.example.com
+HTTP_PORT: "80800"
+LOG_LEVEL: debug
+REQUEST_TIMEOUT: 5s
+LEGACY_SMTP_PASSWORD: not-a-real-password

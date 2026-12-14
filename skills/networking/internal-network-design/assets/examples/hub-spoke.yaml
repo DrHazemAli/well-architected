@@ -1,0 +1,14 @@
+vnets:
+  - name: hub
+    spaces: [10.0.0.0/16]
+    subnets:
+      - {name: GatewaySubnet, prefix: 10.0.0.0/27, purpose: gateway}
+      - {name: AzureFirewallSubnet, prefix: 10.0.1.0/26, purpose: firewall}
+      - {name: AzureBastionSubnet, prefix: 10.0.2.0/26, purpose: bastion}
+      - {name: app, prefix: 10.0.3.0/24, purpose: workload, hosts_needed: 200}
+  - name: spoke
+    spaces: [10.1.0.0/16]
+    subnets:
+      - {name: app, prefix: 10.1.0.0/24, purpose: workload, hosts_needed: 100}
+peerings:
+  - {from: hub, to: spoke}

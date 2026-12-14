@@ -1,0 +1,26 @@
+# Scheduled jobs that pass cron_lint.py: UTC or DST-safe local times, runtimes that fit the
+# interval, Forbid where runs must not overlap, and idempotent jobs wherever retries are on.
+jobs:
+  - name: invoice-run
+    schedule: "15 4 * * *"          # 04:15 UTC every day
+    time_zone: Etc/UTC
+    max_runtime: 45m
+    concurrency_policy: Forbid
+    idempotent: true                # keyed by billing date; a second run finds the invoices already issued
+    retries: 2
+
+  - name: cache-warmup
+    schedule: "*/15 * * * *"        # every 15 minutes
+    time_zone: Etc/UTC
+    max_runtime: 5m
+    concurrency_policy: Forbid
+    idempotent: true
+    retries: 1
+
+  - name: weekly-digest
+    schedule: "0 9 * * mon"         # 09:00 Berlin time, far from the 02:00-03:00 DST change
+    time_zone: Europe/Berlin
+    max_runtime: 30m
+    concurrency_policy: Forbid
+    idempotent: true                # one outbox row per (user, ISO week)
+    retries: 3

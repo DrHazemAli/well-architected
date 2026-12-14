@@ -1,0 +1,4 @@
+# tracemalloc snapshot of audit_worker.py after 2,000 requests, statistics('lineno'), exported as type,count,bytes
+type,count,bytes
+audit_worker.py:18,3978,381816
+audit_worker.py:23,1743,55776

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-label="The dependency rule: source code dependencies point inward">
+<defs>
+<marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6feb"/></marker>
+<marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+<marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="620" fill="#f8fafc"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#10233a">The dependency rule: source code dependencies point inward</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" fill="#4b5b70">Outer layers may name inner types; inner layers may not name anything outer, including libraries</text>
+<rect x="90" y="120" width="820" height="330" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="106" y="146" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Frameworks and drivers</text>
+<rect x="170" y="175" width="660" height="240" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="186" y="201" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Interface adapters</text>
+<rect x="250" y="225" width="500" height="160" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="266" y="251" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Use cases (application)</text>
+<rect x="330" y="285" width="340" height="80" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="346" y="311" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#10233a">Entities and invariants</text>
+<rect x="60" y="478" width="210" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="165.0" y="506.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">HTTP and queue</text>
+<text x="165.0" y="524.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">adapters (in)</text>
+<rect x="700" y="478" width="240" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="820.0" y="506.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Database and broker</text>
+<text x="820.0" y="524.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">adapters (out)</text>
+<line x1="218.7" y1="478.0" x2="369.9" y2="385.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<rect x="259.3" y="420.5" width="70.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="294.3" y="434.5" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">calls in</text>
+<line x1="768.7" y1="478.0" x2="624.3" y2="385.0" stroke="#0f766e" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr-t)"/>
+<rect x="637.0" y="420.5" width="119.0" height="20" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="696.5" y="434.5" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4b5b70">implements port</text>
+<text x="40" y="574" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">Data crossing a boundary is a simple structure. An ORM entity travelling through a use case drags the framework inward.</text>
+</svg>

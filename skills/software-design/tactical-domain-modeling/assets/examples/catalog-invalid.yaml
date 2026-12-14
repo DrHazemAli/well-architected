@@ -1,0 +1,6 @@
+# Invalid: a catalogue needs at least one aggregate.
+context: shipping
+aggregates: []
+events:
+  - name: ShipmentDispatched
+    aggregate: Shipment

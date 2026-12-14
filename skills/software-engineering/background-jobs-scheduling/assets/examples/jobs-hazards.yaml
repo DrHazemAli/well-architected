@@ -1,0 +1,32 @@
+# Typical mistakes: a local-time job inside the DST change window, a long job that overlaps
+# itself under Allow, and retries on a job that is not idempotent.
+jobs:
+  - name: nightly-settlement
+    schedule: "30 2 * * *"          # 02:30 New York time does not exist on the March change day
+    time_zone: America/New_York
+    max_runtime: 20m
+    concurrency_policy: Forbid
+    idempotent: true
+    retries: 1
+
+  - name: ledger-export
+    schedule: "30 1 * * *"          # 01:30 New York time happens twice on the November change day
+    time_zone: America/New_York
+    max_runtime: 10m
+    concurrency_policy: Forbid
+    idempotent: false               # appends rows to a partner's SFTP file
+    retries: 0
+
+  - name: search-reindex
+    schedule: "*/10 * * * *"        # every 10 minutes, but a reindex can take 25 minutes
+    time_zone: Etc/UTC
+    max_runtime: 25m
+    # concurrency_policy omitted: Kubernetes defaults to Allow
+
+  - name: send-reminders
+    schedule: "0 8 * * *"
+    time_zone: Etc/UTC
+    max_runtime: 10m
+    concurrency_policy: Forbid
+    idempotent: false               # sends e-mail without a per-day dedupe key
+    retries: 3

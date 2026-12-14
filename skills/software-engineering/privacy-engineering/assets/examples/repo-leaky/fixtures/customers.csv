@@ -1,0 +1,4 @@
+id,name,email,phone,card,iban
+1,Test Person,ada@example.com,+44 20 7946 0958,4111 1111 1111 1111,DE89 3704 0044 0532 0130 00
+2,Another Person,grace@example.org,(212) 555-0147,5500-0055-5555-5559,GB82 WEST 1234 5698 7654 32
+3,Not A Card,n/a,,4111 1111 1111 1112,DE89 3704 0044 0532 0130 01

@@ -1,0 +1,4 @@
+2026-01-01 login ok user=17 ip=10.20.30.40
+2026-01-01 login ok user=18 ip=192.0.2.44
+2026-01-01 webhook from 172.16.5.9 order=1234567890123
+2026-01-01 support ticket: please call +1 202 555 0143  # pii-scan: ignore (fictional number in a runbook)

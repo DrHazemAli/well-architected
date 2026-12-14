@@ -1,0 +1,24 @@
+# Quorum settings that look safe but miss their declared requirements.
+stores:
+  # ONE/ONE is fast and available, but a read can miss the latest write: R + W = 2 <= N = 3.
+  - name: inventory
+    replicas: 3
+    read: one
+    write: one
+    requires:
+      reads_see_latest_write: true
+
+  # Four replicas across two zones, W = 2: two write quorums can be disjoint (2W = 4 = N), and
+  # both acknowledgements of a write can come from zone-1, so losing zone-1 can lose the write.
+  - name: ledger
+    replicas: 4
+    read: 3
+    write: 2
+    failure_domains:
+      zone-1: 2
+      zone-2: 2
+    requires:
+      reads_see_latest_write: true
+      no_concurrent_write_quorums: true
+      tolerate_domain_failures: {reads: 1, writes: 1}
+      write_survives_domain_loss: true

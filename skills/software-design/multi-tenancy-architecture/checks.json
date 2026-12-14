@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "tenant-scope-check",
+      "script": "scripts/tenant_scope_check.py",
+      "summary": "Flags SQL (in .sql files and source string literals) that reads or writes tenant-scoped tables without binding the tenant column, and validates a silo/pool/bridge tenancy model.",
+      "usage": "--config TENANCY.yaml PATH [PATH ...] | --model MODEL.yaml [--json]",
+      "cases": [
+        {"name": "scoped queries in Python, TypeScript and SQL pass, with one reasoned allow",
+         "args": ["--config", "assets/examples/tenancy.yaml", "assets/examples/app-scoped"], "exit": 0,
+         "stdout_contains": ["PASS: 8 SQL statement(s) in 3 file(s): 0 fail, 0 warn, 1 allowed", "[ALLOW] missing-tenant-predicate"]},
+        {"name": "unscoped joins, deletes, inserts and an allow without reason fail",
+         "args": ["--config", "assets/examples/tenancy.yaml", "assets/examples/app-leaky"], "exit": 1,
+         "stdout_contains": ["FAIL: 8 SQL statement(s) in 2 file(s): 5 fail, 3 warn",
+                             "[FAIL] missing-tenant-predicate: assets/examples/app-leaky/ReportService.java:4: customers (alias c)",
+                             "[FAIL] missing-tenant-predicate: assets/examples/app-leaky/cleanup.sql:2: order_items",
+                             "[FAIL] insert-without-tenant", "[FAIL] allow-without-reason",
+                             "[WARN] or-in-tenant-statement", "[WARN] tenant-column-updated",
+                             "row-level security is declared"]},
+        {"name": "a complete silo/pool/bridge model passes",
+         "args": ["--model", "assets/examples/model-good.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: tenancy model: 0 fail, 0 warn"]},
+        {"name": "a model with a client-controlled tenant context and no noisy-neighbour controls fails",
+         "args": ["--model", "assets/examples/model-gaps.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] tenant-context", "[FAIL] data-isolation", "[FAIL] noisy-neighbour",
+                             "[FAIL] bridge-components", "[FAIL] tenancy-model", "[WARN] per-tenant-metrics"]},
+        {"name": "scan and model together",
+         "args": ["--config", "assets/examples/tenancy.yaml", "--model", "assets/examples/model-good.yaml", "assets/examples/app-scoped"],
+         "exit": 0, "stdout_contains": ["PASS: 8 SQL statement(s) in 3 file(s) + tenancy model"]},
+        {"name": "a table both tenant-scoped and global is invalid input",
+         "args": ["--config", "assets/examples/tenancy-invalid.yaml", "assets/examples/app-leaky"], "exit": 2,
+         "stderr_contains": ["both tenant-scoped and global: plans"]},
+        {"name": "paths without a config are invalid input",
+         "args": ["assets/examples/app-leaky"], "exit": 2, "stderr_contains": ["give --config"]}
+      ]
+    }
+  ]
+}

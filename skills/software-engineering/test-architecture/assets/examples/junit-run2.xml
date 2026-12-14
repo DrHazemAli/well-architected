@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Run 2: the clock test fails (it depends on the wall clock), the API test times out once. -->
+<testsuites name="checkout-service">
+  <testsuite name="unit">
+    <testcase classname="cart.PricingTest" name="applies_percentage_discount" time="0.004"/>
+    <testcase classname="cart.PricingTest" name="rounds_half_even" time="0.003"/>
+    <testcase classname="cart.ClockTest" name="expires_at_midnight" time="0.002">
+      <failure message="expected 2026-01-02, got 2026-01-01" type="AssertionError"/>
+    </testcase>
+    <testcase classname="cart.TaxTest" name="eu_vat_rates" time="0.001"><skipped/></testcase>
+  </testsuite>
+  <testsuite name="integration">
+    <testcase classname="orders.RepositoryIT" name="saves_and_loads_order" time="1.400"/>
+    <testcase classname="orders.CheckoutApiIT" name="returns_201_for_valid_cart" time="5.000">
+      <error message="read timed out after 5000 ms" type="SocketTimeoutException"/>
+    </testcase>
+  </testsuite>
+</testsuites>

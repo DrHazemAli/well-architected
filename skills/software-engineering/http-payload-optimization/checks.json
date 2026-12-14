@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "payload-budget",
+      "script": "scripts/payload_budget.py",
+      "summary": "Checks an HTTP page plan against manifest budgets for headers, body, requests and transferred bytes, and reports policy WARNs for uncompressed text, no-gain compression and uncached static content.",
+      "usage": "MANIFEST [--strict] [--json] [--report]",
+      "cases": [
+        {
+          "name": "a complete checkout page passes",
+          "args": ["assets/examples/checkout-complete.json"],
+          "exit": 0,
+          "stdout_contains": ["PASS: checkout-complete.json", "/checkout", "4 routes", "13 requests", "170500 bytes", "0 fail", "0 warn"]
+        },
+        {
+          "name": "a budget-fail page fails on its named rules",
+          "args": ["assets/examples/checkout-budget-fail.json"],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: checkout-budget-fail.json",
+            "[header-budget]",
+            "[body-budget]",
+            "[request-budget]",
+            "[total-budget]",
+            "[duplicate-route]",
+            "[invalid-value]",
+            "[WARN] [text-uncompressed]",
+            "[WARN] [static-uncached]"
+          ]
+        },
+        {
+          "name": "a warning page passes with WARN by default",
+          "args": ["assets/examples/checkout-warning.json"],
+          "exit": 0,
+          "stdout_contains": ["PASS: checkout-warning.json", "[WARN] [text-uncompressed]", "[WARN] [static-uncached]", "[WARN] [compression-no-gain]", "0 fail", "3 warn"]
+        },
+        {
+          "name": "--strict fails the policy warnings",
+          "args": ["assets/examples/checkout-warning.json", "--strict"],
+          "exit": 1,
+          "stdout_contains": ["FAIL: checkout-warning.json", "[FAIL] [text-uncompressed]", "3 fail", "0 warn"],
+          "stdout_not_contains": ["[WARN] [text-uncompressed]"]
+        },
+        {
+          "name": "invalid numbers are invalid input",
+          "args": ["assets/examples/invalid.json"],
+          "exit": 2,
+          "stderr_contains": ["budgets.headers_bytes must be a number"]
+        },
+        {
+          "name": "a missing manifest is invalid input",
+          "args": ["assets/examples/missing.json"],
+          "exit": 2,
+          "stderr_contains": ["does not exist"]
+        }
+      ]
+    }
+  ]
+}

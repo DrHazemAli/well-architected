@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "layer-rules",
+      "script": "scripts/layer_rules.py",
+      "summary": "Fails imports that point from an inner layer to an outer layer, framework imports in domain, DTO-to-entity leaks and layer cycles, across eight source ecosystems.",
+      "usage": "RULES.yaml [--json]",
+      "cases": [
+        {"name": "one-way TypeScript layers pass", "args": ["assets/examples/layers-ts.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 5 files, 6 layers, 0 fail, 0 warn"]},
+        {"name": "outward imports, an ORM in domain and a DTO leak all fail",
+         "args": ["assets/examples/layers-ts-bad.yaml"], "exit": 1,
+         "stdout_contains": ["[FAIL] layer-violation: src/modules/ordering/application/place-order.ts:1",
+                             "[FAIL] framework-in-domain: src/modules/ordering/domain/order.ts:1",
+                             "[FAIL] forbidden-import: src/modules/ordering/api/order.dto.ts:1"]},
+        {"name": "Python, Go, Java and C# imports are resolved", "args": ["assets/examples/layers-polyglot.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 16 files, 4 layers, 0 fail, 0 warn"]},
+        {"name": "Rust crate, super and self imports are resolved", "args": ["assets/examples/layers-rust.yaml"],
+         "exit": 0, "stdout_contains": ["PASS: 4 files, 4 layers, 0 fail, 0 warn"]},
+        {"name": "a DTO that imports a domain entity fails", "args": ["assets/examples/layers-dto.yaml"],
+         "exit": 1, "stdout_contains": ["[FAIL] forbidden-import: src/modules/ordering/api/order.dto.ts:1"]},
+        {"name": "an allowlist naming an undeclared layer is invalid input",
+         "args": ["assets/examples/layers-invalid.yaml"], "exit": 2,
+         "stderr_contains": ["allows unknown layer 'missing'"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "brief-check",
+      "script": "scripts/brief_check.py",
+      "summary": "Finds which of WHAT, WHY, PROBLEM and GOAL a request or written brief lacks, and prints the questions to ask.",
+      "usage": "request \"TEXT\" | request --file FILE | brief BRIEF.md|BRIEF.yaml [--allow-term WORD] [--json]",
+      "cases": [
+        {"name": "a specific request with purpose, current pain and acceptance test passes",
+         "args": ["request", "--file", "assets/examples/request-complete.txt"], "exit": 0,
+         "stdout_contains": ["PASS: request states WHAT, WHY, PROBLEM and GOAL", "code reference", "\"Done when\""]},
+        {"name": "a vague 'build me an app' request fails and gets four templated questions",
+         "args": ["request", "--file", "assets/examples/request-vague.txt"], "exit": 1,
+         "stdout_contains": ["FAIL: needs clarification: 4 of 4", "1. WHAT:", "4. GOAL:", "You said \"better\"",
+                             "vague terms: stuff, better"]},
+        {"name": "a request that says why but not the problem or goal asks only what is missing",
+         "args": ["request", "--file", "assets/examples/request-partial.txt"], "exit": 1,
+         "stdout_contains": ["WHY      ok", "which 3-5 metrics", "2. PROBLEM:", "3. GOAL:"],
+         "stdout_not_contains": ["WHY: Why is this needed"]},
+        {"name": "inline request text works too",
+         "args": ["request", "make a dashboard"], "exit": 1,
+         "stdout_contains": ["generic deliverable \"dashboard\""]},
+        {"name": "request read from stdin",
+         "args": ["request", "--file", "-"], "stdin": "Build me a CRM\n", "exit": 1,
+         "stdout_contains": ["FAIL: needs clarification"]},
+        {"name": "a filled Markdown brief passes",
+         "args": ["brief", "assets/examples/brief-complete.md"], "exit": 0,
+         "stdout_contains": ["PASS: brief-complete.md", "measurable: \"Done when\""]},
+        {"name": "the same brief in YAML passes",
+         "args": ["brief", "assets/examples/brief-complete.yaml"], "exit": 0,
+         "stdout_contains": ["PASS: brief-complete.yaml"]},
+        {"name": "a brief with generic scope, vague words, no observable problem and no metric fails",
+         "args": ["brief", "assets/examples/brief-gaps.md"], "exit": 1,
+         "stdout_contains": ["[FAIL] generic-what", "[FAIL] not-observable", "[FAIL] not-measurable",
+                             "vague terms: fast, easy", "[WARN] no-non-goals"]},
+        {"name": "--allow-term accepts a term the brief defines but keeps the other gaps",
+         "args": ["brief", "assets/examples/brief-gaps.md", "--allow-term", "modern"], "exit": 1,
+         "stdout_contains": ["[FAIL] not-measurable"], "stdout_not_contains": ["vague terms: modern"]},
+        {"name": "the unfilled template fails on its placeholders",
+         "args": ["brief", "assets/templates/brief-template.md"], "exit": 1,
+         "stdout_contains": ["[FAIL] placeholder: WHAT", "[FAIL] placeholder: GOAL"]},
+        {"name": "a file without the four sections is not a brief",
+         "args": ["brief", "assets/examples/not-a-brief.md"], "exit": 2,
+         "stderr_contains": ["it is not a brief"]},
+        {"name": "an empty request is invalid input",
+         "args": ["request", "   "], "exit": 2,
+         "stderr_contains": ["the request is empty"]}
+      ]
+    }
+  ]
+}

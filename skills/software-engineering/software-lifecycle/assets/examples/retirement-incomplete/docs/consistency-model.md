@@ -1,0 +1,1 @@
+# docs/consistency-model.md

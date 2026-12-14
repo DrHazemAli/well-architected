@@ -1,0 +1,4 @@
+# Invalid: "integer" is not a supported type (use int).
+keys:
+  HTTP_PORT:
+    type: integer

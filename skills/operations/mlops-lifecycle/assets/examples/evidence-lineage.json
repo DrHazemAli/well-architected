@@ -1,0 +1,6 @@
+{
+  "dataset": "transactions",
+  "snapshot": "2026-01-15",
+  "sources": ["warehouse.transactions", "warehouse.chargebacks"],
+  "transform": "dbt:transactions_features_v4"
+}

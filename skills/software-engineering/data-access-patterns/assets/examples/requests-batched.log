@@ -1,0 +1,9 @@
+# Query log captured in a test run: <request id><TAB><statement>.
+# GET /orders?page=1 after the fix: one query for orders, one batched query for their items.
+req-101	SELECT id, customer_id, total FROM orders WHERE customer_id = 42 ORDER BY id DESC LIMIT 20
+req-101	SELECT id, order_id, sku, qty FROM order_items WHERE order_id IN (981, 980, 979, 978, 977, 976)
+req-101	SELECT id, name FROM customers WHERE id = 42
+req-102	SELECT id, name FROM customers WHERE id = 7
+req-102	UPDATE customers SET last_seen_at = '2026-01-05 10:00:00' WHERE id = 7
+req-103	SELECT id, sku, price FROM products WHERE sku = 'A-1'
+req-103	SELECT id, sku, price FROM products WHERE sku = 'B-2'

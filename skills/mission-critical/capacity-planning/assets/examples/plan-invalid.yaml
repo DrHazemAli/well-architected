@@ -1,0 +1,5 @@
+# Invalid: utilisation targets are fractions, not percentages.
+name: checkout-api
+rate_per_s: 1200
+service_ms: 40
+target_utilisation: 70

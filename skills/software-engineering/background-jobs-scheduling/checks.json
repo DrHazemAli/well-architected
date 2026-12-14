@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "cron-lint",
+      "script": "scripts/cron_lint.py",
+      "summary": "Parses cron schedules, lists the next runs from a given time, and flags DST, overlap and non-idempotent retry hazards.",
+      "usage": "JOBS.yaml --from RFC3339 [--count N] [--horizon-days N] [--json]",
+      "cases": [
+        {"name": "UTC and DST-safe jobs with Forbid and idempotent retries pass",
+         "args": ["assets/examples/jobs-safe.yaml", "--from", "2026-03-01T00:00:00Z"], "exit": 0,
+         "stdout_contains": ["PASS: 3 jobs: 0 fail, 0 warn", "2026-03-30T09:00 local = 2026-03-30T07:00:00Z"]},
+        {"name": "DST gap and overlap, self-overlap under Allow and retries on a non-idempotent job fail",
+         "args": ["assets/examples/jobs-hazards.yaml", "--from", "2026-03-01T00:00:00Z"], "exit": 1,
+         "stdout_contains": ["[FAIL] dst-gap: nightly-settlement", "02:30 on 2026-03-08",
+                             "[FAIL] dst-overlap: ledger-export", "01:30 on 2026-11-01",
+                             "[FAIL] overlap: search-reindex", "[FAIL] retry-non-idempotent: send-reminders"]},
+        {"name": "the run list marks the missing local time on the spring-forward day",
+         "args": ["assets/examples/jobs-hazards.yaml", "--from", "2026-03-07T00:00:00-05:00", "--count", "3"], "exit": 1,
+         "stdout_contains": ["2026-03-08T02:30 local = 2026-03-08T07:30:00Z  [local time does not exist]",
+                             "2026-03-09T02:30 local = 2026-03-09T06:30:00Z"]},
+        {"name": "day-of-month and day-of-week both restricted match either (POSIX OR rule)",
+         "args": ["assets/examples/jobs-dom-or-dow.yaml", "--from", "2026-03-01T00:00:00Z"], "exit": 0,
+         "stdout_contains": ["2026-03-01T06:00 local", "2026-03-02T06:00 local", "2026-03-09T06:00 local"]},
+        {"name": "a schedule that never fires fails",
+         "args": ["assets/examples/jobs-never-runs.yaml", "--from", "2026-03-01T00:00:00Z"], "exit": 1,
+         "stdout_contains": ["[FAIL] never-runs: leap-audit"]},
+        {"name": "an out-of-range hour is invalid input",
+         "args": ["assets/examples/jobs-invalid.yaml", "--from", "2026-03-01T00:00:00Z"], "exit": 2,
+         "stderr_contains": ["hour: 24 is outside 0-23"]},
+        {"name": "a --from without an offset is invalid input",
+         "args": ["assets/examples/jobs-safe.yaml", "--from", "2026-03-01T00:00:00"], "exit": 2,
+         "stderr_contains": ["--from needs an offset"]}
+      ]
+    }
+  ]
+}

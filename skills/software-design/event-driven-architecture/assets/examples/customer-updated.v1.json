@@ -1,0 +1,10 @@
+{
+  "title": "CustomerUpdated v1",
+  "description": "Open content model: additionalProperties is absent, so data may carry undeclared fields.",
+  "type": "object",
+  "required": ["customer_id"],
+  "properties": {
+    "customer_id": {"type": "string"},
+    "email": {"type": "string"}
+  }
+}

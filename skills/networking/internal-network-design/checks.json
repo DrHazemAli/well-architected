@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "cidr-plan",
+      "script": "scripts/cidr_plan.py",
+      "summary": "Validates Azure internal network plans: private CIDR parsing, VNet and subnet overlap, IPv4 /2-/29, IPv6 /64, five reserved addresses, reserved subnet names and sizes, purpose matching and peering endpoints.",
+      "usage": "PLAN [--strict] [--json] [--report]",
+      "cases": [
+        {
+          "name": "a hub-and-spoke plan passes",
+          "args": ["assets/examples/hub-spoke.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: hub-spoke.yaml", "2 vnets", "5 subnets", "1 peerings", "0 fail", "0 warn"]
+        },
+        {
+          "name": "an overlapping plan fails on its named rules",
+          "args": ["assets/examples/overlapping.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: overlapping.yaml",
+            "[vnet-overlap]",
+            "[non-private-space]",
+            "[host-bits]",
+            "[invalid-cidr]",
+            "[invalid-ipv4-prefix]",
+            "[duplicate-vnet]",
+            "[subnet-outside-vnet]",
+            "[subnet-overlap]",
+            "[duplicate-subnet]",
+            "[purpose-name-mismatch]",
+            "[unknown-purpose]",
+            "[reserved-subnet-too-small]",
+            "[insufficient-hosts]",
+            "[unknown-peering]",
+            "[self-peering]",
+            "[peering-overlap]",
+            "[WARN] [gateway-subnet-small]"
+          ]
+        },
+        {
+          "name": "a small GatewaySubnet warns but passes by default",
+          "args": ["assets/examples/gateway-small.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: gateway-small.yaml", "[WARN] [gateway-subnet-small]", "0 fail", "1 warn"]
+        },
+        {
+          "name": "--strict fails the GatewaySubnet recommendation",
+          "args": ["assets/examples/gateway-small.yaml", "--strict"],
+          "exit": 1,
+          "stdout_contains": ["FAIL: gateway-small.yaml", "[FAIL] [gateway-subnet-small]", "1 fail", "0 warn"],
+          "stdout_not_contains": ["[WARN] [gateway-subnet-small]"]
+        },
+        {
+          "name": "malformed YAML is invalid input",
+          "args": ["assets/examples/invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["not valid YAML"]
+        },
+        {
+          "name": "a missing plan is invalid input",
+          "args": ["assets/examples/missing.yaml"],
+          "exit": 2,
+          "stderr_contains": ["does not exist"]
+        }
+      ]
+    }
+  ]
+}

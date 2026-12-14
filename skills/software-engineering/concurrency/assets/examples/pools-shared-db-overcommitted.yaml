@@ -1,0 +1,24 @@
+# The same database after "just raise the pool to 50": each pool is far larger than Little's
+# law needs, and a rolling deploy can open more connections than the server accepts.
+downstream:
+  name: orders-db
+  max_connections: 200
+  reserved: 20
+pools:
+  - service: orders-api
+    rate_per_s: 600
+    hold_ms: 20
+    instances: 6
+    surge: 2
+    pool: 50
+  - service: billing-worker
+    rate_per_s: 50
+    hold_ms: 120
+    instances: 2
+    pool: 2                  # too small: 50/s x 120 ms = 6 in use over 2 instances
+  - service: reporting
+    rate_per_s: 5
+    hold_ms: 900
+    instances: 1
+    surge: 1
+    pool: 8

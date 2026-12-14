@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A stable run with one consistently failing test (broken, not flaky). -->
+<testsuites>
+  <testsuite name="unit">
+    <testcase classname="cart.PricingTest" name="applies_percentage_discount" time="0.004"/>
+    <testcase classname="cart.LegacyTest" name="old_currency_format" time="0.010">
+      <failure message="expected EUR 1,00" type="AssertionError"/>
+    </testcase>
+  </testsuite>
+</testsuites>

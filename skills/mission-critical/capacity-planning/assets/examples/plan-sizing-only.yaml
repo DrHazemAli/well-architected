@@ -1,0 +1,9 @@
+# Sizing only (no instances): how many instances for 0.7 utilisation, N+1, losing one of
+# three zones, and a 5 ms mean queueing delay?
+name: checkout-api
+rate_per_s: 1200
+service_ms: 40
+workers_per_instance: 8
+zones: 3
+target_utilisation: 0.7
+max_wait_ms: 5

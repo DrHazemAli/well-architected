@@ -1,0 +1,30 @@
+{
+  "name": "well-architected-cli",
+  "version": "1.0.0",
+  "description": "Well Architected command-line tools: skill routing, agent evaluation, handoff, delegation, project memory, and decision guardrails.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "wa": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

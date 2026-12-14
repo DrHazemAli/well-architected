@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 620" width="1140" height="620" role="img" aria-label="CQRS: one write model, many read models">
+<defs>
+<marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6feb"/></marker>
+<marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+<marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+</defs>
+<rect x="0" y="0" width="1140" height="620" fill="#f8fafc"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#10233a">CQRS: one write model, many read models</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" fill="#4b5b70">Commands write through the aggregate; the log feeds independent projections; queries read only the read stores</text>
+<rect x="40" y="230" width="170" height="80" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="125.0" y="274.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">Command API</text>
+<rect x="260" y="225" width="200" height="90" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="360.0" y="265.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Write model</text>
+<text x="360.0" y="283.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">aggregate + invariants</text>
+<rect x="510" y="230" width="170" height="80" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="595.0" y="265.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Event log</text>
+<text x="595.0" y="283.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">append only</text>
+<rect x="740" y="160" width="150" height="64" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="815.0" y="196.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Projector A</text>
+<rect x="740" y="300" width="150" height="64" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="815.0" y="336.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#10233a">Projector B</text>
+<rect x="950" y="155" width="160" height="74" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1030.0" y="188.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">Read store</text>
+<text x="1030.0" y="205.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">list view</text>
+<rect x="950" y="295" width="160" height="74" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1030.0" y="328.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">Read store</text>
+<text x="1030.0" y="345.1" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="500" fill="#10233a">dashboard</text>
+<rect x="950" y="440" width="160" height="70" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="1.6"/>
+<text x="1030.0" y="479.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#10233a">Query API</text>
+<line x1="210.0" y1="270.0" x2="260.0" y2="270.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="460.0" y1="270.0" x2="510.0" y2="270.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="680.0" y1="239.9" x2="740.0" y2="218.6" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="680.0" y1="294.0" x2="740.0" y2="310.9" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="890.0" y1="192.0" x2="950.0" y2="192.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="890.0" y1="332.0" x2="950.0" y2="332.0" stroke="#1f6feb" stroke-width="2" marker-end="url(#arr-a)"/>
+<line x1="1030.0" y1="229.0" x2="1030.0" y2="440.0" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+<line x1="1030.0" y1="369.0" x2="1030.0" y2="440.0" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+<text x="40" y="574" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">The staleness contract, the rebuild path and the lag metric are part of the design, not the implementation.</text>
+<text x="40" y="594" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#4b5b70">A read model you cannot rebuild is a second source of truth with no reconciliation.</text>
+</svg>

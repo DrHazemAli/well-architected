@@ -1,0 +1,15 @@
+# Common mistakes: a user id label, a raw URL label, a millisecond histogram with full status
+# codes, and a counter without _total.
+metrics:
+  - name: http_request_duration_milliseconds
+    type: histogram
+    buckets: 15
+    labels:
+      method: 7
+      url: 2000                 # raw URLs with ids; grows with traffic
+      status_code: 40
+  - name: checkout_completed
+    type: counter
+    labels:
+      user_id: unbounded
+      payment_method: 6

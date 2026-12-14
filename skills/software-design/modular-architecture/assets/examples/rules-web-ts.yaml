@@ -1,0 +1,16 @@
+# Module rules for the TypeScript sample in web-ts/. Dependencies point one way:
+# orders -> billing -> shared, and orders -> shared. The check passes.
+root: web-ts
+modules:
+  - name: orders
+    paths: ["src/orders/**"]
+    namespaces: ["@shop/orders"]     # path alias from tsconfig "paths"
+    allow: [billing, shared]
+  - name: billing
+    paths: ["src/billing/**"]
+    namespaces: ["@shop/billing"]
+    allow: [shared]
+  - name: shared
+    paths: ["src/shared/**"]
+    namespaces: ["@shop/shared"]
+    allow: []

@@ -1,0 +1,33 @@
+# Product page: parallel reads, timeouts on every required call, recommendations behind a fallback,
+# analytics sent asynchronously. latency_ms is each service's own p99 work, without its calls.
+name: product-page
+services:
+  gateway:
+    latency_ms: 5
+    availability: 0.9999
+    calls:
+      - to: product-api
+        timeout_ms: 250
+  product-api:
+    latency_ms: 15
+    availability: 0.9995
+    calls:
+      - parallel:                       # independent reads run at the same time
+          - {to: catalog, timeout_ms: 80}
+          - {to: pricing, timeout_ms: 80}
+          - {to: inventory, timeout_ms: 80}
+      - {to: recommendations, timeout_ms: 60, optional: true}   # page renders without them
+      - {to: analytics, async: true}                             # queued, off the request path
+  catalog:          {latency_ms: 40, availability: 0.9995}
+  pricing:          {latency_ms: 35, availability: 0.9995}
+  inventory:        {latency_ms: 30, availability: 0.9995}
+  recommendations:  {latency_ms: 50, availability: 0.995}
+  analytics:        {latency_ms: 10, availability: 0.99}
+entry_points:
+  - service: gateway
+    name: GET /products/{id}
+    latency_budget_ms: 200
+    availability_target: 0.997   # five required services at 99.95-99.99% multiply to about 99.79%
+limits:
+  max_depth: 3
+  max_fan_out: 5
