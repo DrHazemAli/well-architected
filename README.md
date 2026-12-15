@@ -1,14 +1,6 @@
 ![Well Architected: the complete engineering framework for enterprise and mission-critical AI agents](docs/assets/repo/well-architected.jpg)
 
 <p align="center">
-  <a href="CATALOG.md"><img src="https://img.shields.io/badge/skills-138-B87333?style=flat-square" alt="138 skills"></a>
-  <a href="https://agentskills.io/specification"><img src="https://img.shields.io/badge/format-Agent_Skills-2F2F2F?style=flat-square" alt="Agent Skills format"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F2F2F?style=flat-square" alt="MIT license"></a>
-  <a href="packages/cli"><img src="https://img.shields.io/badge/CLI-Node_22%2B-2F2F2F?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="CLI on Node.js 22 or later"></a>
-  <a href="https://mvp.microsoft.com/en-US/MVP/profile/4865c7ae-cb5b-4eb5-b128-608b1f9a6ebc"><img src="https://img.shields.io/badge/Microsoft-MVP-0078D4?style=flat-square&amp;logo=microsoft&amp;logoColor=white" alt="Microsoft MVP"></a>
-</p>
-
-<p align="center">
   <b>The full architectural set for AI-assisted software work.</b><br>
   Skills, references, deterministic checks, guardrails and a CLI
 </p>
@@ -27,7 +19,25 @@
 
 ---
 
-<h2 align="center">Well Architected</h2>
+<h3 align="center">
+  <img src="docs/assets/repo/wa-icon.png" alt="Well Architected product icon" width="94" height="94"><br>
+  Well Architected
+</h3>
+
+<p align="center">
+  <a href="CATALOG.md"><img src="https://img.shields.io/badge/skills-138-B87333?style=flat-square" alt="138 skills"></a>
+  <a href="https://agentskills.io/specification"><img src="https://img.shields.io/badge/format-Agent_Skills-2F2F2F?style=flat-square" alt="Agent Skills format"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F2F2F?style=flat-square" alt="MIT license"></a>
+  <a href="packages/cli"><img src="https://img.shields.io/badge/CLI-Node_22%2B-2F2F2F?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="CLI on Node.js 22 or later"></a>
+  <a href="https://mvp.microsoft.com/en-US/MVP/profile/4865c7ae-cb5b-4eb5-b128-608b1f9a6ebc"><img src="https://img.shields.io/badge/Microsoft-MVP-0078D4?style=flat-square&amp;logo=microsoft&amp;logoColor=white" alt="Microsoft MVP"></a>
+</p>
+
+<p align="center">
+  <a href="docs/cli/README.md"><img src="https://img.shields.io/badge/CLI-Guide-B87333?style=flat-square" alt="Read the CLI guide"></a>
+  <a href="docs/cli/create.md"><img src="https://img.shields.io/badge/Create-Guide-2F2F2F?style=flat-square" alt="Read the wa create guide"></a>
+  <a href="docs/cli/gate.md"><img src="https://img.shields.io/badge/Gate-Guide-2F2F2F?style=flat-square" alt="Read the gate guide"></a>
+  <a href="docs/cli/leaks.md"><img src="https://img.shields.io/badge/Leaks-Guide-2F2F2F?style=flat-square" alt="Read the internal leak scanning guide"></a>
+</p>
 
 Well Architected is the full architectural set for AI-assisted software work: skills, long-form references, deterministic checks, operational guardrails and a CLI, built on the open [Agent Skills specification](https://agentskills.io/specification).
 
@@ -45,9 +55,36 @@ It is not a prompt pack and it does not wrap a model. The skills follow the open
 
 The motivation behind making this work publicly available is documented in the [author's note](AUTHOR-NOTE.md).
 
+<details>
+<summary><b>Quick start</b> — scaffold a project, route a task, run a check</summary>
+
+Install `wa` with `npm install -g well-architected-cli`, then:
+
+```bash
+# Scaffold a project with docs, hooks and gate/leak configs
+wa create my-app --yes
+
+# Route a task to its owning skill
+wa skills route "Design an OpenAPI REST contract"
+
+# Run a deterministic check
+wa check run resilience-patterns retry-budget -- chain.yaml
+
+# Gate the repository before you push
+wa gate check --mode branch --base origin/main
+```
+
+</details>
+
 ## Well Architected CLI
 
 One task, one owning skill, one deterministic check.
+
+<p align="center">
+  <a href="docs/cli/README.md">
+    <img src="docs/assets/repo/wa-flow.svg" alt="Well Architected flow: task, skill router, owning skill, deterministic check, gate, fix and re-check, ship" width="100%">
+  </a>
+</p>
 
 [![A wa terminal session: route a Postgres migration task to schema-migrations and run its migration-lint check](docs/assets/repo/wa-session.svg)](docs/cli/README.md)
 

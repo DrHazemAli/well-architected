@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 420" role="img" aria-labelledby="title desc">
+  <title id="title">Well Architected flow</title>
+  <desc id="desc">One task routes to the owning skill, runs a deterministic check, and passes or fails at the gate before shipping or fixing and re-checking.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080A0D"/>
+      <stop offset="55%" stop-color="#0E1116"/>
+      <stop offset="100%" stop-color="#15100C"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#191E25"/>
+      <stop offset="100%" stop-color="#11151B"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="35%" stop-color="#FFB067"/>
+      <stop offset="100%" stop-color="#FF8A3D"/>
+    </linearGradient>
+    <linearGradient id="shipGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12302C"/>
+      <stop offset="100%" stop-color="#0B1F1D"/>
+    </linearGradient>
+    <linearGradient id="hotGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFB067"/>
+      <stop offset="100%" stop-color="#FF7A2F"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity=".035" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="warmGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF8A3D" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#FF8A3D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coolGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lineGlow" x="-30%" y="-100%" width="160%" height="300%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="nodeGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="dotGlow" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#FFB067"/>
+    </marker>
+  </defs>
+
+  <style><![CDATA[
+    text { font-family: "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+    .eyebrow { fill: #8B949E; font-size: 11px; font-weight: 600; letter-spacing: 2.2px; }
+    .hint { fill: #55606E; font-size: 9.5px; font-weight: 600; letter-spacing: 1.5px; }
+    .node rect { transition: stroke .25s ease, filter .25s ease; }
+    .node:hover rect, .node:focus rect { stroke: #FFB067; filter: url(#nodeGlow); }
+    .node:hover .node-label, .node:focus .node-label { fill: #FFFFFF; }
+    .node-label { fill: #F2F5F8; font-size: 15px; font-weight: 700; letter-spacing: 1.3px; transition: fill .2s ease; }
+    .node-sub { fill: #929DAB; font-size: 11px; font-weight: 500; letter-spacing: .2px; }
+    .node-index { fill: #5D6876; font-size: 9.5px; font-weight: 700; letter-spacing: 1px; }
+    .gate-label { fill: #FFE4C2; font-size: 13px; font-weight: 800; letter-spacing: 1.8px; }
+    .gate-sub { fill: #C5A98C; font-size: 10px; font-weight: 600; letter-spacing: .6px; }
+    .ship-label { fill: #CFFFF7; font-size: 13px; font-weight: 800; letter-spacing: 1.6px; }
+    .ship-sub { fill: #79C9BE; font-size: 10px; font-weight: 600; letter-spacing: .5px; }
+    .fix-label { fill: #FFE0BF; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; }
+    .fix-sub { fill: #B99674; font-size: 10px; font-weight: 600; letter-spacing: .3px; }
+    .edge-label { fill: #8E99A7; font-size: 10px; font-weight: 700; letter-spacing: .7px; }
+    .yes-label { fill: #70D9CB; }
+    .connector-halo { fill: none; stroke: url(#lineGrad); stroke-width: 11; opacity: .28; filter: url(#lineGlow); }
+    .connector-base { fill: none; stroke: url(#lineGrad); stroke-width: 2.4; opacity: .92; }
+    .connector-flow { fill: none; stroke: #FFF1D6; stroke-width: 2.3; stroke-linecap: round; stroke-dasharray: 5 19; opacity: .95; animation: flow 1.2s linear infinite; }
+    .pulse { fill: #FFE0B5; filter: url(#dotGlow); }
+    .pulse-cool { fill: #9AF7EC; filter: url(#dotGlow); }
+    .node-dot { fill: #FFB067; filter: url(#dotGlow); animation: pulse 2.4s ease-in-out infinite; }
+    .node:hover .node-dot { fill: #FFF1D6; }
+    .node-check .node-dot { fill: #5EEAD4; }
+    .node .ship-dot { fill: #5EEAD4; }
+    .node:hover .ship-dot { fill: #CFFFF7; }
+    @keyframes flow { to { stroke-dashoffset: -48; } }
+    @keyframes pulse { 0%, 100% { opacity: .55; r: 2.3; } 50% { opacity: 1; r: 3.4; } }
+    @media (prefers-reduced-motion: reduce) {
+      .connector-flow, .node-dot { animation: none; }
+      .pulse, .pulse-cool { display: none; }
+    }
+  ]]></style>
+
+  <rect width="1160" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1160" height="420" rx="24" fill="url(#grid)"/>
+  <circle cx="115" cy="174" r="230" fill="url(#warmGlow)"/>
+  <circle cx="1010" cy="174" r="240" fill="url(#coolGlow)"/>
+  <rect x="1" y="1" width="1158" height="418" rx="23" fill="none" stroke="#262D37" stroke-width="1.5"/>
+
+  <text x="580" y="42" text-anchor="middle" class="eyebrow">ONE TASK · ONE OWNING SKILL · ONE DETERMINISTIC CHECK</text>
+
+  <g class="connector-halo">
+    <path d="M174 174H216"/>
+    <path d="M366 174H408"/>
+    <path d="M564 174H606"/>
+    <path d="M778 174H834"/>
+    <path d="M966 174H1012"/>
+    <path d="M900 239C900 277 850 331 786 331"/>
+    <path d="M688 304C688 276 692 254 692 222"/>
+  </g>
+  <g class="connector-base">
+    <path d="M174 174H216" marker-end="url(#arrow)"/>
+    <path d="M366 174H408" marker-end="url(#arrow)"/>
+    <path d="M564 174H606" marker-end="url(#arrow)"/>
+    <path d="M778 174H834" marker-end="url(#arrow)"/>
+    <path d="M966 174H1012" marker-end="url(#arrow)"/>
+    <path d="M900 239C900 277 850 331 786 331" marker-end="url(#arrow)"/>
+    <path d="M688 304C688 276 692 254 692 222" marker-end="url(#arrow)"/>
+  </g>
+  <g class="connector-flow">
+    <path d="M174 174H216"/>
+    <path d="M366 174H408"/>
+    <path d="M564 174H606"/>
+    <path d="M778 174H834"/>
+    <path d="M966 174H1012"/>
+    <path d="M900 239C900 277 850 331 786 331"/>
+    <path d="M688 304C688 276 692 254 692 222"/>
+  </g>
+
+  <circle class="pulse" r="3.8">
+    <animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M174 174H216"/>
+  </circle>
+  <circle class="pulse" r="3.8">
+    <animateMotion dur="2.8s" begin="-.7s" repeatCount="indefinite" path="M366 174H408"/>
+  </circle>
+  <circle class="pulse" r="3.8">
+    <animateMotion dur="2.9s" begin="-1.3s" repeatCount="indefinite" path="M564 174H606"/>
+  </circle>
+  <circle class="pulse" r="3.8">
+    <animateMotion dur="2.7s" begin="-1.8s" repeatCount="indefinite" path="M778 174H834"/>
+  </circle>
+  <circle class="pulse-cool" r="4">
+    <animateMotion dur="2.4s" begin="-.4s" repeatCount="indefinite" path="M966 174H1012"/>
+  </circle>
+  <circle class="pulse" r="3.5">
+    <animateMotion dur="3.4s" begin="-1s" repeatCount="indefinite" path="M900 239C900 277 850 331 786 331"/>
+  </circle>
+  <circle class="pulse" r="3.5">
+    <animateMotion dur="3.1s" begin="-2s" repeatCount="indefinite" path="M688 304C688 276 692 254 692 222"/>
+  </circle>
+
+  <g class="node" tabindex="0">
+    <rect x="42" y="126" width="132" height="96" rx="14" fill="url(#card)" stroke="#2D3540" stroke-width="1.5"/>
+    <circle class="node-dot" cx="158" cy="142" r="2.8"/>
+    <text x="62" y="151" class="node-index">01</text>
+    <text x="108" y="174" text-anchor="middle" class="node-label">TASK</text>
+    <text x="108" y="195" text-anchor="middle" class="node-sub">user request</text>
+  </g>
+
+  <g class="node" tabindex="0">
+    <rect x="216" y="126" width="150" height="96" rx="14" fill="url(#card)" stroke="#2D3540" stroke-width="1.5"/>
+    <circle class="node-dot" cx="350" cy="142" r="2.8"/>
+    <text x="236" y="151" class="node-index">02</text>
+    <text x="291" y="174" text-anchor="middle" class="node-label">ROUTER</text>
+    <text x="291" y="195" text-anchor="middle" class="node-sub">skill-router</text>
+  </g>
+
+  <g class="node" tabindex="0">
+    <rect x="408" y="126" width="156" height="96" rx="14" fill="url(#card)" stroke="#2D3540" stroke-width="1.5"/>
+    <circle class="node-dot" cx="548" cy="142" r="2.8"/>
+    <text x="428" y="151" class="node-index">03</text>
+    <text x="486" y="174" text-anchor="middle" class="node-label">SKILL</text>
+    <text x="486" y="195" text-anchor="middle" class="node-sub">owning skill</text>
+  </g>
+
+  <g class="node node-check" tabindex="0">
+    <rect x="606" y="126" width="172" height="96" rx="14" fill="url(#card)" stroke="#3B4B4A" stroke-width="1.5"/>
+    <circle class="node-dot" cx="762" cy="142" r="2.8"/>
+    <text x="626" y="151" class="node-index">04</text>
+    <text x="692" y="174" text-anchor="middle" class="node-label">CHECK</text>
+    <text x="692" y="195" text-anchor="middle" class="node-sub">deterministic</text>
+  </g>
+
+  <g class="node" tabindex="0">
+    <polygon points="900,109 966,174 900,239 834,174" fill="url(#card)" stroke="#8C5B31" stroke-width="1.8"/>
+    <text x="900" y="171" text-anchor="middle" class="gate-label">GATE</text>
+    <text x="900" y="189" text-anchor="middle" class="gate-sub">pass?</text>
+  </g>
+
+  <g class="node" tabindex="0">
+    <rect x="1012" y="147" width="116" height="54" rx="27" fill="url(#shipGrad)" stroke="#3D8C82" stroke-width="1.5"/>
+    <circle cx="1110" cy="162" r="2.8" filter="url(#dotGlow)" class="node-dot ship-dot"/>
+    <text x="1070" y="173" text-anchor="middle" class="ship-label">SHIP</text>
+    <text x="1070" y="189" text-anchor="middle" class="ship-sub">release</text>
+  </g>
+
+  <g class="node" tabindex="0">
+    <rect x="590" y="304" width="196" height="54" rx="14" fill="url(#card)" stroke="#5A4027" stroke-width="1.5"/>
+    <text x="688" y="327" text-anchor="middle" class="fix-label">FIX &amp; RETRY</text>
+    <text x="688" y="344" text-anchor="middle" class="fix-sub">re-run the check</text>
+  </g>
+
+  <text x="989" y="164" text-anchor="middle" class="edge-label yes-label">yes</text>
+  <text x="908" y="274" text-anchor="start" class="edge-label">no</text>
+  <text x="708" y="268" text-anchor="start" class="edge-label">re-check</text>
+
+  <text x="44" y="396" class="hint">HOVER NODES · ANIMATED FLOW · CLICK FOR THE CLI GUIDE</text>
+  <text x="1116" y="396" text-anchor="end" class="hint">WELL ARCHITECTED</text>
+</svg>
