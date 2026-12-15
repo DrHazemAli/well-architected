@@ -1,7 +1,7 @@
 ![Well Architected: the complete engineering framework for enterprise and mission-critical AI agents](docs/assets/repo/well-architected.jpg)
 
 <p align="center">
-  <a href="CATALOG.md"><img src="https://img.shields.io/badge/skills-137-B87333?style=flat-square" alt="137 skills"></a>
+  <a href="CATALOG.md"><img src="https://img.shields.io/badge/skills-138-B87333?style=flat-square" alt="138 skills"></a>
   <a href="https://agentskills.io/specification"><img src="https://img.shields.io/badge/format-Agent_Skills-2F2F2F?style=flat-square" alt="Agent Skills format"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F2F2F?style=flat-square" alt="MIT license"></a>
   <a href="packages/cli"><img src="https://img.shields.io/badge/CLI-Node_22%2B-2F2F2F?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="CLI on Node.js 22 or later"></a>
@@ -100,21 +100,25 @@ Claude Code can install whole categories as plugins instead:
 /plugin install software-design@well-architected
 /plugin install azure@well-architected
 /plugin install guardrails@well-architected
+/plugin install internal-leaks@well-architected
 ```
 
-The `guardrails` plugin runs hooks on your machine. Read [the hook guide](hooks/README.md)
-before you install it.
+The `guardrails` plugin runs hooks on your machine. The `internal-leaks` plugin is opt-in and inert
+without `.well-architected/internal-leaks.yaml`. Read [the hook guide](docs/hooks/README.md)
+before you install either plugin.
 
 ## What is inside
 
 | Folder | What you will find | Size |
 |---|---|---|
-| [`skills/`](skills) | Guidance by category, each skill with a workflow, a decision table, anti-patterns, sharp edges and a checklist | 137 skills in 14 categories; 50 skills ship 55 checks, plus hook checks |
-| [`hooks/`](hooks) | Shared guardrails: block likely secrets, block destructive shell commands, format edited files | 3 hooks, plus an Azure hook |
+| [`skills/`](skills) | Guidance by category, each skill with a workflow, a decision table, anti-patterns, sharp edges and a checklist | 138 skills in 14 categories; 51 skills ship 56 checks, plus hook checks |
+| [`hooks/`](hooks) | Shared guardrails: block likely secrets, block destructive shell commands, format edited files | 3 shared hooks, plus Azure and optional internal-leak hooks |
 | [`tools/`](tools) | Deterministic scripts for SLO math, scorecards, evaluation gates and repository checks | 5 workload tools, plus repository scripts |
-| [`packages/cli/`](packages/cli) | The installable `wa` CLI: skill routing, handoff, memory, guard, check and audit commands | TypeScript, Node 22+ |
-| [`templates/`](templates) | Starting points for a skill, hook or tool | 3 templates |
-| [`docs/cli/`](docs/cli/README.md) | The full CLI guide: interactive prompt, providers, exit codes and scripting | 1 guide |
+| [`packages/cli/`](packages/cli) | The installable `wa` CLI: create, skill routing, handoff, memory, guard, check, gate, leaks and audit commands | TypeScript, Node 22+ |
+| [`templates/`](templates) | Starting points for a project, skill, hook, smoke manifest or tool | 5 template folders |
+| [`docs/cli/`](docs/cli/README.md) | Full CLI guides: `wa create`, interactive prompt, gate, leaks, providers, exit codes and scripting | 4 guides |
+| [`docs/hooks/`](docs/hooks/README.md) | Hook behaviour, false-positive handling, requirements and tests | 1 guide |
+| [`docs/tools/`](docs/tools/README.md) | Deterministic tools, repository scripts and the check evidence contract | 2 guides |
 | [`references/`](references/README.md) | The reasoning behind the skills: 14 folders, 57 chapters, the principle behind each decision and the sources | 57 chapters, 15 diagrams |
 
 The references are the long form. Each chapter opens with the principle it applies, names the Microsoft/Azure example first, and ends with the skills that pair with it.
@@ -171,7 +175,7 @@ the skill library, so it works from any project directory. Build it from the che
 cd packages/cli
 npm ci
 npm pack
-npm install -g ./well-architected-cli-1.0.0.tgz
+npm install -g ./well-architected-cli-1.0.1.tgz
 wa --version
 ```
 
@@ -179,8 +183,8 @@ Run `wa` with no arguments in a terminal for the interactive prompt:
 
 ```text
 $ wa
-◆ well-architected wa 1.0.0
-  137 skills · 55 checks · 14 categories
+◆ well-architected wa 1.0.1
+  138 skills · 56 checks · 14 categories
   /path/to/project
 
   Describe a task to find skills, or type / and press Tab for commands.
@@ -208,6 +212,11 @@ wa › retry storms between services
 Direct commands for scripts and coding agents:
 
 ```bash
+# scaffold project structure, architecture, hooks and policies
+wa create my-app --yes --json
+```
+
+```bash
 wa skills route "Design an OpenAPI REST contract" --json
 wa skills show resilience-patterns        # description, file and the checks it ships
 wa skills brief resilience-patterns       # the decision sections, about 1,200 tokens
@@ -229,7 +238,7 @@ fifth of the longest skills. Raise `--budget` when the task needs the workflow, 
 
 Without provider credentials, `handoff` still writes an offline report from Git. Set
 `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or an Azure OpenAI endpoint to add a model-written summary.
-The [CLI guide](docs/cli/README.md) covers evaluation, review, audit, backends and exit codes.
+The [CLI guide](docs/cli/README.md) covers `wa create`, evaluation, review, audit, backends and exit codes.
 
 ## Guardrail hooks
 
@@ -237,7 +246,10 @@ Three hooks run before or after Claude Code tool calls: a secret scan on writes,
 commands that are hard to undo, and a formatter for the file you just edited. The `azure` plugin
 adds a fourth that blocks commands deleting Azure resources.
 
-Hooks execute on your machine with your permissions. Read [hooks/README.md](hooks/README.md)
+The optional `internal-leaks` plugin adds the internal-leak edit hook and is inert without a
+project manifest.
+
+Hooks execute on your machine with your permissions. Read [docs/hooks/README.md](docs/hooks/README.md)
 before installing them, as you would read any code you are about to run.
 
 ## Deterministic tools
@@ -250,7 +262,7 @@ before installing them, as you would read any code you are about to run.
 | [`skills/cloud/microsoft/microsoft-foundry/tools/eval_gate.py`](skills/cloud/microsoft/microsoft-foundry/tools/eval_gate.py) | Fail a release when AI evaluation metrics miss their thresholds |
 | [`skills/enterprise-architecture/tools/adr_new.py`](skills/enterprise-architecture/tools/adr_new.py) | Create the next numbered Architecture Decision Record |
 
-Skills keep their checks in `scripts/` and declare them in `checks.json`. Every check is deterministic and follows one contract; the [catalog](CATALOG.md) lists all 55 skill checks.
+Skills keep their checks in `scripts/` and declare them in `checks.json`. Every check is deterministic and follows one contract; the [catalog](CATALOG.md) lists all 56 skill checks.
 
 [![A wa check run showing a passing migration-lint result and its JSON contract](docs/assets/repo/wa-check.svg)](docs/cli/README.md)
 
@@ -281,6 +293,10 @@ npx -y @anthropic-ai/claude-code plugin validate --strict .claude-plugin/marketp
 ```
 
 The references have their own check: `python3 references/verify.py` for structure, front matter and internal links, or add `--online` to re-check every source URL.
+
+The gate runs the checks a repository configures on every commit, against a branch, or over a scope: `wa gate check`. See [docs/cli/gate.md](docs/cli/gate.md) for the config and [docs/tools/checks.md](docs/tools/checks.md) for the check rules.
+
+Internal leak scanning finds project-scoped internal paths, keys and values in build outputs, responses and logs: `wa leaks scan`. See [docs/cli/leaks.md](docs/cli/leaks.md) for the manifest, runtime capture and optional hook.
 
 **Maintenance**
 

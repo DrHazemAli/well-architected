@@ -106,6 +106,7 @@ software-engineering/data-access-patterns
 software-engineering/devops-cicd
 software-engineering/documentation
 software-engineering/http-payload-optimization
+software-engineering/internal-leak-scan
 software-engineering/internationalization
 software-engineering/memory-profiling
 software-engineering/observability-engineering

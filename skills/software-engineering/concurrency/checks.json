@@ -7,20 +7,102 @@
       "summary": "Sizes connection and worker pools with Little's law and checks the fleet against a downstream connection limit.",
       "usage": "[POOLS.yaml] | --rate R --hold-ms W [--headroom H] [--instances N] [--surge S] [--pool P] [--downstream-limit M] [--reserved X] [--json]",
       "cases": [
-        {"name": "right-sized pools fit the shared database", "args": ["assets/examples/pools-shared-db-ok.yaml"],
-         "exit": 0, "stdout_contains": ["PASS: orders-api, billing-worker, reporting", "fleet can open 63 of 180"]},
-        {"name": "oversized pools overflow the database and one pool is undersized",
-         "args": ["assets/examples/pools-shared-db-overcommitted.yaml"], "exit": 1,
-         "stdout_contains": ["[FAIL] downstream-limit", "fleet can open 420 of 180", "[FAIL] undersized: billing-worker", "[WARN] oversized: orders-api", "[WARN] surge: billing-worker"]},
-        {"name": "flags without a gate print a RESULT", "args": ["--rate", "400", "--hold-ms", "25", "--instances", "4", "--surge", "1"],
-         "exit": 0, "stdout_contains": ["RESULT: pool: 0 fail, 0 warn", "10.00", "12.50"], "stdout_not_contains": ["PASS", "FAIL"]},
-        {"name": "flags with a pool below Little's law fail", "args": ["--rate", "400", "--hold-ms", "25", "--instances", "4", "--surge", "1", "--pool", "3", "--downstream-limit", "20"],
-         "exit": 1, "stdout_contains": ["[FAIL] undersized: pool: pool 3 per instance < 4 needed"], "stdout_not_contains": ["downstream-limit"]},
-        {"name": "missing hold time is invalid input", "args": ["assets/examples/pools-invalid.yaml"],
-         "exit": 2, "stderr_contains": ["pools[1].hold_ms is required"]},
-        {"name": "a file and flags together are invalid", "args": ["assets/examples/pools-shared-db-ok.yaml", "--rate", "5"],
-         "exit": 2, "stderr_contains": ["not both"]}
-      ]
+        {
+          "name": "right-sized pools fit the shared database",
+          "args": [
+            "assets/examples/pools-shared-db-ok.yaml"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: orders-api, billing-worker, reporting",
+            "fleet can open 63 of 180"
+          ]
+        },
+        {
+          "name": "oversized pools overflow the database and one pool is undersized",
+          "args": [
+            "assets/examples/pools-shared-db-overcommitted.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] downstream-limit",
+            "fleet can open 420 of 180",
+            "[FAIL] undersized: billing-worker",
+            "[WARN] oversized: orders-api",
+            "[WARN] surge: billing-worker"
+          ]
+        },
+        {
+          "name": "flags without a gate print a RESULT",
+          "args": [
+            "--rate",
+            "400",
+            "--hold-ms",
+            "25",
+            "--instances",
+            "4",
+            "--surge",
+            "1"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "RESULT: pool: 0 fail, 0 warn",
+            "10.00",
+            "12.50"
+          ],
+          "stdout_not_contains": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        {
+          "name": "flags with a pool below Little's law fail",
+          "args": [
+            "--rate",
+            "400",
+            "--hold-ms",
+            "25",
+            "--instances",
+            "4",
+            "--surge",
+            "1",
+            "--pool",
+            "3",
+            "--downstream-limit",
+            "20"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] undersized: pool: pool 3 per instance < 4 needed"
+          ],
+          "stdout_not_contains": [
+            "downstream-limit"
+          ]
+        },
+        {
+          "name": "missing hold time is invalid input",
+          "args": [
+            "assets/examples/pools-invalid.yaml"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "pools[1].hold_ms is required"
+          ]
+        },
+        {
+          "name": "a file and flags together are invalid",
+          "args": [
+            "assets/examples/pools-shared-db-ok.yaml",
+            "--rate",
+            "5"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "not both"
+          ]
+        }
+      ],
+      "contract": 2
     },
     {
       "id": "lock-order",
@@ -28,17 +110,60 @@
       "summary": "Finds lock-order inversions and unordered nesting of one lock class in declared acquisition paths.",
       "usage": "LOCKS.yaml [--json]",
       "cases": [
-        {"name": "consistent order passes and prints the global order", "args": ["assets/examples/locks-consistent.yaml"],
-         "exit": 0, "stdout_contains": ["PASS: 4 paths", "global order: config < ledger < account < audit"]},
-        {"name": "two paths in opposite order fail", "args": ["assets/examples/locks-inversion.yaml"],
-         "exit": 1, "stdout_contains": ["[FAIL] lock-order-inversion: account -> audit -> account", "audit -> account in refund"]},
-        {"name": "a three-lock ring fails although no pair disagrees directly", "args": ["assets/examples/locks-three-way-ring.yaml"],
-         "exit": 1, "stdout_contains": ["[FAIL] lock-order-inversion: cache -> session -> quota -> cache"]},
-        {"name": "two unordered instances of one class fail", "args": ["assets/examples/locks-unordered-pair.yaml"],
-         "exit": 1, "stdout_contains": ["[FAIL] nested-same-lock: transfer (payments/transfer.java:58)"]},
-        {"name": "a malformed step is invalid input", "args": ["assets/examples/locks-invalid.yaml"],
-         "exit": 2, "stderr_contains": ["is not a lock name"]}
-      ]
+        {
+          "name": "consistent order passes and prints the global order",
+          "args": [
+            "assets/examples/locks-consistent.yaml"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 4 paths",
+            "global order: config < ledger < account < audit"
+          ]
+        },
+        {
+          "name": "two paths in opposite order fail",
+          "args": [
+            "assets/examples/locks-inversion.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] lock-order-inversion: account -> audit -> account",
+            "audit -> account in refund"
+          ]
+        },
+        {
+          "name": "a three-lock ring fails although no pair disagrees directly",
+          "args": [
+            "assets/examples/locks-three-way-ring.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] lock-order-inversion: cache -> session -> quota -> cache"
+          ]
+        },
+        {
+          "name": "two unordered instances of one class fail",
+          "args": [
+            "assets/examples/locks-unordered-pair.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] nested-same-lock: transfer (payments/transfer.java:58)"
+          ]
+        },
+        {
+          "name": "a malformed step is invalid input",
+          "args": [
+            "assets/examples/locks-invalid.yaml"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "is not a lock name"
+          ]
+        }
+      ],
+      "contract": 2
     }
   ]
 }

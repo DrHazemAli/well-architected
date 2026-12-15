@@ -21,4 +21,5 @@ export interface FileStore {
   realpath(path: string): Promise<string>;
   rename(from: string, to: string): Promise<void>;
   createExclusive(path: string, content: string): Promise<void>;
+  chmod(path: string, mode: number): Promise<void>;
 }

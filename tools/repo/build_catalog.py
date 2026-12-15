@@ -12,8 +12,10 @@ Inputs:
   * skills/**/checks.json            deterministic checks a skill ships (see tools/repo/run_checks.py)
   * skills/routing.yaml              extra routing phrases per skill, merged into the index tags
 
-Output: one plugin per category (install only what you need) plus one "guardrails" plugin
-for the shared hooks in hooks/guardrails.json. Hook files are inlined into their entries. Deterministic: the same tree always gives the same bytes.
+Output: one plugin per category (install only what you need), one "guardrails" plugin for the
+shared hooks in hooks/guardrails.json, and one opt-in "internal-leaks" plugin for the optional
+hook in hooks/internal-leaks.json. Hook files are inlined into their entries. Deterministic: the
+same tree always gives the same bytes.
 Requires PyYAML.
 """
 from __future__ import annotations
@@ -147,6 +149,16 @@ def build_marketplace(config: dict, cats: list[dict]) -> str:
         "strict": False,
         "skills": [],
         "hooks": inline_hooks(ROOT / "hooks" / "guardrails.json"),
+    })
+    plugins.append({
+        "name": "internal-leaks",
+        "source": "./",
+        "description": "Optional hook: blocks edits containing internal material from the project manifest; inert without a manifest.",
+        "version": config["version"],
+        "category": "tooling",
+        "strict": False,
+        "skills": [],
+        "hooks": inline_hooks(ROOT / "hooks" / "internal-leaks.json"),
     })
     data = {
         "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",

@@ -1,11 +1,12 @@
 # well-architected-cli
 
-The `wa` command: skill routing, agent evaluation and audit, Git handoff,
-delegation, opt-in project memory, read-only MCP memory tools, and decision
-guardrails. It runs on Node.js 22 or later.
+The `wa` command: skill routing, deterministic checks, gated commits and
+internal-leak scanning, agent evaluation and audit, Git handoff, delegation,
+opt-in project memory, read-only MCP memory tools, and decision guardrails. It
+runs on Node.js 22 or later.
 
 The full guide, hook configuration, provider table, and exit codes live in the
-repository at [`docs/cli/README.md`](https://github.com/DrHazemAli/well-architected/blob/main/docs/cli/README.md).
+repository at [`docs/cli/README.md`](https://github.com/DrHazemAli/well-architected/blob/main/docs/cli/README.md), with project scaffolding in [`docs/cli/create.md`](https://github.com/DrHazemAli/well-architected/blob/main/docs/cli/create.md).
 
 ```bash
 npm install -g well-architected-cli
@@ -13,6 +14,12 @@ wa --version
 wa skills route "Design an OpenAPI REST contract" --json
 wa skills brief resilience-patterns
 wa check run resilience-patterns retry-budget -- chain.yaml
+wa gate init
+wa gate check --mode commit
+wa leaks init
+wa leaks scan dist response.json
+wa create my-app --yes --json
+wa create --dir . --agents-md append
 wa handoff --note "Verify rollback" -o HANDOFF.md
 wa delegate --agent codex "Review the current changes"
 ```

@@ -1,0 +1,25 @@
+# Project-scoped internal material for {{name}}. See docs/cli/leaks.md.
+version: 1
+
+paths:
+  - "src/internal/**"
+  - "docs/private/**"
+
+keys:
+  - internal_cost
+  - _debug
+
+values:
+  - "payments.internal"
+  - "proj-orion"
+
+patterns:
+  - rule: internal-hostname
+    regex: '\b[a-z0-9.-]+\.(?:internal|corp|intranet)\b'
+    description: "internal hostname"
+
+allow:
+  - path: ".well-architected/internal-leaks.yaml"
+    reason: "the manifest defines its own rule literals"
+  - path: ".claude/hooks/**"
+    reason: "generated hook scripts contain scanner examples"

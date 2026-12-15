@@ -141,7 +141,8 @@
             "does not exist"
           ]
         }
-      ]
+      ],
+      "contract": 2
     }
   ]
 }

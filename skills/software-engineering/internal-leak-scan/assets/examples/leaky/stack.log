@@ -1,0 +1,3 @@
+Traceback (most recent call last):
+  File "/srv/app/src/internal/pricing.py", line 42, in quote
+Error at api.corp

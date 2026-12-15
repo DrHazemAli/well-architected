@@ -1,6 +1,6 @@
 {
   "name": "well-architected-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Well Architected command-line tools: skill routing, agent evaluation, handoff, delegation, project memory, and decision guardrails.",
   "license": "MIT",
   "type": "module",

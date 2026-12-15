@@ -38,6 +38,7 @@ When a topic needs more than the source covers, add a new skill and cross-link t
    `python3 tools/repo/run_checks.py --only <skill-name>` runs them and also checks that output is
    deterministic and that `--json` follows the contract. Where no tool can prove a step, say so in
    the Verification table.
+   Every finding must carry `rule` and a locator, and new checks declare `"contract": 2` in `checks.json`; see [`docs/tools/checks.md`](docs/tools/checks.md).
    Keep those headings exact: `wa skills brief` looks for `## When to use`,
    `## When not to use`, `## Decision guide`, `## Checklist` and `## Verification`, and a skill
    without them is read from the top instead of by value.

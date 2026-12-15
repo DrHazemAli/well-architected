@@ -3,6 +3,7 @@ import type { FileStore } from "../core/files.js";
 import type { InputReader } from "../infrastructure/process/NodeInputReader.js";
 import type { OutputWriter } from "../core/output.js";
 import type { FlagSpec, ParsedOptions } from "../core/options.js";
+import type { PromptPort } from "../core/prompt.js";
 import type { ModelSelection } from "../domain/model.js";
 
 export interface CommandExecution {
@@ -13,6 +14,7 @@ export interface CommandExecution {
   output: OutputWriter;
   signal: AbortSignal;
   version: string;
+  prompt?: PromptPort;
 }
 
 export interface Command {

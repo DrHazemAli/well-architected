@@ -1,0 +1,53 @@
+# Repository gate. See docs/cli/gate.md and docs/tools/checks.md.
+#
+# commit  staged, unstaged and untracked files (Husky pre-commit hook)
+# branch  branch diff from base plus working changes (CI / pre-push)
+# scope   explicit --path, configured paths or every tracked file
+version: 1
+mode: commit
+
+paths:
+  - "."
+
+checks:
+  - skill: injection-defense
+    check: injection-scan
+    paths:
+      - "tools/**/*.py"
+      - "hooks/scripts/*.py"
+      - "packages/cli/src/**/*.ts"
+    files: true
+    modes: [commit, branch, scope]
+
+smoke:
+  - id: references-verify
+    command: ["python3", "references/verify.py"]
+    paths: ["references/**"]
+    modes: [commit, branch, scope]
+
+  - id: seeded-defects
+    command: ["python3", "tools/repo/seed_benchmark.py"]
+    paths: ["skills/**", "tools/repo/**"]
+    modes: [commit, branch, scope]
+
+  - id: catalog-current
+    command: ["python3", "tools/repo/build_catalog.py", "--check"]
+    paths: ["skills/**", "tools/repo/**"]
+    modes: [commit, branch, scope]
+
+  - id: python-tests
+    command: ["python3", "-m", "unittest", "discover", "-s", "tests"]
+    paths: ["tests/**", "tools/**", "skills/**", "references/**", "hooks/**"]
+    modes: [branch, scope]
+
+  - id: cli-tests
+    command: ["npm", "--prefix", "packages/cli", "test"]
+    paths: ["packages/cli/**"]
+    modes: [branch, scope]
+    timeout_ms: 180000
+
+  - id: runtime-smoke
+    command: ["python3", "tools/repo/run_smoke.py"]
+    paths: ["packages/cli/**", "smoke.json"]
+    modes: [branch, scope]
+    timeout_ms: 60000

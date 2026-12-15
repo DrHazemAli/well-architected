@@ -139,7 +139,7 @@ test("model provider builds OpenAI, Anthropic, and Azure requests without exposi
 test("CLI version, routing JSON, and invalid-command exit code", async () => {
   const version = await runCli(["--version"]);
   assert.equal(version.code, 0);
-  assert.equal(version.stdout.trim(), "1.0.0");
+  assert.equal(version.stdout.trim(), "1.0.1");
 
   const route = await runCli(["skills", "route", "Design an OpenAPI REST contract", "--json"]);
   assert.equal(route.code, 0);
@@ -363,4 +363,123 @@ test("MCP server lists tools and answers a memory search", async () => {
   const byId = new Map(responses.map((response) => [response.id, response]));
   assert.equal(byId.get(2).result.tools.length, 2);
   assert.equal(byId.get(3).result.structuredContent.count, 1);
+});
+
+test("gate init and scope mode run a deterministic check with findings", async () => {
+  const directory = await fixture();
+  const repo = join(directory, "repo");
+  await mkdir(repo);
+  execFileSync("git", ["init", "-q"], { cwd: repo });
+  const init = await runCli(["gate", "init", "--mode", "scope"], { cwd: repo });
+  assert.equal(init.code, 0);
+  assert.match(init.stdout, /gate\.yaml/);
+  await writeFile(
+    join(repo, "app.py"),
+    "def bad(cursor, user_id):\n    cursor.execute(f\"SELECT * FROM users WHERE id = {user_id}\")\n",
+  );
+  const check = await runCli(["gate", "check", "--mode", "scope", "--path", "app.py", "--json"], { cwd: repo });
+  assert.equal(check.code, 1);
+  const payload = JSON.parse(check.stdout);
+  assert.equal(payload.tool, "gate");
+  assert.equal(payload.ok, false);
+  assert.deepEqual(payload.files, ["app.py"]);
+  assert.equal(payload.checks.length, 1);
+  assert.equal(payload.checks[0].status, "fail");
+  assert.ok(payload.checks[0].findings.some((finding) => finding.rule === "sql-injection"));
+  assert.ok(payload.checks[0].findings.some((finding) => finding.locator === "app.py:2"));
+});
+
+test("gate commit and branch modes scope to Git changes", async () => {
+  const directory = await fixture();
+  const repo = join(directory, "repo");
+  await mkdir(repo);
+  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: repo });
+  execFileSync("git", ["config", "user.email", "test@example.com"], { cwd: repo });
+  execFileSync("git", ["config", "user.name", "Tester"], { cwd: repo });
+  await runCli(["gate", "init", "--mode", "scope"], { cwd: repo });
+  await writeFile(join(repo, "app.py"), "def ok():\n    return 1\n");
+  execFileSync("git", ["add", "app.py", ".well-architected/gate.yaml"], { cwd: repo });
+  execFileSync("git", ["commit", "-qm", "init"], { cwd: repo });
+
+  const clean = await runCli(["gate", "check", "--mode", "commit", "--json"], { cwd: repo });
+  assert.equal(clean.code, 0);
+  assert.deepEqual(JSON.parse(clean.stdout).files, []);
+
+  execFileSync("git", ["checkout", "-qb", "feature"], { cwd: repo });
+  await writeFile(
+    join(repo, "app.py"),
+    "def bad(cursor, user_id):\n    cursor.execute(f\"SELECT * FROM users WHERE id = {user_id}\")\n",
+  );
+  execFileSync("git", ["add", "app.py"], { cwd: repo });
+  execFileSync("git", ["commit", "-qm", "bad"], { cwd: repo });
+
+  const branch = await runCli(["gate", "check", "--mode", "branch", "--base", "main", "--json"], { cwd: repo });
+  assert.equal(branch.code, 1);
+  const payload = JSON.parse(branch.stdout);
+  assert.equal(payload.mode, "branch");
+  assert.ok(payload.files.includes("app.py"));
+  assert.equal(payload.checks[0].status, "fail");
+});
+
+test("gate reports invalid config as exit 2 and runs configured smoke entries", async () => {
+  const directory = await fixture();
+  const repo = join(directory, "repo");
+  await mkdir(repo);
+  execFileSync("git", ["init", "-q"], { cwd: repo });
+  const missing = await runCli(["gate", "check"], { cwd: repo });
+  assert.equal(missing.code, 2);
+
+  await mkdir(join(repo, ".well-architected"), { recursive: true });
+  await writeFile(join(repo, ".well-architected", "gate.yaml"), "version: 1\nchecks:\n  - skill: x\n");
+  const invalid = await runCli(["gate", "check"], { cwd: repo });
+  assert.equal(invalid.code, 2);
+  assert.match(invalid.stderr, /invalid-gate-config|must be a non-empty string/);
+
+  await writeFile(
+    join(repo, ".well-architected", "gate.yaml"),
+    "version: 1\nmode: scope\nchecks:\n  - skill: injection-defense\n    check: injection-scan\n    paths: [\"**/*.py\"]\n    files: true\nsmoke:\n  - id: node-smoke\n    command: [\"node\", \"-e\", \"console.log('smoke-ok')\"]\n    expect_stdout: [\"smoke-ok\"]\n",
+  );
+  await writeFile(join(repo, "clean.py"), "value = 1\n");
+  const ok = await runCli(["gate", "check", "--mode", "scope", "--path", "clean.py", "--json"], { cwd: repo });
+  assert.equal(ok.code, 0);
+  const payload = JSON.parse(ok.stdout);
+  assert.equal(payload.smoke.length, 1);
+  assert.equal(payload.smoke[0].status, "pass");
+});
+
+test("leaks init and scan find project-scoped internal material", async () => {
+  const directory = await fixture();
+  const repo = join(directory, "repo");
+  await mkdir(repo);
+  execFileSync("git", ["init", "-q"], { cwd: repo });
+  const init = await runCli(["leaks", "init"], { cwd: repo });
+  assert.equal(init.code, 0);
+  assert.match(init.stdout, /internal-leaks\.yaml/);
+
+  await writeFile(
+    join(repo, "response.json"),
+    JSON.stringify({ order: { id: "o1", internal_cost: 4, callback: "payments.internal" } }),
+  );
+  const leaky = await runCli(["leaks", "scan", "response.json", "--json"], { cwd: repo });
+  assert.equal(leaky.code, 1);
+  const payload = JSON.parse(leaky.stdout);
+  assert.equal(payload.tool, "internal-leak-scan");
+  assert.equal(payload.ok, false);
+  assert.ok(payload.findings.some((finding) => finding.rule === "internal-key"));
+  assert.ok(payload.findings.some((finding) => finding.locator === "response.json:$.order.internal_cost"));
+
+  await writeFile(join(repo, "clean.json"), JSON.stringify({ order: { id: "o1", status: "paid" } }));
+  const clean = await runCli(["leaks", "scan", "clean.json"], { cwd: repo });
+  assert.equal(clean.code, 0);
+  assert.match(clean.stdout, /PASS: 0 internal leak findings/);
+});
+
+test("leaks scan requires a manifest and reports the missing path", async () => {
+  const directory = await fixture();
+  const repo = join(directory, "repo");
+  await mkdir(repo);
+  execFileSync("git", ["init", "-q"], { cwd: repo });
+  const missing = await runCli(["leaks", "scan", "response.json"], { cwd: repo });
+  assert.equal(missing.code, 2);
+  assert.match(missing.stderr, /leaks-manifest-missing|No internal-leak manifest/);
 });

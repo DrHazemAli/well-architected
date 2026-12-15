@@ -1,0 +1,3 @@
+line1 internal_cost = 1  # internal-leak-scan: allow reason=fixture explains it
+line2 proj-orion
+line3 internal_cost=2  # internal-leak-scan: allow

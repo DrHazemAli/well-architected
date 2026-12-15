@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "defects": [
+    {
+      "id": "blocking-index",
+      "skill": "schema-migrations",
+      "check": "migration-lint",
+      "folder": "skills/software-engineering/schema-migrations",
+      "defect_args": [
+        "assets/examples/pg-risky.sql"
+      ],
+      "clean_args": [
+        "assets/examples/pg-expand-contract"
+      ],
+      "expected_rule": "create-index-blocking",
+      "expected_locator": "assets/examples/pg-risky.sql:3"
+    },
+    {
+      "id": "sql-injection-sink",
+      "skill": "injection-defense",
+      "check": "injection-scan",
+      "folder": "skills/cybersecurity/injection-defense",
+      "defect_args": [
+        "assets/examples/vulnerable.py"
+      ],
+      "clean_args": [
+        "assets/examples/safe.py"
+      ],
+      "expected_rule": "sql-injection",
+      "expected_locator": "assets/examples/vulnerable.py:7"
+    },
+    {
+      "id": "privileged-workload",
+      "skill": "kubernetes-workloads",
+      "check": "k8s-lint",
+      "folder": "skills/development-stacks/kubernetes-workloads",
+      "defect_args": [
+        "assets/examples/deployment-risky.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/deployment-hardened.yaml"
+      ],
+      "expected_rule": "capabilities",
+      "expected_locator": "container web"
+    },
+    {
+      "id": "non-idempotent-compensation",
+      "skill": "reliable-messaging",
+      "check": "saga-check",
+      "folder": "skills/software-design/reliable-messaging",
+      "defect_args": [
+        "assets/examples/saga-wrong-order.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/saga-place-order.yaml"
+      ],
+      "expected_rule": "compensation-not-idempotent",
+      "expected_locator": "reserve-car"
+    },
+    {
+      "id": "unbudgeted-call-chain",
+      "skill": "service-communication",
+      "check": "call-graph-budget",
+      "folder": "skills/software-design/service-communication",
+      "defect_args": [
+        "assets/examples/graph-over-budget.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/graph-within-budget.yaml"
+      ],
+      "expected_rule": "availability",
+      "expected_locator": "POST /checkout"
+    },
+    {
+      "id": "oversized-pool",
+      "skill": "concurrency",
+      "check": "pool-size",
+      "folder": "skills/software-engineering/concurrency",
+      "defect_args": [
+        "assets/examples/pools-shared-db-overcommitted.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/pools-shared-db-ok.yaml"
+      ],
+      "expected_rule": "downstream-limit",
+      "expected_locator": "orders-db"
+    },
+    {
+      "id": "lock-order-inversion",
+      "skill": "concurrency",
+      "check": "lock-order",
+      "folder": "skills/software-engineering/concurrency",
+      "defect_args": [
+        "assets/examples/locks-inversion.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/locks-consistent.yaml"
+      ],
+      "expected_rule": "lock-order-inversion",
+      "expected_locator": "account -> audit -> account"
+    },
+    {
+      "id": "n-plus-one-query",
+      "skill": "data-access-patterns",
+      "check": "n-plus-one",
+      "folder": "skills/software-engineering/data-access-patterns",
+      "defect_args": [
+        "assets/examples/requests-n-plus-one.log"
+      ],
+      "clean_args": [
+        "assets/examples/requests-batched.log"
+      ],
+      "expected_rule": "n-plus-one",
+      "expected_locator": "order_items"
+    },
+    {
+      "id": "unbounded-label",
+      "skill": "observability-engineering",
+      "check": "metric-cardinality",
+      "folder": "skills/software-engineering/observability-engineering",
+      "defect_args": [
+        "assets/examples/scrape-orders.prom"
+      ],
+      "clean_args": [
+        "assets/examples/scrape-clean.prom"
+      ],
+      "expected_rule": "id-like-values",
+      "expected_locator": "cache_requests_total"
+    },
+    {
+      "id": "unpinned-supply-chain",
+      "skill": "software-supply-chain",
+      "check": "supply-chain-check",
+      "folder": "skills/software-engineering/software-supply-chain",
+      "defect_args": [
+        "assets/examples/project-unpinned"
+      ],
+      "clean_args": [
+        "assets/examples/project-pinned"
+      ],
+      "expected_rule": "missing-lockfile",
+      "expected_locator": "cli/Cargo.toml"
+    },
+    {
+      "id": "internal-key-leak",
+      "skill": "internal-leak-scan",
+      "check": "internal-leak-scan",
+      "folder": "skills/software-engineering/internal-leak-scan",
+      "defect_args": [
+        "scan",
+        "assets/examples/leaky/response.json",
+        "--manifest",
+        "assets/examples/manifest.yaml"
+      ],
+      "clean_args": [
+        "scan",
+        "assets/examples/clean/response.json",
+        "--manifest",
+        "assets/examples/manifest.yaml"
+      ],
+      "expected_rule": "internal-key",
+      "expected_locator": "response.json:$.order.internal_cost"
+    }
+  ]
+}

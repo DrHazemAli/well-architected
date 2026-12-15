@@ -7,28 +7,80 @@
       "summary": "Estimates Prometheus series per metric from declared label cardinalities or a scrape, and flags unbounded labels, budget overruns and naming problems.",
       "usage": "METRICS.yaml|scrape.prom [--max-series N] [--max-total N] [--json]",
       "cases": [
-        {"name": "bounded labels within a raised per-metric budget pass with a high-cardinality warning",
-         "args": ["assets/examples/metrics-bounded.yaml", "--max-series", "5000"], "exit": 0,
-         "stdout_contains": ["PASS: 4 metrics, 3126 series (declared)", "3120  method=4, route=12, status_class=5",
-                             "[WARN] high-cardinality: http_server_request_duration_seconds"]},
-        {"name": "a 10-bucket histogram over 240 label sets exceeds the default budget of 1000",
-         "args": ["assets/examples/metrics-bounded.yaml"], "exit": 1,
-         "stdout_contains": ["[FAIL] max-series: http_server_request_duration_seconds: 3120 series > --max-series 1000"]},
-        {"name": "user_id, raw URLs, milliseconds and a counter without _total are flagged",
-         "args": ["assets/examples/metrics-unbounded.yaml"], "exit": 1,
-         "stdout_contains": ["[FAIL] unbounded-label: checkout_completed: label 'user_id'", "10080000",
-                             "[WARN] base-unit: http_request_duration_milliseconds", "[WARN] counter-suffix: checkout_completed",
-                             "[WARN] path-label: http_request_duration_milliseconds: label 'url'"]},
-        {"name": "a clean scrape groups histogram samples under one family and passes",
-         "args": ["assets/examples/scrape-clean.prom"], "exit": 0,
-         "stdout_contains": ["PASS: 2 metrics, 7 series (scrape)", "http_server_request_duration_seconds           histogram        5"]},
-        {"name": "raw paths with ids in a scrape fail without printing them",
-         "args": ["assets/examples/scrape-orders.prom"], "exit": 1,
-         "stdout_contains": ["[FAIL] id-like-values: cache_requests_total: label 'path': 3 of 3 values"],
-         "stdout_not_contains": ["7f3e9a2c-1b4d-4e8f-9a6b-2c1d0e5f4a3b"]},
-        {"name": "a histogram without buckets is invalid input",
-         "args": ["assets/examples/metrics-invalid.yaml"], "exit": 2, "stderr_contains": ["a histogram needs 'buckets'"]}
-      ]
+        {
+          "name": "bounded labels within a raised per-metric budget pass with a high-cardinality warning",
+          "args": [
+            "assets/examples/metrics-bounded.yaml",
+            "--max-series",
+            "5000"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 4 metrics, 3126 series (declared)",
+            "3120  method=4, route=12, status_class=5",
+            "[WARN] high-cardinality: http_server_request_duration_seconds"
+          ]
+        },
+        {
+          "name": "a 10-bucket histogram over 240 label sets exceeds the default budget of 1000",
+          "args": [
+            "assets/examples/metrics-bounded.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] max-series: http_server_request_duration_seconds: 3120 series > --max-series 1000"
+          ]
+        },
+        {
+          "name": "user_id, raw URLs, milliseconds and a counter without _total are flagged",
+          "args": [
+            "assets/examples/metrics-unbounded.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] unbounded-label: checkout_completed: label 'user_id'",
+            "10080000",
+            "[WARN] base-unit: http_request_duration_milliseconds",
+            "[WARN] counter-suffix: checkout_completed",
+            "[WARN] path-label: http_request_duration_milliseconds: label 'url'"
+          ]
+        },
+        {
+          "name": "a clean scrape groups histogram samples under one family and passes",
+          "args": [
+            "assets/examples/scrape-clean.prom"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 2 metrics, 7 series (scrape)",
+            "http_server_request_duration_seconds           histogram        5"
+          ]
+        },
+        {
+          "name": "raw paths with ids in a scrape fail without printing them",
+          "args": [
+            "assets/examples/scrape-orders.prom"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] id-like-values: cache_requests_total: label 'path': 3 of 3 values"
+          ],
+          "stdout_not_contains": [
+            "7f3e9a2c-1b4d-4e8f-9a6b-2c1d0e5f4a3b"
+          ]
+        },
+        {
+          "name": "a histogram without buckets is invalid input",
+          "args": [
+            "assets/examples/metrics-invalid.yaml"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "a histogram needs 'buckets'"
+          ]
+        }
+      ],
+      "contract": 2
     },
     {
       "id": "log-schema",
@@ -36,22 +88,68 @@
       "summary": "Validates JSON-lines logs: required fields, RFC 3339 timestamps, levels, W3C trace and span ids, and credential or personal data in fields.",
       "usage": "LOGS.jsonl [--require FIELD ...] [--levels LIST] [--require-trace] [--max-findings N] [--json]",
       "cases": [
-        {"name": "structured logs with valid timestamps and trace context pass",
-         "args": ["assets/examples/logs-good.jsonl", "--require", "service.name", "--require-trace"], "exit": 0,
-         "stdout_contains": ["PASS: 3 lines, 0 failing"]},
-        {"name": "bad timestamps, ids, levels, credentials and personal data fail without printing values",
-         "args": ["assets/examples/logs-bad.jsonl"], "exit": 1,
-         "stdout_contains": ["[FAIL] timestamp: line 1", "[FAIL] trace-id: line 1: trace_id: must be 32 lower-case hex digits",
-                             "[FAIL] trace-id: line 2: trace_id: all zeros", "[FAIL] timestamp: line 2", "[FAIL] level: line 2",
-                             "[FAIL] pii-credential: line 3: user.password", "[FAIL] pii-value: line 3: user.email",
-                             "[FAIL] pii-value: line 4: card: value looks like a payment card number",
-                             "[FAIL] pii-credential: line 4: headers.authorization", "[FAIL] json: line 5"],
-         "stdout_not_contains": ["hunter2", "jane.doe", "4111", "abc.def"]},
-        {"name": "--require-trace fails lines without a trace id",
-         "args": ["assets/examples/logs-bad.jsonl", "--require-trace", "--max-findings", "0"], "exit": 1,
-         "stdout_contains": ["FAIL missing-trace x2", "more findings"]},
-        {"name": "a file without log lines is invalid input",
-         "args": ["assets/examples/logs-empty.jsonl"], "exit": 2, "stderr_contains": ["no log lines found"]}
+        {
+          "name": "structured logs with valid timestamps and trace context pass",
+          "args": [
+            "assets/examples/logs-good.jsonl",
+            "--require",
+            "service.name",
+            "--require-trace"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 3 lines, 0 failing"
+          ]
+        },
+        {
+          "name": "bad timestamps, ids, levels, credentials and personal data fail without printing values",
+          "args": [
+            "assets/examples/logs-bad.jsonl"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] timestamp: line 1",
+            "[FAIL] trace-id: line 1: trace_id: must be 32 lower-case hex digits",
+            "[FAIL] trace-id: line 2: trace_id: all zeros",
+            "[FAIL] timestamp: line 2",
+            "[FAIL] level: line 2",
+            "[FAIL] pii-credential: line 3: user.password",
+            "[FAIL] pii-value: line 3: user.email",
+            "[FAIL] pii-value: line 4: card: value looks like a payment card number",
+            "[FAIL] pii-credential: line 4: headers.authorization",
+            "[FAIL] json: line 5"
+          ],
+          "stdout_not_contains": [
+            "hunter2",
+            "jane.doe",
+            "4111",
+            "abc.def"
+          ]
+        },
+        {
+          "name": "--require-trace fails lines without a trace id",
+          "args": [
+            "assets/examples/logs-bad.jsonl",
+            "--require-trace",
+            "--max-findings",
+            "0"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL missing-trace x2",
+            "more findings"
+          ]
+        },
+        {
+          "name": "a file without log lines is invalid input",
+          "args": [
+            "assets/examples/logs-empty.jsonl"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "no log lines found"
+          ]
+        }
       ]
     }
   ]

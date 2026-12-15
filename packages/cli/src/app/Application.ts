@@ -1,4 +1,5 @@
 import type { CommandExecution } from "../commands/types.js";
+import type { PromptPort } from "../core/prompt.js";
 import { UsageError } from "../core/errors.js";
 import { ConsoleOutput, type OutputWriter } from "../core/output.js";
 import type { Readable } from "node:stream";
@@ -66,8 +67,14 @@ export class Application {
             version: VERSION,
             catalog: () => this.root.skills.load(),
             route: (query, catalog) => router.route(query, catalog, 8),
-            run: (commandArgv, commandSignal) =>
-              this.dispatch(commandArgv, { input, output, cwd, signal: commandSignal }),
+            run: (commandArgv, commandSignal, prompt) =>
+              this.dispatch(commandArgv, {
+                input,
+                output,
+                cwd,
+                signal: commandSignal,
+                ...(prompt === undefined ? {} : { prompt }),
+              }),
           },
           output,
           options.terminal,
@@ -93,7 +100,7 @@ export class Application {
 
   private async dispatch(
     argv: readonly string[],
-    base: Pick<CommandExecution, "input" | "output" | "signal" | "cwd">,
+    base: Pick<CommandExecution, "input" | "output" | "signal" | "cwd"> & { prompt?: PromptPort },
   ): Promise<number> {
     const match = this.root.registry.match(argv);
     if (match === null) {

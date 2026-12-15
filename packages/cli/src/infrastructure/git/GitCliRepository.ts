@@ -19,6 +19,10 @@ export interface GitRepository {
   stagedPatch(repo: string, signal?: AbortSignal): Promise<string>;
   unstagedPatch(repo: string, signal?: AbortSignal): Promise<string>;
   untrackedPaths(repo: string, signal?: AbortSignal): Promise<string[]>;
+  stagedPaths(repo: string, signal?: AbortSignal): Promise<string[]>;
+  unstagedPaths(repo: string, signal?: AbortSignal): Promise<string[]>;
+  branchPaths(repo: string, base: string, signal?: AbortSignal): Promise<string[]>;
+  trackedPaths(repo: string, signal?: AbortSignal): Promise<string[]>;
   showFile(repo: string, revision: string, relativePath: string, signal?: AbortSignal): Promise<string>;
   isTracked(repo: string, relativePath: string, signal?: AbortSignal): Promise<boolean>;
 }
@@ -128,9 +132,35 @@ export class GitCliRepository implements GitRepository {
     return (await this.git(repo, ["diff", "--no-color", "--no-ext-diff"], signal)).stdout;
   }
 
-  async untrackedPaths(repo: string, signal?: AbortSignal): Promise<string[]> {
-    const result = await this.git(repo, ["ls-files", "--others", "--exclude-standard"], signal);
+  private async listPaths(
+    repo: string,
+    args: readonly string[],
+    signal: AbortSignal | undefined,
+    allowFailure = false,
+  ): Promise<string[]> {
+    const result = await this.git(repo, args, signal, allowFailure);
+    if (result.code !== 0) return [];
     return result.stdout.split("\n").map((line) => line.trim()).filter((line) => line !== "");
+  }
+
+  async untrackedPaths(repo: string, signal?: AbortSignal): Promise<string[]> {
+    return this.listPaths(repo, ["ls-files", "--others", "--exclude-standard"], signal);
+  }
+
+  async stagedPaths(repo: string, signal?: AbortSignal): Promise<string[]> {
+    return this.listPaths(repo, ["diff", "--cached", "--name-only", "--diff-filter=ACMR"], signal);
+  }
+
+  async unstagedPaths(repo: string, signal?: AbortSignal): Promise<string[]> {
+    return this.listPaths(repo, ["diff", "--name-only", "--diff-filter=ACMR"], signal);
+  }
+
+  async branchPaths(repo: string, base: string, signal?: AbortSignal): Promise<string[]> {
+    return this.listPaths(repo, ["diff", "--name-only", "--diff-filter=ACMR", `${base}...HEAD`], signal);
+  }
+
+  async trackedPaths(repo: string, signal?: AbortSignal): Promise<string[]> {
+    return this.listPaths(repo, ["ls-files"], signal);
   }
 
   async showFile(

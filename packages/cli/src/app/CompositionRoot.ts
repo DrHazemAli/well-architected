@@ -3,8 +3,11 @@ import { join } from "node:path";
 import { AgentAuditCommand, AgentEvaluateCommand, AgentReviewCommand } from "../commands/agent.js";
 import { BackendsCommand } from "../commands/backends.js";
 import { CheckListCommand, CheckPlanCommand, CheckRunCommand } from "../commands/check.js";
+import { CreateCommand } from "../commands/create.js";
 import { DelegateCommand } from "../commands/delegate.js";
 import { ExitCommand } from "../commands/exit.js";
+import { GateCheckCommand, GateInitCommand } from "../commands/gate.js";
+import { LeaksInitCommand, LeaksScanCommand } from "../commands/leaks.js";
 import { GuardCheckCommand, GuardPreToolCommand } from "../commands/guard.js";
 import { GuardRunner } from "../commands/guardSupport.js";
 import { HandoffCommand } from "../commands/handoff.js";
@@ -29,6 +32,8 @@ import type { Command, CommandExecution } from "../commands/types.js";
 import { SystemClock } from "../core/clock.js";
 import { ProcessEnvironment, waStateDir } from "../core/environment.js";
 import { NodeFileStore } from "../infrastructure/files/NodeFileStore.js";
+import { ProjectInspector } from "../infrastructure/create/ProjectInspector.js";
+import { TemplateRepository } from "../infrastructure/create/TemplateRepository.js";
 import { GitCliRepository } from "../infrastructure/git/GitCliRepository.js";
 import { PGliteMemoryRepository } from "../infrastructure/memory/PGliteMemoryRepository.js";
 import { NodeProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
@@ -74,8 +79,11 @@ export class CompositionRoot {
     const delegator = new Delegator(this.runner, this.files, capturer, recovery, this.clock);
     const lifecycle = new ClaudeLifecycle(this.files, capturer, recovery, delegator, this.clock);
     const guardRunner = new GuardRunner(this.git, this.files, this.providers, this.clock);
+    const templates = new TemplateRepository(assets, this.files);
+    const inspector = new ProjectInspector();
 
     const commands: Command[] = [
+      new CreateCommand(templates, inspector),
       new BackendsCommand(this.providers),
       new ExitCommand(),
       new SkillsRouteCommand(skills, router),
@@ -86,6 +94,10 @@ export class CompositionRoot {
       new CheckListCommand(skills),
       new CheckPlanCommand(skills, router),
       new CheckRunCommand(skills, this.runner),
+      new GateInitCommand(this.git),
+      new GateCheckCommand(skills, this.git, this.runner),
+      new LeaksInitCommand(this.git),
+      new LeaksScanCommand(skills, this.git, this.runner),
       new AgentEvaluateCommand(),
       new AgentReviewCommand(),
       new AgentAuditCommand(),

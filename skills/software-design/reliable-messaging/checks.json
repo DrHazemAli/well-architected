@@ -7,20 +7,58 @@
       "summary": "Validates saga step order (compensable, pivot, retryable), compensations, idempotency, and outbox/inbox/dead-letter declarations.",
       "usage": "SAGA.yaml [--json]",
       "cases": [
-        {"name": "compensable steps, one pivot, idempotent retryable steps, outbox and inbox everywhere pass",
-         "args": ["assets/examples/saga-place-order.yaml"], "exit": 0,
-         "stdout_contains": ["PASS: place-order: 0 fail, 0 warn", "pivot: capture-payment"]},
-        {"name": "steps on the wrong side of the pivot and missing compensations fail",
-         "args": ["assets/examples/saga-wrong-order.yaml"], "exit": 1,
-         "stdout_contains": ["[FAIL] order: reserve-car", "[FAIL] order: send-confirmation-email", "[FAIL] missing-compensation: hold-hotel", "[FAIL] retryable-not-idempotent: charge-card", "[FAIL] compensation-not-idempotent"]},
-        {"name": "publishing without an outbox and consuming without a dedupe key fail",
-         "args": ["assets/examples/saga-dual-write.yaml"], "exit": 1,
-         "stdout_contains": ["[FAIL] dual-write: orders", "[FAIL] no-dedupe: inventory", "[WARN] dead-letter: inventory"],
-         "stdout_not_contains": ["[FAIL] order"]},
-        {"name": "an unknown step type is invalid input",
-         "args": ["assets/examples/saga-unknown-type.yaml"], "exit": 2,
-         "stderr_contains": ["must be one of compensable, pivot, retryable"]}
-      ]
+        {
+          "name": "compensable steps, one pivot, idempotent retryable steps, outbox and inbox everywhere pass",
+          "args": [
+            "assets/examples/saga-place-order.yaml"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: place-order: 0 fail, 0 warn",
+            "pivot: capture-payment"
+          ]
+        },
+        {
+          "name": "steps on the wrong side of the pivot and missing compensations fail",
+          "args": [
+            "assets/examples/saga-wrong-order.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] order: reserve-car",
+            "[FAIL] order: send-confirmation-email",
+            "[FAIL] missing-compensation: hold-hotel",
+            "[FAIL] retryable-not-idempotent: charge-card",
+            "[FAIL] compensation-not-idempotent"
+          ]
+        },
+        {
+          "name": "publishing without an outbox and consuming without a dedupe key fail",
+          "args": [
+            "assets/examples/saga-dual-write.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] dual-write: orders",
+            "[FAIL] no-dedupe: inventory",
+            "[WARN] dead-letter: inventory"
+          ],
+          "stdout_not_contains": [
+            "[FAIL] order"
+          ]
+        },
+        {
+          "name": "an unknown step type is invalid input",
+          "args": [
+            "assets/examples/saga-unknown-type.yaml"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "must be one of compensable, pivot, retryable"
+          ]
+        }
+      ],
+      "contract": 2
     }
   ]
 }

@@ -7,22 +7,109 @@
       "summary": "Compares two benchmark sample sets by median, p95 and a Mann-Whitney U test, and fails on a significant regression above a threshold.",
       "usage": "BASELINE CANDIDATE [--column NAME] [--higher-is-better] [--max-regression PCT] [--alpha A] [--min-samples N] [--json]",
       "cases": [
-        {"name": "noise-level difference passes", "args": ["assets/examples/checkout-baseline.txt", "assets/examples/checkout-candidate-same.txt"],
-         "exit": 0, "stdout_contains": ["PASS: no significant change: median +1.26%", "p = 0.217"]},
-        {"name": "an 8% slowdown on 30 samples fails", "args": ["assets/examples/checkout-baseline.txt", "assets/examples/checkout-candidate-regressed.txt"],
-         "exit": 1, "stdout_contains": ["FAIL: significant regression: median +8.39%", "U = 45 (mean 450, sigma 67.64)", "[FAIL] regression"]},
-        {"name": "a raised threshold accepts the same slowdown", "args": ["assets/examples/checkout-baseline.txt", "assets/examples/checkout-candidate-regressed.txt", "--max-regression", "10"],
-         "exit": 0, "stdout_contains": ["PASS: significant change within the threshold"]},
-        {"name": "higher throughput from a CSV column is an improvement", "args": ["assets/examples/ingest-throughput-baseline.csv", "assets/examples/ingest-throughput-candidate.csv", "--column", "events_per_s", "--higher-is-better"],
-         "exit": 0, "stdout_contains": ["PASS: significant improvement: median +11.72%", "higher-is-better"]},
-        {"name": "lower throughput is a regression when higher is better", "args": ["assets/examples/ingest-throughput-candidate.csv", "assets/examples/ingest-throughput-baseline.csv", "--column", "events_per_s", "--higher-is-better"],
-         "exit": 1, "stdout_contains": ["FAIL: significant regression: median -10.49%"]},
-        {"name": "too few samples are refused", "args": ["assets/examples/checkout-baseline.txt", "assets/examples/checkout-candidate-few.txt"],
-         "exit": 2, "stderr_contains": ["candidate has 8 samples; need at least 20"]},
-        {"name": "a lowered sample minimum runs but warns", "args": ["assets/examples/checkout-baseline.txt", "assets/examples/checkout-candidate-few.txt", "--min-samples", "8"],
-         "exit": 1, "stdout_contains": ["[WARN] small-sample", "[FAIL] regression"]},
-        {"name": "a sample with a unit is invalid input", "args": ["assets/examples/checkout-baseline.txt", "assets/examples/invalid-sample.txt"],
-         "exit": 2, "stderr_contains": ["line 3: '12.4 ms' is not a number"]}
+        {
+          "name": "noise-level difference passes",
+          "args": [
+            "assets/examples/checkout-baseline.txt",
+            "assets/examples/checkout-candidate-same.txt"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: no significant change: median +1.26%",
+            "p = 0.217"
+          ]
+        },
+        {
+          "name": "an 8% slowdown on 30 samples fails",
+          "args": [
+            "assets/examples/checkout-baseline.txt",
+            "assets/examples/checkout-candidate-regressed.txt"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: significant regression: median +8.39%",
+            "U = 45 (mean 450, sigma 67.64)",
+            "[FAIL] regression"
+          ]
+        },
+        {
+          "name": "a raised threshold accepts the same slowdown",
+          "args": [
+            "assets/examples/checkout-baseline.txt",
+            "assets/examples/checkout-candidate-regressed.txt",
+            "--max-regression",
+            "10"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: significant change within the threshold"
+          ]
+        },
+        {
+          "name": "higher throughput from a CSV column is an improvement",
+          "args": [
+            "assets/examples/ingest-throughput-baseline.csv",
+            "assets/examples/ingest-throughput-candidate.csv",
+            "--column",
+            "events_per_s",
+            "--higher-is-better"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: significant improvement: median +11.72%",
+            "higher-is-better"
+          ]
+        },
+        {
+          "name": "lower throughput is a regression when higher is better",
+          "args": [
+            "assets/examples/ingest-throughput-candidate.csv",
+            "assets/examples/ingest-throughput-baseline.csv",
+            "--column",
+            "events_per_s",
+            "--higher-is-better"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: significant regression: median -10.49%"
+          ]
+        },
+        {
+          "name": "too few samples are refused",
+          "args": [
+            "assets/examples/checkout-baseline.txt",
+            "assets/examples/checkout-candidate-few.txt"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "candidate has 8 samples; need at least 20"
+          ]
+        },
+        {
+          "name": "a lowered sample minimum runs but warns",
+          "args": [
+            "assets/examples/checkout-baseline.txt",
+            "assets/examples/checkout-candidate-few.txt",
+            "--min-samples",
+            "8"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[WARN] small-sample",
+            "[FAIL] regression"
+          ]
+        },
+        {
+          "name": "a sample with a unit is invalid input",
+          "args": [
+            "assets/examples/checkout-baseline.txt",
+            "assets/examples/invalid-sample.txt"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "line 3: '12.4 ms' is not a number"
+          ]
+        }
       ]
     },
     {
@@ -31,15 +118,57 @@
       "summary": "Checks that serial and parallel stage budgets fit an end-to-end latency SLO and that stage percentiles prove the SLO percentile.",
       "usage": "BUDGET.yaml [--json]",
       "cases": [
-        {"name": "p99.9 stage budgets prove a p99 SLO", "args": ["assets/examples/budget-checkout-ok.yaml"],
-         "exit": 0, "stdout_contains": ["PASS: checkout: budget 660 ms of p99 800 ms", "guaranteed 99.300%", "critical path: edge-tls-routing -> auth -> pricing -> payment -> render"]},
-        {"name": "p99 stage budgets do not prove a p99 SLO", "args": ["assets/examples/budget-checkout-naive-p99.yaml"],
-         "exit": 1, "stdout_contains": ["guaranteed 93.000%", "[FAIL] tail-coverage", "p99.86 or higher"], "stdout_not_contains": ["over-slo"]},
-        {"name": "an added serial stage and an observed overrun fail", "args": ["assets/examples/budget-checkout-overrun.yaml"],
-         "exit": 1, "stdout_contains": ["[FAIL] over-slo", "820 ms exceeds the p99 SLO of 800 ms by 20 ms", "[FAIL] over-budget: payment: observed p99.9 410 ms > budget 350 ms"]},
-        {"name": "a group that is both serial and parallel is invalid", "args": ["assets/examples/budget-invalid.yaml"],
-         "exit": 2, "stderr_contains": ["has both serial and parallel"]}
-      ]
+        {
+          "name": "p99.9 stage budgets prove a p99 SLO",
+          "args": [
+            "assets/examples/budget-checkout-ok.yaml"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: checkout: budget 660 ms of p99 800 ms",
+            "guaranteed 99.300%",
+            "critical path: edge-tls-routing -> auth -> pricing -> payment -> render"
+          ]
+        },
+        {
+          "name": "p99 stage budgets do not prove a p99 SLO",
+          "args": [
+            "assets/examples/budget-checkout-naive-p99.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "guaranteed 93.000%",
+            "[FAIL] tail-coverage",
+            "p99.86 or higher"
+          ],
+          "stdout_not_contains": [
+            "over-slo"
+          ]
+        },
+        {
+          "name": "an added serial stage and an observed overrun fail",
+          "args": [
+            "assets/examples/budget-checkout-overrun.yaml"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] over-slo",
+            "820 ms exceeds the p99 SLO of 800 ms by 20 ms",
+            "[FAIL] over-budget: payment: observed p99.9 410 ms > budget 350 ms"
+          ]
+        },
+        {
+          "name": "a group that is both serial and parallel is invalid",
+          "args": [
+            "assets/examples/budget-invalid.yaml"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "has both serial and parallel"
+          ]
+        }
+      ],
+      "contract": 2
     }
   ]
 }

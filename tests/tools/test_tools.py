@@ -71,5 +71,43 @@ class AdrNew(unittest.TestCase):
             self.assertIn("# 0001. Use queues for orders", Path(first).read_text())
 
 
+class SeedBenchmark(unittest.TestCase):
+    def test_every_seeded_defect_is_detected_with_locator_and_clean_baseline(self):
+        res = run("tools/repo/seed_benchmark.py", "--json")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        payload = json.loads(res.stdout)
+        self.assertEqual(payload["defects"], 11)
+        self.assertEqual(payload["detected"], 11)
+        self.assertEqual(payload["located"], 11)
+        self.assertEqual(payload["clean_passes"], 11)
+        self.assertEqual(payload["false_positives"], 0)
+
+
+class SmokeRunner(unittest.TestCase):
+    def test_runs_a_command_and_checks_output(self):
+        with tempfile.TemporaryDirectory() as d:
+            manifest = Path(d, "smoke.json")
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "smoke": [{
+                    "id": "prints-ok",
+                    "command": [sys.executable, "-c", "print('smoke-ok')"],
+                    "expect_stdout": ["smoke-ok"],
+                }],
+            }))
+            res = run("tools/repo/run_smoke.py", "--manifest", str(manifest), "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertTrue(payload["ok"])
+            self.assertEqual(payload["passed"], 1)
+
+    def test_invalid_manifest_exits_two(self):
+        with tempfile.TemporaryDirectory() as d:
+            manifest = Path(d, "smoke.json")
+            manifest.write_text('{"schema_version": 1, "smoke": []}')
+            res = run("tools/repo/run_smoke.py", "--manifest", str(manifest))
+            self.assertEqual(res.returncode, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

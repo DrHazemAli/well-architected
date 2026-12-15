@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Run the repository gate against files in the commit scope.
+if command -v wa >/dev/null 2>&1; then
+  exec wa gate check --mode commit
+fi
+if [ -f packages/cli/dist/cli.js ]; then
+  exec node packages/cli/dist/cli.js gate check --mode commit
+fi
+echo "wa is not installed; repository gate skipped" >&2
+exit 0

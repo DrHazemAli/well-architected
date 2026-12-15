@@ -1,0 +1,15 @@
+# Project gate for {{name}}. See the well-architected CLI guide docs/cli/gate.md.
+version: 1
+mode: commit
+
+paths:
+  - "."
+
+checks:
+  - skill: injection-defense
+    check: injection-scan
+    paths:
+{{injection_globs_yaml}}
+    files: true
+    modes: [commit, branch, scope]
+{{gate_leak_block}}

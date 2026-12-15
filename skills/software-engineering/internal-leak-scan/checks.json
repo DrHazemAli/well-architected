@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "internal-leak-scan",
+      "script": "scripts/internal_leak_scan.py",
+      "summary": "Scans build outputs, source maps, responses, logs and error payloads for project-scoped internal paths, object keys, values and patterns from a manifest, masking matched values and requiring reasons for suppressions.",
+      "usage": "scan PATH [PATH ...] --manifest FILE [--max-findings N] [--exclude GLOB ...] [--json]",
+      "contract": 2,
+      "cases": [
+        {
+          "name": "a clean response and log pass",
+          "args": ["scan", "assets/examples/clean", "--manifest", "assets/examples/manifest.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: 0 internal leak findings in 2 files"]
+        },
+        {
+          "name": "leaky output reports path, key, value and pattern rules with masked values",
+          "args": ["scan", "assets/examples/leaky", "--manifest", "assets/examples/manifest.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: 11 internal leak findings in 5 files",
+            "[FAIL] internal-key: assets/examples/leaky/response.json:$.order.internal_cost: internal object key",
+            "[FAIL] internal-key: assets/examples/leaky/response.jsonl:2:$.order._debug: internal object key",
+            "[FAIL] internal-value: assets/examples/leaky/response.json:1:54: internal value (masked: pa***al)",
+            "[FAIL] internal-path: assets/examples/leaky/stack.log:2:18: internal path reference",
+            "[FAIL] private-ip: assets/examples/leaky/bundle.js:2:42: private IPv4 address (masked: 10***40)",
+            "[FAIL] suppression-without-reason: assets/examples/leaky/suppression.txt:3: suppression needs reason=<why this is safe>"
+          ],
+          "stdout_not_contains": ["payments.internal", "proj-orion", "10.20.30.40", "api.corp"]
+        },
+        {
+          "name": "manifest allow paths suppress reviewed fixtures",
+          "args": ["scan", "assets/examples/tests", "--manifest", "assets/examples/manifest.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: 0 internal leak findings in 1 file"]
+        },
+        {
+          "name": "a reasoned inline suppression skips that line while an unreasoned one fails",
+          "args": ["scan", "assets/examples/leaky/suppression.txt", "--manifest", "assets/examples/manifest.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] internal-value: assets/examples/leaky/suppression.txt:2:7: internal value (masked: pr***on)",
+            "[FAIL] suppression-without-reason: assets/examples/leaky/suppression.txt:3",
+            "[FAIL] internal-key: assets/examples/leaky/suppression.txt:3:7: internal object key"
+          ],
+          "stdout_not_contains": ["suppression.txt:1"]
+        },
+        {
+          "name": "stdin payload is scanned with its own locator",
+          "args": ["scan", "-", "--manifest", "assets/examples/manifest.yaml"],
+          "exit": 1,
+          "stdin": "{\"order\":{\"id\":\"ord_1\",\"internal_cost\":4}}",
+          "stdout_contains": ["[FAIL] internal-key: <stdin>:$.order.internal_cost: internal object key"]
+        },
+        {
+          "name": "an allow entry without a reason is invalid input",
+          "args": ["scan", "assets/examples/clean", "--manifest", "assets/examples/manifest-bad.yaml"],
+          "exit": 2,
+          "stderr_contains": ["allow[0].reason is required"]
+        }
+      ]
+    }
+  ]
+}

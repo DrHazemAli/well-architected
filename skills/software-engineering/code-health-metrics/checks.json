@@ -9,43 +9,109 @@
       "cases": [
         {
           "name": "ungated run ranks hotspots and follows a rename",
-          "args": ["--log", "assets/examples/git-log.txt", "--root", "assets/examples/billing-service"],
+          "args": [
+            "--log",
+            "assets/examples/git-log.txt",
+            "--root",
+            "assets/examples/billing-service"
+          ],
           "exit": 0,
-          "stdout_contains": ["RESULT: 5 files scored from 17 commits", "top hotspot billing/invoice.py score 880 (11 commits x complexity 80)", "util/slug.go", "1 binary numstat rows ignored"],
-          "stdout_not_contains": ["PASS", "FAIL", "util/strings.go"]
+          "stdout_contains": [
+            "RESULT: 5 files scored from 17 commits",
+            "top hotspot billing/invoice.py score 880 (11 commits x complexity 80)",
+            "util/slug.go",
+            "1 binary numstat rows ignored"
+          ],
+          "stdout_not_contains": [
+            "PASS",
+            "FAIL",
+            "util/strings.go"
+          ]
         },
         {
           "name": "a file over the threshold fails",
-          "args": ["--log", "assets/examples/git-log.txt", "--root", "assets/examples/billing-service", "--max-score", "500"],
+          "args": [
+            "--log",
+            "assets/examples/git-log.txt",
+            "--root",
+            "assets/examples/billing-service",
+            "--max-score",
+            "500"
+          ],
           "exit": 1,
-          "stdout_contains": ["FAIL: 1 of 5 files over --max-score 500", "[FAIL] hotspot: billing/invoice.py: score 880 > 500 (11 commits x complexity 80, max depth 6)"],
-          "stdout_not_contains": ["[FAIL] hotspot: web/checkout.ts"]
+          "stdout_contains": [
+            "FAIL: 1 of 5 files over --max-score 500",
+            "[FAIL] hotspot: billing/invoice.py: score 880 > 500 (11 commits x complexity 80, max depth 6)"
+          ],
+          "stdout_not_contains": [
+            "[FAIL] hotspot: web/checkout.ts"
+          ]
         },
         {
           "name": "all files under the threshold pass",
-          "args": ["--log", "assets/examples/git-log.txt", "--root", "assets/examples/billing-service", "--max-score", "1000"],
+          "args": [
+            "--log",
+            "assets/examples/git-log.txt",
+            "--root",
+            "assets/examples/billing-service",
+            "--max-score",
+            "1000"
+          ],
           "exit": 0,
-          "stdout_contains": ["PASS: no file over --max-score 1000"]
+          "stdout_contains": [
+            "PASS: no file over --max-score 1000"
+          ]
         },
         {
           "name": "a log without rename detection loses the old path and excludes apply",
-          "args": ["--log", "assets/examples/git-log-no-renames.txt", "--root", "assets/examples/billing-service", "--exclude", "docs/*", "--top", "3"],
+          "args": [
+            "--log",
+            "assets/examples/git-log-no-renames.txt",
+            "--root",
+            "assets/examples/billing-service",
+            "--exclude",
+            "docs/*",
+            "--top",
+            "3"
+          ],
           "exit": 0,
-          "stdout_contains": ["RESULT: 4 files scored", "skipped 1 not in the tree (deleted or renamed): util/strings.go", "skipped 1 excluded: docs/readme.md", "1 more (raise --top to see them)"]
+          "stdout_contains": [
+            "RESULT: 4 files scored",
+            "skipped 1 not in the tree (deleted or renamed): util/strings.go",
+            "skipped 1 excluded: docs/readme.md",
+            "1 more (raise --top to see them)"
+          ]
         },
         {
           "name": "the default git log format is invalid input",
-          "args": ["--log", "assets/examples/git-log-default-format.txt", "--root", "assets/examples/billing-service"],
+          "args": [
+            "--log",
+            "assets/examples/git-log-default-format.txt",
+            "--root",
+            "assets/examples/billing-service"
+          ],
           "exit": 2,
-          "stderr_contains": ["line 2: not a 'commit <hash>' line or a numstat row", "Author:"]
+          "stderr_contains": [
+            "line 2: not a 'commit <hash>' line or a numstat row",
+            "Author:"
+          ]
         },
         {
           "name": "a missing log file is invalid input in JSON too",
-          "args": ["--log", "assets/examples/no-such-log.txt", "--json"],
+          "args": [
+            "--log",
+            "assets/examples/no-such-log.txt",
+            "--json"
+          ],
           "exit": 2,
-          "stdout_contains": ["\"tool\": \"hotspots\"", "\"ok\": false", "no such file"]
+          "stdout_contains": [
+            "\"tool\": \"hotspots\"",
+            "\"ok\": false",
+            "no such file"
+          ]
         }
-      ]
+      ],
+      "contract": 2
     }
   ]
 }

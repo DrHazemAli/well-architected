@@ -4,6 +4,30 @@ All notable changes to this repository. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-15
+
+### Added
+
+- **`wa gate`**: configurable deterministic checks on commit, branch or scope, with a typed config at
+  `.well-architected/gate.yaml`, JSON reports, smoke entries and a Husky pre-commit hook.
+- **`internal-leak-scan` skill**: deterministic project-scoped scan for internal paths, folders,
+  object keys, values and patterns in build outputs, responses and logs, with masked findings,
+  reason-required suppressions, contract v2 findings and a seeded benchmark defect.
+- **`wa leaks` CLI**: `wa leaks init` and `wa leaks scan`, backed by the `internal-leak-scan` skill.
+- **Optional internal-leak edit hook**: `hooks/scripts/internal_leak_guard.py` with
+  `hooks/internal-leaks.json`, inert without a manifest.
+- **Check contract v2**: `rule` plus locator enforcement in `run_checks.py`, `python_min`, the
+  seeded-defect benchmark, the smoke runner and documentation in `docs/tools/checks.md`,
+  `docs/cli/gate.md` and `docs/cli/leaks.md`.
+- **`wa create`**: interactive and non-interactive project scaffolding with framework detection
+  and evidence, architecture fit recommendation, template assets, AGENTS.md create/append/none,
+  selective hook installation with settings merge, gate/leak configs, executable pre-commit hook
+  and a versioned `--json` report. See `docs/cli/create.md`.
+- **`internal-leaks` Claude Code marketplace plugin**: opt-in plugin wrapping
+  `hooks/internal-leaks.json`; inert without a project manifest.
+- **Domain documentation layout**: guides grouped under `docs/cli/`, `docs/hooks/` and
+  `docs/tools/` with short pointer stubs at `hooks/README.md` and `tools/README.md`.
+
 ## [1.0.0] - 2026-12-14
 
 ### Initial release
@@ -30,4 +54,5 @@ All notable changes to this repository. The format follows
 - **Documentation**: README, CLI guide, skill catalog, contributing guide, security policy, author's
   note and machine-readable skill index.
 
+[1.0.1]: https://github.com/DrHazemAli/well-architected/releases/tag/v1.0.1
 [1.0.0]: https://github.com/DrHazemAli/well-architected/releases/tag/v1.0.0

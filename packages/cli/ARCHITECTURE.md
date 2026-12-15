@@ -24,6 +24,8 @@ cli.ts
 | `domain/handoff` | report model, redaction, capture contract | Git contract, model contract |
 | `domain/memory` | record validation, lexical ranking, bounded recall | memory repository contract |
 | `domain/guardrails` | deterministic policy and verdict semantics | Git contract, model contract |
+| `domain/gate` | gate config validation, path globs, mode and file selection, finding normalization | nothing |
+| `domain/create` | project detection, architecture fit, config/answer validation, template rendering, hook settings merge, write planning and preflight | template/file ports, catalog |
 | `domain/delegation` | task assembly, quota signals, recovery contract | process contract, handoff |
 | `infrastructure/` | concrete Git CLI, HTTP providers, process spawn, PGlite, files | domain contracts |
 | `commands/` | argument validation, adapter calls, output and exit codes | domain + core contracts |

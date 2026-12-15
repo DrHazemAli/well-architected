@@ -1,5 +1,6 @@
 import {
   appendFile,
+  chmod,
   mkdir,
   open,
   readFile,
@@ -99,6 +100,10 @@ export class NodeFileStore implements FileStore {
     } finally {
       await handle.close();
     }
+  }
+
+  async chmod(path: string, mode: number): Promise<void> {
+    await chmod(path, mode);
   }
 }
 

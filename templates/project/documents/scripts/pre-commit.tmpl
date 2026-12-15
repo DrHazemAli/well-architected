@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs the project gate on commit. Enable with: git config core.hooksPath .githooks
+if ! command -v wa >/dev/null 2>&1; then
+  exit 0
+fi
+exec wa gate check --mode commit

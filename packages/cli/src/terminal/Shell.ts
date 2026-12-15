@@ -4,6 +4,7 @@ import type { Readable } from "node:stream";
 import type { OutputWriter } from "../core/output.js";
 import { errorStyleOf, styleOf } from "../core/output.js";
 import { asCliError } from "../core/errors.js";
+import type { PromptPort } from "../core/prompt.js";
 import type { Style } from "../core/style.js";
 import type { CommandRegistry } from "../app/CommandRegistry.js";
 import {
@@ -20,7 +21,7 @@ import { Progress } from "./Progress.js";
 export interface ShellHost {
   registry: CommandRegistry;
   help(): string;
-  run(argv: readonly string[], signal: AbortSignal): Promise<number>;
+  run(argv: readonly string[], signal: AbortSignal, prompt?: PromptPort): Promise<number>;
   cwd: string;
   version: string;
   catalog(): Promise<SkillCatalog>;
@@ -28,7 +29,7 @@ export interface ShellHost {
 }
 
 /** Commands that stream their own output; a spinner would interleave with it. */
-const STREAMING_COMMANDS = new Set(["delegate", "mcp", "check"]);
+const STREAMING_COMMANDS = new Set(["delegate", "mcp", "check", "create"]);
 
 interface BuiltIn {
   name: string;
@@ -454,7 +455,8 @@ export class Shell {
       : new Progress(this.output, `wa ${argv.slice(0, 2).join(" ")}`, this.env);
     progress?.start();
     try {
-      const code = await this.host.run(argv, controller.signal);
+      const prompt: PromptPort = { ask: (question) => this.ask(question) };
+      const code = await this.host.run(argv, controller.signal, prompt);
       progress?.stop();
       if (code === 130) this.output.diagnostic(this.errorStyle.warn("Interrupted."));
       else if (code !== 0 && head !== "check") this.output.diagnostic(this.errorStyle.fail(`Exited with code ${code}.`));

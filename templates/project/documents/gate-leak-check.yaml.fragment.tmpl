@@ -1,0 +1,9 @@
+
+  - skill: internal-leak-scan
+    check: internal-leak-scan
+    paths:
+      - "dist/**"
+      - "build/**"
+    args: ["scan", "--manifest", ".well-architected/internal-leaks.yaml"]
+    files: true
+    modes: [branch, scope]

@@ -1,0 +1,8 @@
+import express from "express";
+
+const app = express();
+app.get("/", (_request, response) => {
+  response.json({ name: "{{name}}", status: "ok" });
+});
+
+app.listen(3000);

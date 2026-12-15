@@ -1,0 +1,25 @@
+version: 1
+
+paths:
+  - "src/internal/**"
+  - "docs/private/**"
+
+keys:
+  - internal_cost
+  - _debug
+
+values:
+  - "payments.internal"
+  - "proj-orion"
+
+patterns:
+  - rule: internal-hostname
+    regex: '\b[a-z0-9.-]+\.(?:internal|corp|intranet)\b'
+    description: "internal hostname"
+  - rule: private-ip
+    regex: '\b(?:10\.|192\.168\.)\d{1,3}\.\d{1,3}\.\d{1,3}\b'
+    description: "private IPv4 address"
+
+allow:
+  - path: "tests/**"
+    reason: "fixtures use reserved example values"

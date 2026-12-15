@@ -48,10 +48,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from finding_contract import validate_payload
+
 ROOT = Path(__file__).resolve().parents[2]
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CASE_KEYS = {"name", "args", "exit", "stdin", "stdout_contains", "stdout_not_contains", "stderr_contains"}
-CHECK_KEYS = {"id", "script", "summary", "usage", "json", "cases"}
+CHECK_KEYS = {"id", "script", "summary", "usage", "json", "cases", "contract", "python_min"}
 TIMEOUT_SECONDS = 60
 
 
@@ -107,6 +110,14 @@ def load_manifest(path: Path) -> list[dict]:
             raise ManifestError(f"{rel(path)}: check {cid} script {check['script']} is missing or outside the folder")
         if script.suffix != ".py":
             raise ManifestError(f"{rel(path)}: check {cid} script must be a Python file")
+        contract = check.get("contract")
+        if contract is not None and contract != 2:
+            raise ManifestError(f"{rel(path)}: check {cid} contract must be 2 when declared")
+        python_min = check.get("python_min")
+        if python_min is not None and (
+            not isinstance(python_min, str) or not re.match(r"^\d+\.\d+$", python_min)
+        ):
+            raise ManifestError(f"{rel(path)}: check {cid} python_min must look like '3.11'")
         cases = check.get("cases")
         if not isinstance(cases, list) or not cases:
             raise ManifestError(f"{rel(path)}: check {cid} needs at least one case")
@@ -151,7 +162,21 @@ def execute(folder: Path, script: str, args: list[str], stdin: str | None) -> su
     )
 
 
+def python_problem(check: dict) -> str | None:
+    minimum = check.get("python_min")
+    if not isinstance(minimum, str):
+        return None
+    need = tuple(int(part) for part in minimum.split("."))
+    have = sys.version_info[:2]
+    if have < need:
+        return f"requires Python {minimum}+; running {have[0]}.{have[1]}"
+    return None
+
+
 def run_case(folder: Path, check: dict, case: dict) -> list[str]:
+    problem = python_problem(check)
+    if problem is not None:
+        return [problem]
     problems = []
     try:
         first = execute(folder, check["script"], case["args"], case.get("stdin"))
@@ -175,6 +200,9 @@ def run_case(folder: Path, check: dict, case: dict) -> list[str]:
 
 
 def run_json_case(folder: Path, check: dict) -> list[str]:
+    problem = python_problem(check)
+    if problem is not None:
+        return [problem]
     case = next((c for c in check["cases"] if c["exit"] in (0, 1)), None)
     if case is None:
         return ["json: no case that exits 0 or 1 to run with --json"]
@@ -198,6 +226,8 @@ def run_json_case(folder: Path, check: dict) -> list[str]:
         problems.append(f"json: ok={payload['ok']} but exit code {result.returncode}")
     if result.returncode != case["exit"]:
         problems.append(f"json: exit {result.returncode} with --json, expected {case['exit']}")
+    if check.get("contract") == 2:
+        problems.extend(f"contract: {message}" for message in validate_payload(payload))
     return problems
 
 

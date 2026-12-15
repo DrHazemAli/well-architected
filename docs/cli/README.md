@@ -1,7 +1,8 @@
 # wa CLI
 
 `wa` is an installable TypeScript application. It runs on Node.js 22 or later from
-any project directory and includes the skill library. Git is needed for handoffs.
+any project directory and includes the skill library. Git is needed for handoffs,
+the gate and the default internal-leak manifest lookup.
 Delegation uses a supported coding agent executable and its existing sign-in.
 
 ## Install from the checkout
@@ -10,7 +11,7 @@ Delegation uses a supported coding agent executable and its existing sign-in.
 cd packages/cli
 npm ci
 npm pack
-npm install -g ./well-architected-cli-1.0.0.tgz
+npm install -g ./well-architected-cli-1.0.1.tgz
 wa --version
 ```
 
@@ -21,8 +22,8 @@ To uninstall, run `npm uninstall -g well-architected-cli`.
 Run `wa` with no arguments in a terminal to open the interactive prompt:
 
 ```text
-◆ well-architected wa 1.0.0
-  137 skills · 55 checks · 14 categories
+◆ well-architected wa 1.0.1
+  138 skills · 56 checks · 14 categories
   /path/to/project
 
   Describe a task to find skills, or type / and press Tab for commands.
@@ -77,11 +78,32 @@ subcommands and exits `2`. Use `wa memory --help` for help and exit `0`.
 ```bash
 wa skills route "Design an OpenAPI REST contract" --json
 wa skills list --category cloud/microsoft --json
+wa create my-app --yes --json
 wa backends --json
 ```
 
 Open the candidate’s `local_path` to read the bundled `SKILL.md`. The `path` field
 identifies the source file relative to the Well Architected repository.
+
+## Create a project
+
+`wa create [name]` scaffolds a new project or adds docs, config and hooks to an existing one.
+The full guide is [`docs/cli/create.md`](create.md).
+
+```bash
+wa create my-app --framework next --architecture modular-monolith --yes --json
+wa create --dir . --agents-md append
+wa create my-app --yes --hooks secret,risky,format,leak,gate --team-size 8
+```
+
+Interactive runs ask for the project choices and confirm before writing. `--yes` uses defaults
+without prompts, and `--json` writes only the versioned report to stdout. Detection reads
+`package.json`, `tsconfig.json`, Python manifests, `.csproj` and `go.mod` and records evidence;
+existing detected projects never get new framework boilerplate. Collisions are skipped unless
+`--force`; `AGENTS.md` create conflicts fail before any write, while `append` is marker-idempotent.
+Selected hooks copy only their scripts, merge `.claude/settings.json` without replacing existing
+entries, and generate `.well-architected/gate.yaml`, `.well-architected/internal-leaks.yaml` and
+executable `.githooks/pre-commit` when requested.
 
 ## Brief a skill instead of reading all of it
 
@@ -134,6 +156,60 @@ check also exits `2`.
 
 The interpreter is `python3` (`python` on Windows). Set `WA_PYTHON` or pass
 `--python <path>` to use another one. Checks that read YAML need PyYAML.
+
+## Gate
+
+`wa gate` runs the deterministic checks configured for a repository at three moments: on every commit, against a branch diff, or over an explicit scope. The full guide is [`docs/cli/gate.md`](gate.md); the check contract is [`docs/tools/checks.md`](../tools/checks.md).
+
+```bash
+wa gate init --mode scope
+wa gate check --mode commit
+wa gate check --mode branch --base origin/main --json
+wa gate check --mode scope --path db/migrations
+```
+
+| Mode | File scope | Typical wiring |
+|---|---|---|
+| `commit` | Staged, unstaged and untracked files | `.husky/pre-commit` or `.git/hooks/pre-commit` |
+| `branch` | `base...HEAD` plus working changes | pre-push, CI |
+| `scope` | `--path`, config `paths`, or every tracked file | deliberate local run |
+
+`wa gate init` writes `.well-architected/gate.yaml`. The config lists deterministic checks with optional `paths`, `args`, `files`, `modes` and `timeout_ms`, and optional runtime `smoke` entries with `command`, `expect_stdout`, `paths`, `modes` and `timeout_ms`. A check runs only when a scoped file matches its paths. Every check receives `--json`, and the gate normalizes each finding to `rule`, `locator`, `severity` and `message`.
+
+| Flag | Meaning |
+|---|---|
+| `--mode commit\|branch\|scope` | Override the configured mode |
+| `--base REF` | Base for branch mode; defaults to config `base`, then `origin/main`, then `main` |
+| `--path PATH` | Scope root or glob for scope mode; repeatable |
+| `--config FILE` | Use another gate config |
+| `--python PATH` | Python interpreter for checks |
+| `--json` | Write a versioned report on stdout |
+
+Exit `0` passes (or no files are in scope), `1` means a check or smoke entry failed, and `2` is invalid config or input. The JSON report contains `mode`, `base`, `files`, per-check `status`, `exitCode` and `findings`, per-smoke `status` and `problems`, and a `summary` with counts.
+
+## Leaks
+
+`wa leaks` scans build outputs, source maps, responses and logs for project-scoped internal material. The manifest and runtime guide is [`docs/cli/leaks.md`](leaks.md).
+
+```bash
+wa leaks init
+wa leaks scan dist response.json --json
+wa leaks scan build --manifest ./internal-leaks.yaml --exclude '**/*.map'
+```
+
+`wa leaks init` writes `.well-architected/internal-leaks.yaml` at the Git root (or `--output FILE`). `wa leaks scan <path...>` reads that manifest by default and accepts files, directories or `-` for stdin.
+
+| Flag | Meaning |
+|---|---|
+| `--manifest FILE` | Use another internal-leak manifest |
+| `--max-findings N` | Fail when findings exceed `N` (default `0`) |
+| `--exclude GLOB` | Skip matching paths; repeatable |
+| `--python PATH` | Python interpreter for the scanner |
+| `--json` | Print the versioned JSON report |
+
+Exit `0` passes, `1` means findings exceeded the threshold, and `2` is invalid input or a missing or invalid manifest. Every finding carries a `rule`, `locator`, `severity` and masked `message`. Match values are never printed. Inline suppressions need `internal-leak-scan: allow reason=<why>`; manifest `allow` entries need a reason.
+
+The optional edit hook `hooks/scripts/internal_leak_guard.py` blocks writes containing internal material when a manifest exists. Enable it with the opt-in `internal-leaks` Claude Code marketplace plugin (`/plugin install internal-leaks@well-architected`) or the settings entry from [`hooks/internal-leaks.json`](../../hooks/internal-leaks.json); it is inert without `.well-architected/internal-leaks.yaml`.
 
 ## Evaluate, review, and audit
 

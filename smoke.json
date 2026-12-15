@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "smoke": [
+    {
+      "id": "cli-version",
+      "command": ["node", "packages/cli/dist/cli.js", "--version"],
+      "expect_stdout": ["1.0.1"],
+      "timeout_ms": 30000
+    },
+    {
+      "id": "cli-route",
+      "command": ["node", "packages/cli/dist/cli.js", "skills", "route", "Design an OpenAPI REST contract", "--json"],
+      "expect_stdout": ["\"name\": \"api-design\""],
+      "timeout_ms": 30000
+    }
+  ]
+}

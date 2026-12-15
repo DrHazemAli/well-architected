@@ -7,35 +7,117 @@
       "summary": "Finds GitHub Actions not pinned to a full commit SHA, workflows without a permissions block, manifests without lockfiles and SBOM licenses outside an allowlist.",
       "usage": "DIR [--sbom BOM.json (--allow-license ID ... | --license-allowlist FILE)] [--missing-permissions warn|fail] [--trust-owner OWNER ...] [--json]",
       "cases": [
-        {"name": "SHA-pinned actions, scoped token and lockfiles pass", "args": ["assets/examples/project-pinned"],
-         "exit": 0, "stdout_contains": ["PASS: supply chain of project-pinned", "4 uses"]},
-        {"name": "tags, branches, short SHAs, docker tags and missing lockfiles fail",
-         "args": ["assets/examples/project-unpinned"], "exit": 1,
-         "stdout_contains": ["[FAIL] unpinned-action: .github/workflows/release.yml:13", "pinned to a short SHA",
-                             "[FAIL] unpinned-docker", "[FAIL] missing-ref", "[FAIL] missing-lockfile: cli/Cargo.toml",
-                             "[FAIL] missing-lockfile: web/package.json", "[FAIL] unpinned-requirement: tools/requirements.txt:2",
-                             "[WARN] missing-permissions", "[WARN] broad-permissions", "[WARN] pull-request-target"],
-         "stdout_not_contains": ["requirements.txt:4"]},
-        {"name": "a trusted owner's tag pin is a warning and missing permissions can be made a failure",
-         "args": ["assets/examples/project-unpinned", "--missing-permissions", "fail", "--trust-owner", "actions"], "exit": 1,
-         "stdout_contains": ["[WARN] unpinned-action: .github/workflows/release.yml:13", "[FAIL] missing-permissions"]},
-        {"name": "an SBOM whose licenses satisfy the allowlist passes, including OR, WITH and nested components",
-         "args": ["assets/examples/project-pinned", "--sbom", "assets/examples/sbom-clean.cdx.json",
-                  "--license-allowlist", "assets/examples/allowlist.txt"], "exit": 0,
-         "stdout_contains": ["PASS", "4 SBOM components"]},
-        {"name": "disallowed, missing and unparseable licenses fail",
-         "args": ["assets/examples/project-pinned", "--sbom", "assets/examples/sbom-violations.cdx.json",
-                  "--license-allowlist", "assets/examples/allowlist.txt"], "exit": 1,
-         "stdout_contains": ["[FAIL] license-missing: sbom mystery-lib@0.0.1", "license id 'AGPL-3.0-only'",
-                             "rejected: GPL-3.0-only, LGPL-2.1-or-later", "[FAIL] license-unparsed"],
-         "stdout_not_contains": ["express@4.19.2"]},
-        {"name": "a file that is not a CycloneDX SBOM is invalid input",
-         "args": ["assets/examples/project-pinned", "--sbom", "assets/examples/sbom-not-cyclonedx.json", "--allow-license", "MIT"],
-         "exit": 2, "stderr_contains": ["not a CycloneDX JSON SBOM"]},
-        {"name": "an SBOM without an allowlist is invalid input",
-         "args": ["assets/examples/project-pinned", "--sbom", "assets/examples/sbom-clean.cdx.json"],
-         "exit": 2, "stderr_contains": ["needs a license allowlist"]}
-      ]
+        {
+          "name": "SHA-pinned actions, scoped token and lockfiles pass",
+          "args": [
+            "assets/examples/project-pinned"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: supply chain of project-pinned",
+            "4 uses"
+          ]
+        },
+        {
+          "name": "tags, branches, short SHAs, docker tags and missing lockfiles fail",
+          "args": [
+            "assets/examples/project-unpinned"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] unpinned-action: .github/workflows/release.yml:13",
+            "pinned to a short SHA",
+            "[FAIL] unpinned-docker",
+            "[FAIL] missing-ref",
+            "[FAIL] missing-lockfile: cli/Cargo.toml",
+            "[FAIL] missing-lockfile: web/package.json",
+            "[FAIL] unpinned-requirement: tools/requirements.txt:2",
+            "[WARN] missing-permissions",
+            "[WARN] broad-permissions",
+            "[WARN] pull-request-target"
+          ],
+          "stdout_not_contains": [
+            "requirements.txt:4"
+          ]
+        },
+        {
+          "name": "a trusted owner's tag pin is a warning and missing permissions can be made a failure",
+          "args": [
+            "assets/examples/project-unpinned",
+            "--missing-permissions",
+            "fail",
+            "--trust-owner",
+            "actions"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[WARN] unpinned-action: .github/workflows/release.yml:13",
+            "[FAIL] missing-permissions"
+          ]
+        },
+        {
+          "name": "an SBOM whose licenses satisfy the allowlist passes, including OR, WITH and nested components",
+          "args": [
+            "assets/examples/project-pinned",
+            "--sbom",
+            "assets/examples/sbom-clean.cdx.json",
+            "--license-allowlist",
+            "assets/examples/allowlist.txt"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS",
+            "4 SBOM components"
+          ]
+        },
+        {
+          "name": "disallowed, missing and unparseable licenses fail",
+          "args": [
+            "assets/examples/project-pinned",
+            "--sbom",
+            "assets/examples/sbom-violations.cdx.json",
+            "--license-allowlist",
+            "assets/examples/allowlist.txt"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] license-missing: sbom mystery-lib@0.0.1",
+            "license id 'AGPL-3.0-only'",
+            "rejected: GPL-3.0-only, LGPL-2.1-or-later",
+            "[FAIL] license-unparsed"
+          ],
+          "stdout_not_contains": [
+            "express@4.19.2"
+          ]
+        },
+        {
+          "name": "a file that is not a CycloneDX SBOM is invalid input",
+          "args": [
+            "assets/examples/project-pinned",
+            "--sbom",
+            "assets/examples/sbom-not-cyclonedx.json",
+            "--allow-license",
+            "MIT"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "not a CycloneDX JSON SBOM"
+          ]
+        },
+        {
+          "name": "an SBOM without an allowlist is invalid input",
+          "args": [
+            "assets/examples/project-pinned",
+            "--sbom",
+            "assets/examples/sbom-clean.cdx.json"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "needs a license allowlist"
+          ]
+        }
+      ],
+      "contract": 2
     }
   ]
 }

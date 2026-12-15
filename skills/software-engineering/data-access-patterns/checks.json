@@ -7,30 +7,95 @@
       "summary": "Finds N+1 query loops: the same normalised statement shape repeated within one request of a SQL query log.",
       "usage": "LOG|- [--max-repeats N] [--pattern REGEX] [--top K] [--json]",
       "cases": [
-        {"name": "a batched page load passes and only warns on a duplicate lookup",
-         "args": ["assets/examples/requests-batched.log"], "exit": 0,
-         "stdout_contains": ["PASS: 3 request(s), 7 statement(s)", "[WARN] repeated: req-103: 2x"],
-         "stdout_not_contains": ["[FAIL]"]},
-        {"name": "lazy-loaded children and row-by-row inserts fail",
-         "args": ["assets/examples/requests-n-plus-one.log"], "exit": 1,
-         "stdout_contains": ["FAIL: 2 of 3 request(s)", "[FAIL] n-plus-one: req-201: 8x select id,order_id,sku,qty from order_items where order_id=?",
-                             "[FAIL] n-plus-one: req-202: 7x insert into stock_levels"]},
-        {"name": "a raised limit accepts the 7-row import but not the 8-item loop",
-         "args": ["assets/examples/requests-n-plus-one.log", "--max-repeats", "7"], "exit": 1,
-         "stdout_contains": ["FAIL: 1 of 3 request(s)", "[WARN] repeated: req-202: 7x"]},
-        {"name": "a PostgreSQL log parsed with a custom pattern",
-         "args": ["assets/examples/postgres-log-excerpt.log", "--max-repeats", "3",
-                  "--pattern", "\\[req=(?P<request>[^\\]]+)\\].*?statement: (?P<sql>.+)$"], "exit": 1,
-         "stdout_contains": ["skipped 1 line(s)", "[FAIL] n-plus-one: r-9f1: 4x select * from invoice_lines where invoice_id=?"]},
-        {"name": "the same log read from standard input",
-         "args": ["-"], "stdin": "a\tSELECT 1 FROM t WHERE id = 1\na\tSELECT 1 FROM t WHERE id = 2\n", "exit": 0,
-         "stdout_contains": ["PASS: 1 request(s), 2 statement(s)"]},
-        {"name": "a log without statements is invalid input",
-         "args": ["assets/examples/empty.log"], "exit": 2, "stderr_contains": ["no SQL statements found"]},
-        {"name": "a pattern without an sql group is invalid input",
-         "args": ["assets/examples/requests-batched.log", "--pattern", "(?P<request>\\S+)"], "exit": 2,
-         "stderr_contains": ["named group (?P<sql>...)"]}
-      ]
+        {
+          "name": "a batched page load passes and only warns on a duplicate lookup",
+          "args": [
+            "assets/examples/requests-batched.log"
+          ],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 3 request(s), 7 statement(s)",
+            "[WARN] repeated: req-103: 2x"
+          ],
+          "stdout_not_contains": [
+            "[FAIL]"
+          ]
+        },
+        {
+          "name": "lazy-loaded children and row-by-row inserts fail",
+          "args": [
+            "assets/examples/requests-n-plus-one.log"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: 2 of 3 request(s)",
+            "[FAIL] n-plus-one: req-201: 8x select id,order_id,sku,qty from order_items where order_id=?",
+            "[FAIL] n-plus-one: req-202: 7x insert into stock_levels"
+          ]
+        },
+        {
+          "name": "a raised limit accepts the 7-row import but not the 8-item loop",
+          "args": [
+            "assets/examples/requests-n-plus-one.log",
+            "--max-repeats",
+            "7"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "FAIL: 1 of 3 request(s)",
+            "[WARN] repeated: req-202: 7x"
+          ]
+        },
+        {
+          "name": "a PostgreSQL log parsed with a custom pattern",
+          "args": [
+            "assets/examples/postgres-log-excerpt.log",
+            "--max-repeats",
+            "3",
+            "--pattern",
+            "\\[req=(?P<request>[^\\]]+)\\].*?statement: (?P<sql>.+)$"
+          ],
+          "exit": 1,
+          "stdout_contains": [
+            "skipped 1 line(s)",
+            "[FAIL] n-plus-one: r-9f1: 4x select * from invoice_lines where invoice_id=?"
+          ]
+        },
+        {
+          "name": "the same log read from standard input",
+          "args": [
+            "-"
+          ],
+          "stdin": "a\tSELECT 1 FROM t WHERE id = 1\na\tSELECT 1 FROM t WHERE id = 2\n",
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: 1 request(s), 2 statement(s)"
+          ]
+        },
+        {
+          "name": "a log without statements is invalid input",
+          "args": [
+            "assets/examples/empty.log"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "no SQL statements found"
+          ]
+        },
+        {
+          "name": "a pattern without an sql group is invalid input",
+          "args": [
+            "assets/examples/requests-batched.log",
+            "--pattern",
+            "(?P<request>\\S+)"
+          ],
+          "exit": 2,
+          "stderr_contains": [
+            "named group (?P<sql>...)"
+          ]
+        }
+      ],
+      "contract": 2
     }
   ]
 }

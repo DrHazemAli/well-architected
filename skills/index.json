@@ -997,6 +997,37 @@
       "category": "software-engineering"
     },
     {
+      "name": "internal-leak-scan",
+      "description": "Scans build outputs, source maps, API responses, logs and error payloads for project-scoped internal material: internal paths and folders, object keys, literal values and patterns defined in .well-architected/internal-leaks.yaml. Use when the user asks whether an internal file, key or value leaks to clients, checks a build or response for internal fields, reviews a stack trace or source map, or sets up an internal-leak gate or edit hook. Deterministic, masks matched values, and requires a reason for every suppression.",
+      "tags": [
+        "api response leak",
+        "build output leak",
+        "confidential",
+        "data exposure",
+        "data leak",
+        "internal files",
+        "internal folders",
+        "internal keys",
+        "internal leak",
+        "internal values",
+        "leak prevention",
+        "leak scan",
+        "redaction",
+        "source map leak",
+        "stack trace leak"
+      ],
+      "path": "skills/software-engineering/internal-leak-scan/SKILL.md",
+      "checks": [
+        {
+          "id": "internal-leak-scan",
+          "script": "skills/software-engineering/internal-leak-scan/scripts/internal_leak_scan.py",
+          "summary": "Scans build outputs, source maps, responses, logs and error payloads for project-scoped internal paths, object keys, values and patterns from a manifest, masking matched values and requiring reasons for suppressions.",
+          "usage": "scan PATH [PATH ...] --manifest FILE [--max-findings N] [--exclude GLOB ...] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
       "name": "internationalization",
       "description": "Internationalization and localization development: i18n/l10n architecture design, translation management, best practices for multilingual applications",
       "tags": [
