@@ -1,5 +1,5 @@
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import type { ModelProviderRegistry } from "../domain/model.js";
+import { parseOptions, type FlagSpec } from "./options.js";
+import type { ModelProviderRegistry } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 

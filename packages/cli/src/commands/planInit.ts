@@ -1,13 +1,12 @@
 import { join } from "node:path";
 
-import { InputError, UsageError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { renderTemplate } from "../domain/create/render.js";
-import type { TemplateSource } from "../domain/create/types.js";
-import type { GitRepository } from "../domain/git.js";
+import { InputError, UsageError, PLAN_CONFIG, PLAN_DIR, resolveRepoRootOrCwd } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import { renderTemplate } from "@well-architected/core";
+import type { TemplateSource } from "@well-architected/core";
+import type { GitRepository } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
-import { PLAN_CONFIG, PLAN_DIR, repoRoot } from "./planSupport.js";
 
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -30,7 +29,7 @@ export class PlanInitCommand implements Command {
     const options = parseOptions(argv, { flags: this.flags, minPositionals: 1, maxPositionals: 1 });
     const id = options.requirePositional(0, "<id>");
     if (!ID_RE.test(id)) throw new UsageError("Plan id must be kebab-case (letters, digits and single hyphens).");
-    const root = await repoRoot(this.git, execution.cwd, execution.signal);
+    const root = await resolveRepoRootOrCwd(this.git, execution.cwd, execution.signal);
     const target = join(root, PLAN_DIR, `${id}.yaml`);
     if (!options.boolean("force") && await execution.files.exists(target)) {
       throw new InputError("plan-exists", `Plan already exists: ${target}`, "Pass --force to replace it.");

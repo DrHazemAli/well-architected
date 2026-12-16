@@ -10,10 +10,10 @@ import {
   buildClaudeAgentArgs,
   ClaudeProvider,
   parseClaudeResult,
-} from "../dist/infrastructure/providers/AgentProviders.js";
-import { ModelProviderFactory } from "../dist/infrastructure/providers/ModelProviderFactory.js";
-import { NodeProcessRunner } from "../dist/infrastructure/process/NodeProcessRunner.js";
-import { CLAUDE_BUILTIN_TOOLS } from "../dist/infrastructure/providers/AgentCliCommands.js";
+} from "@well-architected/core/node";
+import { ModelProviderFactory } from "@well-architected/core/node";
+import { NodeProcessRunner } from "@well-architected/core/node";
+import { CLAUDE_BUILTIN_TOOLS } from "@well-architected/core/node";
 
 const host = {
   name: "wa_probe",

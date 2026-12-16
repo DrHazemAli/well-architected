@@ -6,19 +6,17 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 
-import { ModelProviderFactory } from "../dist/infrastructure/providers/ModelProviderFactory.js";
-import { NodeProcessRunner } from "../dist/infrastructure/process/NodeProcessRunner.js";
-import { toolHostCommand } from "../dist/app/ToolHostCommand.js";
+import { ModelProviderFactory } from "@well-architected/core/node";
+import { NodeProcessRunner } from "@well-architected/core/node";
+import { toolHostCommand } from "@well-architected/core/node";
 
 const live = process.env.WA_LIVE_AGENT_CONFORMANCE === "1";
-const dist = join(process.cwd(), "packages/cli/dist");
 
 function env(values = {}) {
   return { get: (name) => values[name], cwd: () => process.cwd(), home: () => process.env.HOME ?? process.cwd() };
 }
 
 function toolModuleSource() {
-  const budget = pathToFileURL(join(dist, "domain/tools/index.js")).href;
   return `
     import { appendFileSync, writeFileSync } from "node:fs";
     const logPath = process.env.WA_TEST_LOG;

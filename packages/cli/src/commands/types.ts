@@ -1,13 +1,13 @@
-import type { Environment } from "../core/environment.js";
-import type { FileStore } from "../core/files.js";
-import type { InputReader } from "../core/input.js";
-import type { OutputWriter } from "../core/output.js";
-import type { FlagSpec, ParsedOptions } from "../core/options.js";
-import type { PromptPort } from "../core/prompt.js";
-import type { ModelSelection } from "../domain/model.js";
-import type { ConfigService } from "../domain/config/ConfigService.js";
-import type { ModelConfigService } from "../domain/config/ModelConfigService.js";
-import type { ModelOverrides } from "../domain/modelConfig.js";
+import type { Environment, Scheduler } from "@well-architected/core";
+import type { FileStore } from "@well-architected/core";
+import type { InputReader } from "./input.js";
+import type { OutputWriter } from "./output.js";
+import type { FlagSpec, ParsedOptions } from "./options.js";
+import type { PromptPort } from "./prompt.js";
+import type { ModelSelection } from "@well-architected/core";
+import type { ConfigService } from "@well-architected/core";
+import type { ModelConfigService } from "@well-architected/core";
+import type { ModelOverrides } from "@well-architected/core";
 
 export interface CommandExecution {
   cwd: string;
@@ -16,6 +16,7 @@ export interface CommandExecution {
   input: InputReader;
   output: OutputWriter;
   signal: AbortSignal;
+  scheduler: Scheduler;
   version: string;
   prompt?: PromptPort;
   config: ConfigService;

@@ -138,7 +138,9 @@ def check_skill(path: Path, categories: dict[Path, str], translation_only: set[s
 
 
 def check_links() -> None:
-    skip_dirs = {".git", "node_modules", "dist", "tests", "internal", ".internal"}
+    # `internals/` is an ignored directory of vendored reference checkouts, not
+    # part of this repository's documentation or skill surface.
+    skip_dirs = {".git", "node_modules", "dist", "tests", "internal", ".internal", "internals"}
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d not in skip_dirs]
         for fn in filenames:

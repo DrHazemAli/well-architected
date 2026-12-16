@@ -1,11 +1,8 @@
-import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-
-import { InputError, UsageError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import type { ConfigScope } from "../domain/config/index.js";
-import { isConfigObject } from "../domain/config/index.js";
-import type { ConfigService } from "../domain/config/ConfigService.js";
-import type { ModelConfigService } from "../domain/config/ModelConfigService.js";
+import { InputError, UsageError, setConfigPath } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import type { ConfigScope } from "@well-architected/core";
+import type { ConfigService } from "@well-architected/core";
+import type { ModelConfigService } from "@well-architected/core";
 import {
   applyModelSettingsRaw,
   applyPricingRateRaw,
@@ -13,7 +10,7 @@ import {
   type ModelSettings,
   type PricingRates,
   type PricingTable,
-} from "../domain/modelConfig.js";
+} from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 
@@ -41,40 +38,6 @@ function scopeOf(options: ReturnType<typeof parseOptions>, allowEffective: boole
     throw new UsageError("--scope must be user or project");
   }
   return value as ConfigScope | "effective";
-}
-
-function formatYaml(value: unknown): string {
-  return stringifyYaml(value, { lineWidth: 100 }).trimEnd();
-}
-
-function parseValue(raw: string): unknown {
-  try {
-    return parseYaml(raw) as unknown;
-  } catch (error) {
-    throw new InputError("config-value", `Could not parse configuration value: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-
-function setPath(target: Record<string, unknown>, key: string, value: unknown): void {
-  const parts = key.split(".").map((part) => part.trim());
-  if (parts.length === 0 || parts.some((part) => part === "")) {
-    throw new UsageError("Configuration keys must be non-empty dotted paths");
-  }
-  if (parts.some((part) => part === "__proto__" || part === "constructor" || part === "prototype")) {
-    throw new UsageError("Configuration keys cannot use prototype property names");
-  }
-  let cursor = target;
-  for (let index = 0; index < parts.length - 1; index += 1) {
-    const part = parts[index]!;
-    const next = cursor[part];
-    if (next === undefined) {
-      cursor[part] = {};
-    } else if (!isConfigObject(next)) {
-      throw new InputError("config-path", `Cannot set ${key}: ${parts.slice(0, index + 1).join(".")} is not a mapping`);
-    }
-    cursor = cursor[part] as Record<string, unknown>;
-  }
-  cursor[parts[parts.length - 1]!] = value;
 }
 
 function modelFlags(options: ReturnType<typeof parseOptions>): Record<string, unknown> {
@@ -109,7 +72,7 @@ export class ConfigShowCommand implements Command {
     if (options.boolean("json")) {
       execution.output.json({ schema_version: 1, scope, config });
     } else {
-      execution.output.writeLine(formatYaml(config));
+      execution.output.writeLine(execution.config.formatValue(config));
     }
     return 0;
   }
@@ -126,10 +89,10 @@ export class ConfigSetCommand implements Command {
   async run(argv: readonly string[], execution: CommandExecution): Promise<number> {
     const options = parseOptions(argv, { flags: this.flags, minPositionals: 2, maxPositionals: 2 });
     const key = options.requirePositional(0, "<section.path>");
-    const value = parseValue(options.requirePositional(1, "<value>"));
+    const value = execution.config.parseValue(options.requirePositional(1, "<value>"));
     const scope = scopeOf(options, false) as ConfigScope;
     const updated = await this.config.update(scope, execution.cwd, (raw) => {
-      setPath(raw, key, value);
+      setConfigPath(raw, key, value);
     });
     if (options.boolean("json")) {
       execution.output.json({ schema_version: 1, scope, key, config: updated });
@@ -196,7 +159,7 @@ export class ConfigAgentCommand implements Command {
       if (options.boolean("json")) {
         execution.output.json({ schema_version: 1, scope, models: updated.models ?? {}, config: updated });
       } else {
-        execution.output.writeLine(formatYaml(updated.models ?? {}));
+        execution.output.writeLine(execution.config.formatValue(updated.models ?? {}));
       }
       return 0;
     }
@@ -212,7 +175,7 @@ export class ConfigAgentCommand implements Command {
         selection: selection ?? null,
       });
     } else {
-      execution.output.writeLine(formatYaml(models));
+      execution.output.writeLine(execution.config.formatValue(models));
       if (selection !== undefined) {
         execution.output.writeLine(`Resolved provider: ${selection.provider}${selection.model === undefined ? "" : ` (${selection.model})`}`);
       }
@@ -246,7 +209,7 @@ export class ConfigPricingCommand implements Command {
     } else if (Object.keys(pricing).length === 0) {
       execution.output.writeLine("No pricing configured.");
     } else {
-      execution.output.writeLine(formatYaml(pricing));
+      execution.output.writeLine(execution.config.formatValue(pricing));
     }
     return 0;
   }

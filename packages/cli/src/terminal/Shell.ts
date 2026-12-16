@@ -1,11 +1,11 @@
 import { createInterface, type Interface } from "node:readline";
 import type { Readable } from "node:stream";
 
-import type { OutputWriter } from "../core/output.js";
-import { errorStyleOf, styleOf } from "../core/output.js";
-import { asCliError } from "../core/errors.js";
-import type { PromptPort } from "../core/prompt.js";
-import type { Style } from "../core/style.js";
+import type { OutputWriter } from "../commands/output.js";
+import { errorStyleOf, styleOf } from "../commands/output.js";
+import { asCliError } from "@well-architected/core";
+import type { PromptPort } from "../commands/prompt.js";
+import type { Style } from "../commands/style.js";
 import type { CommandRegistry } from "../commands/CommandRegistry.js";
 import {
   categoryCounts,
@@ -13,10 +13,10 @@ import {
   type RoutingResult,
   type SkillCatalog,
   type SkillRecord,
-} from "../domain/skills/index.js";
+} from "@well-architected/core";
 import { splitCommandLine } from "./args.js";
 import { readPickAnswer, renderPick, type PickItem } from "./Picker.js";
-import { NO_MOTION_ENV, Progress } from "../core/progress.js";
+import { NO_MOTION_ENV, Progress } from "../commands/progress.js";
 
 export interface ShellHost {
   registry: CommandRegistry;

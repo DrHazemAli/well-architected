@@ -73,9 +73,9 @@ python3 tools/repo/validate_skills.py
 python3 tools/repo/build_catalog.py --check
 python3 tools/repo/run_checks.py
 python3 -m unittest discover -s tests
-npm --prefix packages/cli ci
-npm --prefix packages/cli run build
-node --test packages/cli/tests/*.test.mjs
+npm ci
+npm run build
+npm test
 python3 tools/repo/audit_coverage.py
 node packages/cli/scripts/route-coverage.mjs
 ```

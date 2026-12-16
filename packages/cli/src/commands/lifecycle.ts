@@ -1,15 +1,15 @@
 import { resolve } from "node:path";
 
-import { InputError, UsageError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { isDelegateAgent, type DelegateAgent } from "../domain/delegation/index.js";
+import { InputError, UsageError } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import { isDelegateAgent, type DelegateAgent } from "@well-architected/core";
 import {
   ClaudeLifecycle,
   formatUsageLine,
   type ClaudeStopInput,
   type ClaudeUsageInput,
   type LifecycleCheckpoint,
-} from "../domain/lifecycle/index.js";
+} from "@well-architected/core";
 import { isRecord } from "./support.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";

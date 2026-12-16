@@ -1,4 +1,4 @@
-import type { Style } from "../core/style.js";
+import type { Style } from "../commands/style.js";
 
 export interface PickItem<T> {
   label: string;

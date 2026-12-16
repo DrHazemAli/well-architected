@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { test } from "node:test";
 
-import { ModelProviderFactory } from "../dist/infrastructure/providers/ModelProviderFactory.js";
+import { ModelProviderFactory } from "@well-architected/core/node";
 
 const env = (values = {}) => ({
   get: (name) => values[name],

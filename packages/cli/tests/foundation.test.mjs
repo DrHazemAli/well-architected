@@ -8,19 +8,19 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-import { CompositionRoot } from "../dist/app/CompositionRoot.js";
-import { ConfigService } from "../dist/domain/config/ConfigService.js";
-import { modelConfigSections } from "../dist/domain/config/ModelConfigService.js";
-import { parseModelSettings, parsePricingTable } from "../dist/domain/modelConfig.js";
-import { calculateUsageCost } from "../dist/domain/usage/pricing.js";
-import { summarizeUsage, UsageAccountingService } from "../dist/domain/usage/accounting.js";
-import { UsageAccountingProviderRegistry } from "../dist/domain/usage/UsageAccountingRegistry.js";
-import { BoundedToolExecutor } from "../dist/domain/tools/ToolExecutor.js";
-import { BoundedMcpToolset } from "../dist/infrastructure/mcp/BoundedMcpToolset.js";
-import { WorkerTaskRunner } from "../dist/infrastructure/tools/WorkerTaskRunner.js";
-import { JsonlUsageLedgerRepository } from "../dist/infrastructure/usage/JsonlUsageLedgerRepository.js";
-import { YamlConfigRepository } from "../dist/infrastructure/config/YamlConfigRepository.js";
-import { NodeFileStore } from "../dist/infrastructure/files/NodeFileStore.js";
+import { CompositionRoot } from "../dist/composition/CompositionRoot.js";
+import { ConfigService } from "@well-architected/core";
+import { modelConfigSections } from "@well-architected/core";
+import { parseModelSettings, parsePricingTable } from "@well-architected/core";
+import { calculateUsageCost } from "@well-architected/core";
+import { summarizeUsage, UsageAccountingService } from "@well-architected/core";
+import { UsageAccountingProviderRegistry } from "@well-architected/core";
+import { BoundedToolExecutor } from "@well-architected/core";
+import { BoundedMcpToolset } from "@well-architected/core/node";
+import { WorkerTaskRunner } from "@well-architected/core/node";
+import { JsonlUsageLedgerRepository } from "@well-architected/core/node";
+import { YamlConfigRepository } from "@well-architected/core/node";
+import { NodeFileStore } from "@well-architected/core/node";
 
 const cli = resolve(import.meta.dirname, "..", "dist", "cli.js");
 

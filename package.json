@@ -5,9 +5,15 @@
   "description": "Engineering skills and CLI for coding agents",
   "license": "MIT",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "build": "npm run build --workspace @well-architected/core && npm run build --workspace well-architected-cli",
+    "test": "npm run build && node --test packages/core/tests/*.test.mjs packages/cli/tests/*.test.mjs"
   },
   "devDependencies": {
     "husky": "^9.1.7"
-  }
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/cli"
+  ]
 }

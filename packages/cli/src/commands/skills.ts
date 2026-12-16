@@ -1,10 +1,10 @@
-import { InputError, UsageError } from "../core/errors.js";
-import type { ParsedOptions } from "../core/options.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { styleOf } from "../core/output.js";
-import { buildSkillBrief } from "../domain/skills/brief.js";
-import { categoryCounts, findSkill } from "../domain/skills/index.js";
-import type { SkillRecord, SkillRepository, SkillRouter } from "../domain/skills/index.js";
+import { InputError, UsageError } from "@well-architected/core";
+import type { ParsedOptions } from "./options.js";
+import { parseOptions, type FlagSpec } from "./options.js";
+import { styleOf } from "./output.js";
+import { buildSkillBrief } from "@well-architected/core";
+import { categoryCounts, findSkill } from "@well-architected/core";
+import type { SkillRecord, SkillRepository, SkillRouter } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 
@@ -103,7 +103,7 @@ export class SkillsListCommand implements Command {
     const catalog = await this.repository.load();
     const category = options.string("category");
     const tag = options.string("tag");
-    const { filterSkills } = await import("../domain/skills/index.js");
+    const { filterSkills } = await import("@well-architected/core");
     const skills = filterSkills(catalog, {
       ...(category === undefined ? {} : { category }),
       ...(tag === undefined ? {} : { tag }),

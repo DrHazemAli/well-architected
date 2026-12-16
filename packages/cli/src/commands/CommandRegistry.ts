@@ -1,6 +1,6 @@
 import type { Command } from "./types.js";
-import { formatFlags } from "../core/options.js";
-import { PLAIN, type Style } from "../core/style.js";
+import { formatFlags } from "./options.js";
+import { PLAIN, type Style } from "./style.js";
 
 export interface CommandMatch {
   command: Command;

@@ -1,6 +1,6 @@
-import { InputError, InterruptedError } from "../core/errors.js";
-import type { PromptPort } from "../core/prompt.js";
-import type { CreateRequest, DetectionResult } from "../domain/create/types.js";
+import { InputError, InterruptedError } from "@well-architected/core";
+import type { PromptPort } from "./prompt.js";
+import type { CreateRequest, DetectionResult } from "@well-architected/core";
 
 export interface PromptRunInput {
   request: CreateRequest;

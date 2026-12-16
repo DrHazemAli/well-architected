@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { after, test } from "node:test";
 
 import { parse as parseYaml } from "yaml";
-import { parseGateConfig } from "../dist/domain/gate/index.js";
+import { parseGateConfig } from "@well-architected/core";
 
 const cli = resolve(import.meta.dirname, "..", "dist", "cli.js");
 const roots = [];

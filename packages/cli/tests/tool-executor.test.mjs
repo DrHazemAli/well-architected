@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 
-import { BoundedToolExecutor } from "../dist/domain/tools/ToolExecutor.js";
-import { ToolExecutionBudget, ToolExecutionError } from "../dist/domain/tools/index.js";
-import { WorkerTaskRunner } from "../dist/infrastructure/tools/WorkerTaskRunner.js";
+import { BoundedToolExecutor } from "@well-architected/core";
+import { ToolExecutionBudget, ToolExecutionError } from "@well-architected/core";
+import { WorkerTaskRunner } from "@well-architected/core/node";
 
 const clock = { nowMs: () => 0 };
 

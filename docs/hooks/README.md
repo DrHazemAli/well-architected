@@ -59,4 +59,4 @@ and run with `python3 tools/repo/run_checks.py --only hooks`; the Azure hook che
 category. The plan guard wrapper forwarding test lives in `tests/hooks/test_hooks.py`, and its event
 and decision behavior is covered in `packages/cli/tests/plan.test.mjs`. Run repository tests with
 `python3 -m unittest discover -s tests` and the CLI suite with
-`node --test packages/cli/tests/*.test.mjs`.
+`npm --prefix packages/cli test`.

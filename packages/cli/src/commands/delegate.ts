@@ -1,13 +1,13 @@
 import { resolve } from "node:path";
 
-import { InputError, UsageError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
+import { InputError, UsageError } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
 import {
   isDelegateAgent,
   type DelegateAgent,
   type DelegateRunSummary,
   type Delegator,
-} from "../domain/delegation/index.js";
+} from "@well-architected/core";
 import { readTextArtifact } from "./support.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";

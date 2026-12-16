@@ -1,9 +1,10 @@
 import { resolve } from "node:path";
 
-import { InputError } from "../core/errors.js";
-import type { FileStore } from "../core/files.js";
+import { InputError, isRecord } from "@well-architected/core";
+export { isRecord };
+import type { FileStore } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
-import { formatFlags } from "../core/options.js";
+import { formatFlags } from "./options.js";
 
 export function commandHelp(command: Command): string {
   const flags = formatFlags(command.flags);
@@ -55,9 +56,6 @@ export function resolveFrom(cwd: string, path: string): string {
   return resolve(cwd, path);
 }
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 export function printLines(execution: CommandExecution, lines: readonly string[]): void {
   for (const line of lines) execution.output.writeLine(line);

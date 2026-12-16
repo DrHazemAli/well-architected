@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 
-import { toolHostCommand } from "../dist/app/ToolHostCommand.js";
+import { toolHostCommand } from "@well-architected/core/node";
 
 async function rpc(command, requests, env = {}) {
   const child = spawn(command.command, [...command.args], { env: { ...process.env, ...(command.env ?? {}), ...env }, stdio: ["pipe", "pipe", "pipe"] });
@@ -25,8 +25,7 @@ async function rpc(command, requests, env = {}) {
 
 function moduleSource() {
   return `
-    import { BoundedToolExecutor } from ${JSON.stringify(pathToFileURL(join(process.cwd(), "packages/cli/dist/domain/tools/ToolExecutor.js")).href)};
-    import { ToolExecutionBudget } from ${JSON.stringify(pathToFileURL(join(process.cwd(), "packages/cli/dist/domain/tools/index.js")).href)};
+    import { BoundedToolExecutor, ToolExecutionBudget } from ${JSON.stringify(import.meta.resolve("@well-architected/core"))};
     const tools = new Map();
     tools.set("echo_probe", {
       definition: { name: "echo_probe", description: "Echo", inputSchema: { type: "object", properties: { value: { type: "string" } }, required: ["value"], additionalProperties: false } },

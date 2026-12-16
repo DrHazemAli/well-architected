@@ -5,13 +5,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { CodexProvider, parseCodexJsonl } from "../dist/infrastructure/providers/AgentProviders.js";
+import { CodexProvider, parseCodexJsonl } from "@well-architected/core/node";
 import {
   buildOpenCodeConfig,
   buildOpenCodeIsolatedEnv,
   parseOpenCodeModelRef,
-} from "../dist/infrastructure/providers/OpenCodeProvider.js";
-import { TOOL_HOST_READY_FILE_ENV } from "../dist/infrastructure/mcp/contracts.js";
+} from "@well-architected/core/node";
+import { TOOL_HOST_READY_FILE_ENV } from "@well-architected/core/node";
 
 const host = {
   name: "wa_probe",

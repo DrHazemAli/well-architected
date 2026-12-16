@@ -10,7 +10,7 @@ Checks:
   * skills/index.json lists every skill exactly once, with a real path and matching checks.
   * .claude-plugin/marketplace.json lists every skill exactly once across its plugins.
   * CATALOG.md links every skill exactly once and its headline counts match.
-  * If packages/cli/dist/skills exists, the bundled tree lists every skill.
+  * If packages/core/dist/skills exists, the bundled tree lists every skill.
 
 Exit 0 when every surface agrees, 1 on a coverage failure, 2 for unreadable input.
 Deterministic: standard library plus PyYAML; no clock, network or randomness.
@@ -35,7 +35,7 @@ TRANSLATION = ROOT / "tools" / "repo" / "translation-only.txt"
 INDEX = SKILLS / "index.json"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 CATALOG = ROOT / "CATALOG.md"
-DIST = ROOT / "packages" / "cli" / "dist" / "skills"
+DIST = ROOT / "packages" / "core" / "dist" / "skills"
 TOOL = "audit-coverage"
 
 
@@ -168,7 +168,7 @@ def check_dist(disk: set[str]) -> tuple[str, list[str], dict]:
     if not DIST.exists():
         return "skipped", [], {}
     found = {path.parent.relative_to(DIST).as_posix() for path in DIST.rglob("SKILL.md")}
-    findings = [] if found == disk else ["packages/cli/dist/skills does not match the skill tree"]
+    findings = [] if found == disk else ["packages/core/dist/skills does not match the skill tree"]
     return ("ok" if not findings else "fail"), findings, {"skills": len(found)}
 
 

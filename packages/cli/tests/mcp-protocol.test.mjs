@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { Readable, Writable } from "node:stream";
 import { test } from "node:test";
 
-import { McpServer } from "../dist/mcp/McpServer.js";
-import { MemoryMcpToolset } from "../dist/mcp/memory/MemoryMcpToolset.js";
-import { StdioMcpServer } from "../dist/infrastructure/mcp/StdioMcpServer.js";
+import { McpServer } from "@well-architected/core/node";
+import { MemoryMcpToolset } from "@well-architected/core/node";
+import { StdioMcpServer } from "@well-architected/core/node";
 
 class Collector extends Writable {
   chunks = [];

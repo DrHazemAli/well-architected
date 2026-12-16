@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { NodeProcessRunner } from "../dist/infrastructure/process/NodeProcessRunner.js";
+import { NodeProcessRunner } from "@well-architected/core/node";
 
 async function waitForFile(path, timeoutMs = 3000) {
   const deadline = Date.now() + timeoutMs;

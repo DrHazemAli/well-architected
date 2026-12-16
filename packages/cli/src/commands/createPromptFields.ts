@@ -1,13 +1,13 @@
 import { basename, resolve } from "node:path";
 
-import { recommendArchitecture } from "../domain/create/architecture.js";
-import { ALL_HOOKS, LANGUAGE_CATALOG } from "../domain/create/catalog.js";
+import { recommendArchitecture } from "@well-architected/core";
+import { ALL_HOOKS, LANGUAGE_CATALOG } from "@well-architected/core";
 import {
   frameworksFor,
   isFrameworkFor,
   parseArchitecture,
-} from "../domain/create/catalogLookup.js";
-import { parseHookList } from "../domain/create/config.js";
+} from "@well-architected/core";
+import { parseHookList } from "@well-architected/core";
 import {
   LANGUAGE_CHOICES,
   parseAgentsChoice,
@@ -17,7 +17,7 @@ import {
   parseTeamSize,
   validateProjectName,
   yesNo,
-} from "../domain/create/questions.js";
+} from "@well-architected/core";
 import {
   ARCHITECTURES,
   type AgentsMode,
@@ -25,7 +25,7 @@ import {
   type CreateRequest,
   type DetectionResult,
   type Language,
-} from "../domain/create/types.js";
+} from "@well-architected/core";
 import { askPrompt, type PromptRunInput } from "./createPromptCore.js";
 
 function defaultName(request: CreateRequest, detection: DetectionResult, cwd: string): string {

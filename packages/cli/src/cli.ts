@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { Application, splitGlobalFlags } from "./app/Application.js";
-import { CompositionRoot } from "./app/CompositionRoot.js";
-import { asCliError } from "./core/errors.js";
-import { colorEnabled, Style } from "./core/style.js";
+import { Application, splitGlobalFlags } from "./composition/Application.js";
+import { CompositionRoot } from "./composition/CompositionRoot.js";
+import { asCliError } from "@well-architected/core";
+import { colorEnabled, Style } from "./commands/style.js";
 
 async function main(): Promise<number> {
   const controller = new AbortController();

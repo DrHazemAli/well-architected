@@ -4,10 +4,10 @@ import { test } from "node:test";
 import {
   EXPLICIT_ARCHITECTURE_REASON,
   recommendArchitecture,
-} from "../dist/domain/create/architecture.js";
-import { mergeSettings, buildGeneratedHookSettings, parseSettingsObject } from "../dist/domain/create/hooks.js";
-import { isSafeRelativePath, parseProjectManifest } from "../dist/domain/create/templates.js";
-import { validateRenderedGate, validateRenderedLeakManifest } from "../dist/domain/create/validate.js";
+} from "@well-architected/core";
+import { mergeSettings, buildGeneratedHookSettings, parseSettingsObject } from "@well-architected/core";
+import { isSafeRelativePath, parseProjectManifest } from "@well-architected/core";
+import { validateRenderedGate, validateRenderedLeakManifest } from "@well-architected/core";
 
 const NO_FIT = { services: false, events: false, isolation: false, ops: false };
 const ALL_FIT = { services: true, events: true, isolation: true, ops: true };

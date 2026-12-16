@@ -1,29 +1,36 @@
 import { resolve } from "node:path";
 
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { checkPreTool, completionSignals, signalsFromFindings } from "../domain/plan/drift.js";
-import { renderPlanBrief } from "../domain/plan/brief.js";
-import { renderHookOutput, type HookOutcome } from "../domain/plan/hookResponse.js";
+import { parseOptions, type FlagSpec } from "./options.js";
+import {
+  checkPreTool,
+  completionSignals,
+  createJudgeProvider,
+  guardFindings,
+  loadGuardConfig,
+  readPlanGuardState,
+  resolveGuardPlan,
+  resolveRepoRootOrCwd,
+  runSemanticJudge,
+  signalsFromFindings,
+  toolSummary,
+  writePlanGuardState,
+  changedPlanFiles,
+} from "@well-architected/core";
+import { renderPlanBrief } from "@well-architected/core";
+import { renderHookOutput, type HookOutcome } from "@well-architected/core";
 import {
   blockCountForPrompt, advanceState, recordBlock, shouldRunJudge, type HookPayload,
-} from "../domain/plan/state.js";
+} from "@well-architected/core";
 import {
   batchOutcome, compactOutcome, planContextText, preToolOutcome, stopOutcome, taskOutcome,
-} from "../domain/plan/guardOutcome.js";
-import type { DriftSignal, GuardConfig, GuardState, PlanDocument } from "../domain/plan/types.js";
-import type { JudgeContext, JudgeOutput } from "../domain/plan/judge.js";
-import type { ModelProviderRegistry } from "../domain/model.js";
-import type { ProcessRunner } from "../domain/process.js";
-import type { SkillRepository } from "../domain/skills/index.js";
-import type { GitRepository } from "../domain/git.js";
+} from "@well-architected/core";
+import type { DriftSignal, GuardConfig, GuardState, PlanDocument } from "@well-architected/core";
+import type { JudgeContext, JudgeOutput } from "@well-architected/core";
+import type { ModelProviderRegistry } from "@well-architected/core";
+import type { ProcessRunner } from "@well-architected/core";
+import type { SkillRepository } from "@well-architected/core";
+import type { GitRepository } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
-import {
-  changedFiles, repoRoot,
-} from "./planSupport.js";
-import {
-  createJudgeProvider, guardFindings, loadGuardConfig, readGuardState, resolveGuardPlan,
-  runSemanticJudge, toolSummary, writeGuardState,
-} from "./planGuardSupport.js";
 
 function parsePayload(raw: string): HookPayload | null {
   if (raw.trim() === "") return null;
@@ -61,9 +68,16 @@ export class PlanGuardCommand implements Command {
     root: string,
     planPath: string,
   ): Promise<{ signals: DriftSignal[]; error?: string }> {
-    const result = await guardFindings(
-      this.repository, this.runner, execution.files, this.git, execution, root, planPath,
-    );
+    const result = await guardFindings({
+      repository: this.repository,
+      runner: this.runner,
+      files: execution.files,
+      env: execution.env,
+      git: this.git,
+      root,
+      planPath,
+      signal: execution.signal,
+    });
     return {
       signals: signalsFromFindings(result.findings),
       ...(result.error === undefined ? {} : { error: result.error }),
@@ -84,11 +98,11 @@ export class PlanGuardCommand implements Command {
     const summary = toolSummary(payload);
     const context: JudgeContext = {
       event,
-      changedFiles: await changedFiles(this.git, root, undefined, execution.signal),
+      changedFiles: await changedPlanFiles(this.git, root, undefined, execution.signal),
       ...(typeof payload.last_assistant_message === "string" ? { lastMessage: payload.last_assistant_message } : {}),
       ...(summary === undefined ? {} : { toolSummary: summary }),
     };
-    return runSemanticJudge(created.provider, plan, signals, context, config.semantic_judge.timeout_seconds, execution.signal);
+    return runSemanticJudge(created.provider, plan, signals, context, config.semantic_judge.timeout_seconds, execution.signal, execution.scheduler);
   }
 
   async run(argv: readonly string[], execution: CommandExecution): Promise<number> {
@@ -101,7 +115,7 @@ export class PlanGuardCommand implements Command {
     let resolved;
     try {
       const cwd = typeof payload.cwd === "string" ? resolve(execution.cwd, payload.cwd) : execution.cwd;
-      root = await repoRoot(this.git, cwd, execution.signal);
+      root = await resolveRepoRootOrCwd(this.git, cwd, execution.signal);
       config = await loadGuardConfig(execution.files, root, options.string("config"), execution.cwd);
       if (!config.enabled) return 0;
       resolved = await resolveGuardPlan(execution.files, root, config, options.string("plan"));
@@ -113,7 +127,7 @@ export class PlanGuardCommand implements Command {
     const { planPath, plan } = resolved;
     const sessionId = typeof payload.session_id === "string" && payload.session_id !== "" ? payload.session_id : "unknown";
     const promptId = typeof payload.prompt_id === "string" ? payload.prompt_id : undefined;
-    let state: GuardState = advanceState(await readGuardState(execution.files, root, sessionId), event, promptId);
+    let state: GuardState = advanceState(await readPlanGuardState(execution.files, root, sessionId), event, promptId);
     let outcome: HookOutcome = { action: "none" };
 
     if (event === "SessionStart" || event === "SubagentStart" || event === "UserPromptSubmit") {
@@ -129,7 +143,7 @@ export class PlanGuardCommand implements Command {
       if (event === "Stop" || event === "SubagentStop") {
         const blocks = blockCountForPrompt(state, promptId);
         if (payload.stop_hook_active === true && blocks >= config.stop.max_blocks_per_prompt) {
-          await writeGuardState(execution.files, root, sessionId, state);
+          await writePlanGuardState(execution.files, root, sessionId, state);
           return 0;
         }
       }
@@ -179,7 +193,7 @@ export class PlanGuardCommand implements Command {
       const brief = `Preserve this checked plan contract during compaction:\n\n${renderPlanBrief(plan)}`;
       outcome = compactOutcome(checked.signals, config, brief);
     }
-    await writeGuardState(execution.files, root, sessionId, state);
+    await writePlanGuardState(execution.files, root, sessionId, state);
     const rendered = renderHookOutput(event, outcome);
     if (rendered.json !== undefined) execution.output.json(rendered.json);
     if (rendered.text !== undefined) {

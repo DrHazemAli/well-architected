@@ -1,58 +1,45 @@
-# `wa` architecture and ownership
+# `well-architected-cli` architecture and ownership
 
-`wa` is a single-process TypeScript CLI. The composition root builds concrete
-adapters once, commands receive interfaces, and every command owns its resource
-lifetime. The dependencies point inward:
+`well-architected-cli` is the driving adapter for the `wa` command. It contains
+no shared domain, provider, configuration, usage, tool-execution, MCP transport
+or module implementation and no shared parser/codec dependency. All shared
+behavior and module-service composition lives in `@well-architected/core`; its
+runtime dependency set is only `@well-architected/core`.
 
-```
-cli.ts
-  └─ app/CompositionRoot        (only place that constructs adapters)
-       ├─ commands/*             (orchestration, one command = one operation)
-       ├─ domain/*               (pure rules and contracts)
-       └─ infrastructure/*       (Git, HTTP, PGlite, process, filesystem)
-```
+## Host layers
 
-## Boundaries
+| Layer | Location | Responsibility | May depend on |
+|---|---|---|---|
+| Commands | `src/commands/` | Argument parsing, command surfaces, CLI-local presentation helpers and option contracts; orchestrate Core use-case services | CLI commands, `@well-architected/core` contracts |
+| Terminal | `src/terminal/` | Interactive shell, picker, terminal progress, stdin/stdout/prompt adapters | CLI commands/terminal, `@well-architected/core` contracts |
+| Composition | `src/composition/` | `Application`, `CompositionRoot` (extends Core `ApplicationRoot`), version and process-level wiring | CLI host layers, `@well-architected/core`, `@well-architected/core/node` |
+| Entry | `src/cli.ts` | Process signal handling, exit code mapping, CLI entrypoint | CLI composition/commands, Core contracts |
 
-| Module | Owns | Depends on |
-|---|---|---|
-| `core/` | Errors, exit codes, option parsing, JSON envelopes, environment/paths, color decisions | nothing |
-| `domain/skills` | skill metadata, the checks each skill ships, deterministic routing | skill repository contract |
-| `domain/evaluation` | metric extraction, threshold gates | nothing |
-| `domain/review` | manifest rules | nothing |
-| `domain/audit` | tool-call approval ordering | nothing |
-| `domain/handoff` | report model, redaction, capture contract | Git contract, model contract |
-| `domain/memory` | record validation, lexical ranking, bounded recall | memory repository contract |
-| `domain/guardrails` | deterministic policy and verdict semantics | Git contract, model contract |
-| `domain/gate` | gate config validation, path globs, mode and file selection, finding normalization | nothing |
-| `domain/create` | project detection, architecture fit, config/answer validation, template rendering, hook settings merge, write planning and preflight | template/file ports, catalog |
-| `domain/plan` | checked-plan parsing, briefs, guard config/cadence, deterministic drift rules, hook responses/state, optional semantic judge, proof outcomes | plan checker skill (process), model provider |
-| `domain/delegation` | task assembly, quota signals, recovery contract | process contract, handoff |
-| `infrastructure/` | concrete Git CLI, HTTP providers, process spawn, PGlite, files | domain contracts |
-| `commands/` | argument validation, adapter calls, output and exit codes | domain + core contracts |
-| `terminal/` | interactive shell, pickers, completion, history, cancellation, spinner | command dispatcher, skill catalog |
-| `app/` | wiring and top-level dispatch | every layer above |
+## Wiring
 
-## Lifecycle invariants
+`ApplicationRoot` in `@well-architected/core/node` owns shared module-service
+wiring; `CompositionRoot` only extends it to wire CLI commands and terminal
+adapters. Commands never import `@well-architected/core/node` and never import
+Core source files directly. Core use cases own gate execution, check execution,
+guard evaluation/auditing, plan contract/proof verification and config value
+editing so the future Studio adapter reuses them instead of reimplementing
+them.
 
-- A command opens PGlite and its per-checkout lock for one operation and closes
-  both in `finally`. Semantic recall releases the database and lock **before**
-  an external model call.
-- The memory lock is a directory created atomically. It is shared by the CLI,
-  the prompt hook, and the MCP server, and is never removed by a process that
-  did not create it.
-- A handoff is captured before a recovery checkpoint is written. Checkpoints are
-  written with a temporary file plus rename so a crash cannot leave a partial
-  report.
-- Credentials are read from the environment by name at the point of use. They
-  are never stored in options, reports, audit records, or prompts.
-- Model requests receive redacted text. Deterministic credential detection runs
-  before any model classification.
-- Skill checks run as `python3 <script> <args>` without a shell. The script path
-  comes from the bundled index and is resolved inside the skill root; a path that
-  escapes it is rejected. The tool's exit code is returned unchanged.
-- Color is decoration only. It is decided once per stream from the TTY state,
-  `NO_COLOR`, `FORCE_COLOR`, `TERM` and `--no-color`/`--color`; `--json` output is
-  never colored.
-- Cancellation propagates as an `AbortSignal` to Git, HTTP, and child processes;
-  interrupted commands exit `130`.
+Shared assets (skills, project templates, hook configs/scripts) are built and
+distributed with `@well-architected/core`; `AssetLocator` resolves them from the
+Core package. The CLI tarball contains only its host code.
+
+## Lifecycle invariants preserved
+
+- Commands own their resource lifetime; memory opens/closes PGlite and its lock
+  in `finally`, and semantic recall releases the database/lock before external
+  model calls.
+- Directory locks are atomic and are never removed by a non-owner process.
+- Handoffs are captured before recovery checkpoints; checkpoints are written
+  via temp file + rename in Core.
+- Credentials are read from environment variables by name at use; no secret
+  values enter options, reports, prompts or audit records.
+- Model requests receive redacted text.
+- Skill checks run as `python3 <script> <args>` without a shell.
+- Color is decoration only; `--json` output is never colored.
+- Cancellation propagates via `AbortSignal`; interrupted commands exit `130`.

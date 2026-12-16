@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { SkillRouter } from "../dist/domain/skills/index.js";
+import { SkillRouter } from "@well-architected/core";
 
-const catalog = JSON.parse(await readFile(new URL("../dist/skills/index.json", import.meta.url), "utf8"));
+const catalog = JSON.parse(await readFile(new URL("../../core/dist/skills/index.json", import.meta.url), "utf8"));
 const router = new SkillRouter();
 const misses = [];
 

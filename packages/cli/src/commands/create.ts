@@ -1,12 +1,12 @@
 import { join, resolve } from "node:path";
 
-import type { PromptFactory, PromptPort } from "../core/prompt.js";
-import { detectProject } from "../domain/create/detect.js";
-import { loadTemplates } from "../domain/create/templates.js";
-import { planProjectWrites } from "../domain/create/plan.js";
-import { preflightWrites } from "../domain/create/preflight.js";
-import { buildReport, toPosixRelative } from "../domain/create/report.js";
-import { resolveAnswers } from "../domain/create/resolve.js";
+import type { PromptFactory, PromptPort } from "./prompt.js";
+import { detectProject } from "@well-architected/core";
+import { loadTemplates } from "@well-architected/core";
+import { planProjectWrites } from "@well-architected/core";
+import { preflightWrites } from "@well-architected/core";
+import { buildReport, toPosixRelative } from "@well-architected/core";
+import { applyProjectWrites, gatherCreateSnapshot, resolveAnswers } from "@well-architected/core";
 import type {
   CreateAnswers,
   CreateRequest,
@@ -15,11 +15,9 @@ import type {
   ProjectInspectorPort,
   ProjectInventory,
   TemplateSource,
-} from "../domain/create/types.js";
+} from "@well-architected/core";
 import { applyConfigFile, flagSpecs, parseCreateRequest } from "./createFlags.js";
-import { applyWrites } from "./createApply.js";
 import { confirmCreate, runCreatePrompts } from "./createPrompts.js";
-import { gatherSnapshot } from "./createSnapshot.js";
 import type { Command, CommandExecution } from "./types.js";
 
 function canPrompt(request: CreateRequest, execution: CommandExecution): boolean {
@@ -65,7 +63,7 @@ export class CreateCommand implements Command {
   ): Promise<{ answers: CreateAnswers; writes: FinalWrite[] }> {
     const target = resolve(execution.cwd, request.dir ?? request.name ?? ".");
     const inspected = await this.inspect(target, execution);
-    const snapshot = await gatherSnapshot(target, inspected.inventory, execution.files);
+    const snapshot = await gatherCreateSnapshot(target, inspected.inventory, execution.files);
     const answers = resolveAnswers(request, inspected.detection, execution.cwd, snapshot.agentsText !== undefined);
     const templates = await loadTemplates(this.templates);
     const hookConfigs = {
@@ -122,7 +120,7 @@ export class CreateCommand implements Command {
     const withConfig = await applyConfigFile(execution, parsed);
     const { request, prompt } = await this.resolveRequest(withConfig, execution);
     const { answers, writes } = await this.prepare(request, prompt, execution);
-    await applyWrites(writes, answers.targetDir, execution.files);
+    await applyProjectWrites(writes, answers.targetDir, execution.files);
     const report = buildReport(answers, execution.cwd, writes);
     if (request.json) execution.output.json(report);
     else printHuman(execution, answers, writes);

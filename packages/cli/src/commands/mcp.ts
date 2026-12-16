@@ -1,9 +1,9 @@
 import { resolve } from "node:path";
 
-import { UsageError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import type { MemoryService } from "../domain/memory/service.js";
-import type { ModelProvider, ModelProviderRegistry } from "../domain/model.js";
+import { UsageError } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import type { MemoryService } from "@well-architected/core";
+import type { ModelProvider, ModelProviderRegistry } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { PROVIDER_FLAGS, resolveProviderSelection } from "./types.js";
 

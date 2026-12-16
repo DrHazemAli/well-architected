@@ -158,7 +158,8 @@ before you install any of them.
 | [`skills/`](skills) | Guidance by category, each skill with a workflow, a decision table, anti-patterns, sharp edges and a checklist | 143 skills in 14 categories; 56 skills ship 63 checks, plus hook checks |
 | [`hooks/`](hooks) | Shared guardrails: block likely secrets, block destructive shell commands, format edited files | 3 shared hooks, plus Azure, internal-leak and plan-drift hooks |
 | [`tools/`](tools) | Deterministic scripts for SLO math, scorecards, evaluation gates and repository checks | 5 workload tools, plus repository scripts |
-| [`packages/cli/`](packages/cli) | The installable `wa` CLI: create, plan, skill routing, handoff, memory, guard, check, gate, leaks and audit commands | TypeScript, Node 22+ |
+| [`packages/core/`](packages/core) | Shared system package: kernel, platform contracts, capability modules, MCP/provider/config/usage infrastructure and Node runtime adapters | TypeScript, Node 22+ |
+| [`packages/cli/`](packages/cli) | The installable `wa` CLI driving adapter: create, plan, skill routing, handoff, memory, guard, check, gate, leaks and audit commands | TypeScript, Node 22+ |
 | [`templates/`](templates) | Starting points for a project, skill, hook, smoke manifest or tool | 5 template folders |
 | [`docs/cli/`](docs/cli/README.md) | Full CLI guides: `wa create`, `wa plan`, interactive prompt, gate, leaks, providers, exit codes and scripting | 5 guides |
 | [`docs/hooks/`](docs/hooks/README.md) | Hook behaviour, false-positive handling, requirements and tests | 1 guide |
@@ -344,9 +345,9 @@ python3 -m unittest discover -s tests
 It then builds the CLI and checks every distribution surface:
 
 ```bash
-npm --prefix packages/cli ci
-npm --prefix packages/cli run build
-node --test packages/cli/tests/*.test.mjs
+npm ci
+npm run build
+npm test
 # smoke: --version, skills brief, check plan, check list, check run
 python3 tools/repo/audit_coverage.py
 node packages/cli/scripts/route-coverage.mjs

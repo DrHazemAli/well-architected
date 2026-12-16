@@ -1,18 +1,18 @@
 import { resolve } from "node:path";
 
-import { InputError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { redactText, truncateBytes } from "../core/text.js";
+import { InputError } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import { redactText, truncateBytes } from "@well-architected/core";
 import {
   HandoffCapturer,
   HANDOFF_SUMMARY_SYSTEM,
   buildSummaryPrompt,
   renderHandoffMarkdown,
   type HandoffCapture,
-} from "../domain/handoff/index.js";
-import type { MemoryService } from "../domain/memory/service.js";
-import type { ModelProviderRegistry } from "../domain/model.js";
-import { NO_MOTION_ENV, Progress } from "../core/progress.js";
+} from "@well-architected/core";
+import type { MemoryService } from "@well-architected/core";
+import type { ModelProviderRegistry } from "@well-architected/core";
+import { NO_MOTION_ENV, Progress } from "./progress.js";
 import { readTextArtifact } from "./support.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG, providerOverrides } from "./types.js";

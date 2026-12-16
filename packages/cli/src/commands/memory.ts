@@ -1,17 +1,17 @@
 import { resolve } from "node:path";
 
-import { InputError, UsageError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { redactText } from "../core/text.js";
-import type { GitRepository } from "../domain/git.js";
-import type { ModelProviderRegistry } from "../domain/model.js";
-import type { MemorySearchHit } from "../domain/memory/types.js";
-import { MEMORY_KINDS, isMemoryKind } from "../domain/memory/types.js";
+import { InputError, UsageError } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import { redactText } from "@well-architected/core";
+import type { GitRepository } from "@well-architected/core";
+import type { ModelProviderRegistry } from "@well-architected/core";
+import type { MemorySearchHit } from "@well-architected/core";
+import { MEMORY_KINDS, isMemoryKind } from "@well-architected/core";
 import {
   formatMemoryContext,
   type MemoryService,
-} from "../domain/memory/service.js";
-import { rerankMemory } from "../domain/memory/semantic.js";
+} from "@well-architected/core";
+import { rerankMemory } from "@well-architected/core";
 import { isRecord } from "./support.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG, PROVIDER_FLAGS, resolveProviderSelection } from "./types.js";

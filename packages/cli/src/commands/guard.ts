@@ -1,12 +1,12 @@
 import { resolve } from "node:path";
 
-import type { Environment } from "../core/environment.js";
-import { InputError, UsageError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { redactText } from "../core/text.js";
-import type { GuardAction, GuardDecision } from "../domain/guardrails/index.js";
+import type { Environment } from "@well-architected/core";
+import { InputError, UsageError } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import { redactText } from "@well-architected/core";
+import type { GuardAction, GuardDecision } from "@well-architected/core";
 import { isRecord, readJsonArtifact } from "./support.js";
-import type { GuardRunner } from "./guardSupport.js";
+import type { GuardRunner } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG, PROVIDER_FLAGS, resolveProviderSelection } from "./types.js";
 

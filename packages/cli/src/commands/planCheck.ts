@@ -1,13 +1,18 @@
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { InputError, UsageError } from "../core/errors.js";
-import type { SkillRepository } from "../domain/skills/index.js";
-import type { ProcessRunner } from "../domain/process.js";
-import type { GitRepository } from "../domain/git.js";
+import { parseOptions, type FlagSpec } from "./options.js";
+import {
+  InputError,
+  UsageError,
+  changedPlanFiles,
+  planContractScript,
+  resolvePlanPath,
+  resolveRepoRootOrCwd,
+  runPlanContract,
+} from "@well-architected/core";
+import type { SkillRepository } from "@well-architected/core";
+import type { ProcessRunner } from "@well-architected/core";
+import type { GitRepository } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
-import {
-  changedFiles, planContractScript, repoRoot, resolvePlanPath, runPlanContract,
-} from "./planSupport.js";
 
 export class PlanCheckCommand implements Command {
   readonly path = ["plan", "check"] as const;
@@ -35,19 +40,26 @@ export class PlanCheckCommand implements Command {
     if (!all && !fingerprintMode && options.positionals.length === 0) {
       throw new UsageError("Provide a plan id/file or --all.", "Run wa plan check <plan>.");
     }
-    const root = await repoRoot(this.git, execution.cwd, execution.signal);
+    const root = await resolveRepoRootOrCwd(this.git, execution.cwd, execution.signal);
     if (fingerprintMode) {
       if (options.positionals.length !== 1) throw new UsageError("--fingerprint needs one plan");
       const planPath = resolvePlanPath(root, options.requirePositional(0, "<plan>"));
-      const result = await runPlanContract(this.repository, this.runner, execution, root,
-        ["--fingerprint", "--root", root, ...(options.boolean("json") ? ["--json"] : []), planPath]);
+      const result = await runPlanContract({
+        repository: this.repository,
+        runner: this.runner,
+        files: execution.files,
+        env: execution.env,
+        root,
+        args: ["--fingerprint", "--root", root, ...(options.boolean("json") ? ["--json"] : []), planPath],
+        signal: execution.signal,
+      });
       if (result.stdout !== "") execution.output.write(result.stdout);
       if (result.stderr !== "") execution.output.stderr.write(result.stderr);
       return result.exitCode;
     }
     const changed = options.list("changed-file").length > 0
       ? options.list("changed-file")
-      : await changedFiles(this.git, root, options.string("base"), execution.signal);
+      : await changedPlanFiles(this.git, root, options.string("base"), execution.signal);
     const args: string[] = ["--root", root];
     for (const path of changed) args.push("--changed-file", path);
     if (all) {
@@ -58,7 +70,16 @@ export class PlanCheckCommand implements Command {
     }
     if (options.boolean("json")) args.push("--json");
     const script = await planContractScript(this.repository, execution.files);
-    const result = await runPlanContract(this.repository, this.runner, execution, root, args, script);
+    const result = await runPlanContract({
+      repository: this.repository,
+      runner: this.runner,
+      files: execution.files,
+      env: execution.env,
+      root,
+      args,
+      signal: execution.signal,
+      scriptOverride: script,
+    });
     if (result.stdout !== "") execution.output.write(result.stdout);
     if (result.stderr !== "") execution.output.stderr.write(result.stderr);
     if (result.exitCode > 2) {

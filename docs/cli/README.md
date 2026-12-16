@@ -8,10 +8,11 @@ Delegation uses a supported coding agent executable and its existing sign-in.
 ## Install from the checkout
 
 ```bash
-cd packages/cli
 npm ci
-npm pack
-npm install -g ./well-architected-cli-1.0.2.tgz
+npm run build
+npm pack --workspace @well-architected/core --pack-destination .
+npm pack --workspace well-architected-cli --pack-destination .
+npm install -g ./well-architected-core-1.0.2.tgz ./well-architected-cli-1.0.2.tgz
 wa --version
 ```
 

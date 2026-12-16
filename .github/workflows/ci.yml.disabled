@@ -52,34 +52,30 @@ jobs:
             python3 skills/software-engineering/commit-standards/scripts/commit_lint.py /tmp/commit-msg
           done
 
-      - name: Build the TypeScript CLI
-        working-directory: packages/cli
+      - name: Build Core and CLI packages
         run: |
-          npm ci
           npm run build
-          node dist/cli.js --version
-          node dist/cli.js skills route "Design an OpenAPI REST contract" --json
-          node dist/cli.js skills brief resilience-patterns --json > /dev/null
-          node dist/cli.js check plan "retry storms between services" --json > /dev/null
-          node dist/cli.js check list --json > /dev/null
-          node dist/cli.js check run resilience-patterns retry-budget -- \
-            ../../skills/software-engineering/resilience-patterns/assets/examples/chain-safe.yaml
-          node dist/cli.js skills route "build me an app" --json \
+          node packages/cli/dist/cli.js --version
+          node packages/cli/dist/cli.js skills route "Design an OpenAPI REST contract" --json
+          node packages/cli/dist/cli.js skills brief resilience-patterns --json > /dev/null
+          node packages/cli/dist/cli.js check plan "retry storms between services" --json > /dev/null
+          node packages/cli/dist/cli.js check list --json > /dev/null
+          node packages/cli/dist/cli.js check run resilience-patterns retry-budget -- \
+            skills/software-engineering/resilience-patterns/assets/examples/chain-safe.yaml
+          node packages/cli/dist/cli.js skills route "build me an app" --json \
             | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); if (r.recommended?.name !== "requirements-clarification") process.exit(1)'
 
       - name: Run repository tests
         run: python -m unittest discover -s tests
 
-      - name: Run CLI tests
-        working-directory: packages/cli
-        run: node --test tests/*.test.mjs
+      - name: Run Core and CLI tests
+        run: node --test packages/core/tests/*.test.mjs packages/cli/tests/*.test.mjs
 
       - name: Audit skill coverage
         run: python tools/repo/audit_coverage.py
 
       - name: Router covers every skill
-        working-directory: packages/cli
-        run: node scripts/route-coverage.mjs
+        run: node packages/cli/scripts/route-coverage.mjs
 
       - name: Claude Code marketplace check
         run: npx -y @anthropic-ai/claude-code@2.1.346 plugin validate --strict .claude-plugin/marketplace.json

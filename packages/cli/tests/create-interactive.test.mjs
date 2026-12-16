@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { CommandRegistry } from "../dist/app/CommandRegistry.js";
+import { CommandRegistry } from "../dist/commands/CommandRegistry.js";
 import { parseCreateRequest } from "../dist/commands/createFlags.js";
 import { confirmCreate, runCreatePrompts } from "../dist/commands/createPrompts.js";
-import { NodePrompter } from "../dist/infrastructure/create/NodePrompter.js";
+import { NodePrompter } from "../dist/terminal/NodePrompter.js";
 import { Shell } from "../dist/terminal/Shell.js";
 
 const roots = [];

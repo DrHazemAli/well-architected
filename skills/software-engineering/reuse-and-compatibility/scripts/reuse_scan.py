@@ -72,7 +72,7 @@ deps: overlapping direct dependencies
     requirements*.txt one requirement per line; -r/-c/-e/--options and comments skipped
     pyproject.toml    [project] dependencies and optional-dependencies, [dependency-groups],
                       [tool.poetry] dependencies, dev-dependencies and group.*.dependencies
-                      (needs Python 3.11+ for tomllib; older Pythons report invalid input)
+                      (uses tomllib on Python 3.11+, or tomli when installed on older Pythons)
     go.mod            require lines and blocks; lines marked "// indirect" are skipped
     composer.json     require, require-dev (php and ext-* skipped)
     *.csproj          <PackageReference Include="...">
@@ -90,7 +90,7 @@ deps: overlapping direct dependencies
   A package not in the table is not judged.
 
 Exit codes: 0 pass (or RESULT), 1 gate failed, 2 invalid input (missing root, unreadable or
-malformed manifest, bad option). Deterministic: standard library only.
+malformed manifest, bad option). Deterministic: standard library only on Python 3.11+; uses the optional tomli fallback on older Pythons.
 """
 from __future__ import annotations
 
@@ -576,8 +576,13 @@ def parse_manifest(path: Path) -> list[tuple[str, str, str]]:
     elif name == "pyproject.toml":
         try:
             import tomllib
-        except ImportError as exc:
-            raise InputProblem(f"{path}: reading pyproject.toml needs Python 3.11+ (tomllib)") from exc
+        except ImportError:
+            try:
+                import tomli as tomllib
+            except ImportError as exc:
+                raise InputProblem(
+                    f"{path}: reading pyproject.toml needs Python 3.11+ (tomllib) or tomli"
+                ) from exc
         try:
             data = tomllib.loads(path.read_text(encoding="utf-8"))
         except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:

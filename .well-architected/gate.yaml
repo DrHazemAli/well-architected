@@ -15,6 +15,7 @@ checks:
     paths:
       - "tools/**/*.py"
       - "hooks/scripts/*.py"
+      - "packages/core/src/**/*.ts"
       - "packages/cli/src/**/*.ts"
     files: true
     modes: [commit, branch, scope]
@@ -50,12 +51,12 @@ smoke:
 
   - id: cli-tests
     command: ["npm", "--prefix", "packages/cli", "test"]
-    paths: ["packages/cli/**"]
+    paths: ["packages/core/**", "packages/cli/**"]
     modes: [branch, scope]
     timeout_ms: 180000
 
   - id: runtime-smoke
     command: ["python3", "tools/repo/run_smoke.py"]
-    paths: ["packages/cli/**", "smoke.json"]
+    paths: ["packages/core/**", "packages/cli/**", "smoke.json"]
     modes: [branch, scope]
     timeout_ms: 60000

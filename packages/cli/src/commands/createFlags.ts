@@ -1,11 +1,11 @@
 import { resolve } from "node:path";
 
-import { InputError } from "../core/errors.js";
-import { parseOptions, type FlagSpec, type ParsedOptions } from "../core/options.js";
-import { parseArchitecture, parseLanguage } from "../domain/create/catalogLookup.js";
-import { mergeRequest, parseCreateConfig, parseHookList } from "../domain/create/config.js";
-import type { AgentsMode, ArchitectureChoice, Compliance, CreateRequest, FitAnswers, HookName, Language } from "../domain/create/types.js";
-import { ARCHITECTURES, LANGUAGES } from "../domain/create/types.js";
+import { InputError } from "@well-architected/core";
+import { parseOptions, type FlagSpec, type ParsedOptions } from "./options.js";
+import { parseArchitecture, parseLanguage } from "@well-architected/core";
+import { mergeRequest, parseCreateConfig, parseHookList } from "@well-architected/core";
+import type { AgentsMode, ArchitectureChoice, Compliance, CreateRequest, FitAnswers, HookName, Language } from "@well-architected/core";
+import { ARCHITECTURES, LANGUAGES } from "@well-architected/core";
 import type { CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 

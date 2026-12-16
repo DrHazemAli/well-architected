@@ -1,43 +1,11 @@
-import { InputError, UsageError } from "../core/errors.js";
-import type { Environment } from "../core/environment.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { errorStyleOf, styleOf } from "../core/output.js";
-import { LineStyler } from "../core/style.js";
-import { findSkill, type SkillCatalog, type SkillCheck, type SkillRecord, type SkillRepository, type SkillRouter } from "../domain/skills/index.js";
-import type { ProcessRunner } from "../domain/process.js";
+import { UsageError } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import { errorStyleOf, styleOf } from "./output.js";
+import { LineStyler } from "./style.js";
+import { findSkill, resolveSkillCheck, runSkillCheckScript, type SkillRepository, type SkillRouter } from "@well-architected/core";
+import type { ProcessRunner } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
-
-/** The interpreter used for skill checks: `WA_PYTHON`, else `python3` (`python` on Windows). */
-export function pythonCommand(env: Environment, platform: NodeJS.Platform = process.platform): string {
-  const configured = env.get("WA_PYTHON");
-  if (configured !== undefined && configured.trim() !== "") return configured.trim();
-  return platform === "win32" ? "python" : "python3";
-}
-
-export function resolveCheck(catalog: SkillCatalog, skillName: string, checkId: string | undefined): { skill: SkillRecord; check: SkillCheck } {
-  const skill = findSkill(catalog, skillName);
-  if (skill === undefined) {
-    throw new UsageError(`No skill named "${skillName}"`, "Run wa check list to see skills that ship checks.");
-  }
-  if (skill.checks.length === 0) {
-    throw new UsageError(`Skill "${skill.name}" ships no checks`, "Run wa check list to see skills that ship checks.");
-  }
-  if (checkId === undefined) {
-    throw new UsageError(
-      `Name a check for ${skill.name}`,
-      `Available: ${skill.checks.map((check) => check.id).join(", ")}`,
-    );
-  }
-  const check = skill.checks.find((candidate) => candidate.id === checkId);
-  if (check === undefined) {
-    throw new UsageError(
-      `Skill "${skill.name}" has no check "${checkId}"`,
-      `Available: ${skill.checks.map((candidate) => candidate.id).join(", ")}`,
-    );
-  }
-  return { skill, check };
-}
 
 export class CheckListCommand implements Command {
   readonly path = ["check", "list"] as const;
@@ -205,15 +173,11 @@ export class CheckRunCommand implements Command {
     if (skillName === undefined) throw new UsageError("Name a skill", "Run wa check list.");
 
     const catalog = await this.repository.load();
-    const { check } = resolveCheck(catalog, skillName, checkId);
-    if (!(await execution.files.isFile(check.localPath))) {
-      throw new InputError("check-missing", `The script for ${check.id} is missing: ${check.script}`, "Reinstall the package or update your checkout.");
-    }
+    const { check } = resolveSkillCheck(catalog, skillName, checkId);
 
     const json = options.boolean("json");
     const toolArgs = [...extra, ...tail];
     if (json && !toolArgs.includes("--json")) toolArgs.push("--json");
-    const python = options.string("python") ?? pythonCommand(execution.env);
 
     const style = json ? undefined : styleOf(execution.output);
     const errorStyle = errorStyleOf(execution.output);
@@ -222,27 +186,18 @@ export class CheckRunCommand implements Command {
       : new LineStyler(style, (text) => execution.output.write(text));
     const err = new LineStyler(errorStyle, (text) => execution.output.stderr.write(text));
 
-    let result;
-    try {
-      result = await this.runner.run({
-        command: python,
-        args: [check.localPath, ...toolArgs],
-        cwd: execution.cwd,
-        envOverrides: { PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
-        signal: execution.signal,
-        onStdout: (chunk) => (out === undefined ? execution.output.write(chunk) : out.push(chunk)),
-        onStderr: (chunk) => err.push(chunk),
-      });
-    } catch (error) {
-      if (error instanceof InputError && error.code === "process-start") {
-        throw new InputError(
-          "python-missing",
-          `Could not start ${python} to run ${check.id}`,
-          "Install Python 3.9 or later, or set WA_PYTHON (or --python) to its path.",
-        );
-      }
-      throw error;
-    }
+    const result = await runSkillCheckScript({
+      check,
+      files: execution.files,
+      runner: this.runner,
+      env: execution.env,
+      cwd: execution.cwd,
+      args: toolArgs,
+      ...(options.string("python") === undefined ? {} : { python: options.string("python")! }),
+      signal: execution.signal,
+      onStdout: (chunk) => (out === undefined ? execution.output.write(chunk) : out.push(chunk)),
+      onStderr: (chunk) => err.push(chunk),
+    });
     out?.flush();
     err.flush();
     return result.exitCode;

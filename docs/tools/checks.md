@@ -112,7 +112,7 @@ Deterministic checks read files as text. They do not see generated SQL, interpol
 Run it with:
 
 ```bash
-npm --prefix packages/cli run build     # when the smoke test exercises the CLI
+npm run build     # when the smoke test exercises the CLI
 python3 tools/repo/run_smoke.py
 python3 tools/repo/run_smoke.py --json
 ```

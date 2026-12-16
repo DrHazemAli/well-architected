@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { ConfigService } from "../dist/domain/config/ConfigService.js";
-import { modelConfigSections, ModelConfigService } from "../dist/domain/config/ModelConfigService.js";
-import { parseModelSettings, parsePricingTable, resolveModelSelection } from "../dist/domain/modelConfig.js";
-import { YamlConfigRepository, USER_CONFIG_FILENAME } from "../dist/infrastructure/config/YamlConfigRepository.js";
-import { NodeFileStore } from "../dist/infrastructure/files/NodeFileStore.js";
-import { SystemClock } from "../dist/core/clock.js";
+import { ConfigService } from "@well-architected/core";
+import { modelConfigSections, ModelConfigService } from "@well-architected/core";
+import { parseModelSettings, parsePricingTable, resolveModelSelection } from "@well-architected/core";
+import { YamlConfigRepository, USER_CONFIG_FILENAME } from "@well-architected/core/node";
+import { NodeFileStore } from "@well-architected/core/node";
+import { SystemClock } from "@well-architected/core/node";
 
 const env = (values = {}) => ({
   get: (name) => values[name],

@@ -6,14 +6,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 
-import { parseOptions } from "../dist/core/options.js";
-import { evaluateDeterministic } from "../dist/domain/guardrails/index.js";
-import { buildSkillBrief } from "../dist/domain/skills/brief.js";
-import { BundledSkillRepository, SkillRouter } from "../dist/domain/skills/index.js";
-import { NodeFileStore } from "../dist/infrastructure/files/NodeFileStore.js";
-import { ModelProviderFactory } from "../dist/infrastructure/providers/ModelProviderFactory.js";
-import { NodeProcessRunner } from "../dist/infrastructure/process/NodeProcessRunner.js";
-import { AssetLocator } from "../dist/runtime/assets.js";
+import { parseOptions } from "../dist/commands/options.js";
+import { evaluateDeterministic } from "@well-architected/core";
+import { buildSkillBrief } from "@well-architected/core";
+import { BundledSkillRepository, SkillRouter } from "@well-architected/core";
+import { NodeFileStore } from "@well-architected/core/node";
+import { ModelProviderFactory } from "@well-architected/core/node";
+import { NodeProcessRunner } from "@well-architected/core/node";
+import { AssetLocator } from "@well-architected/core/node";
 
 const cli = resolve(import.meta.dirname, "..", "dist", "cli.js");
 const roots = [];

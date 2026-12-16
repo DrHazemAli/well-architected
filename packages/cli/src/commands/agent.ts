@@ -1,10 +1,8 @@
-import { parse as parseYaml } from "yaml";
-
-import { InputError, UsageError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import { evaluateMetrics, extractMetricResults, parseThresholds } from "../domain/evaluation/index.js";
-import { auditEvents, parseTraceEvents } from "../domain/audit/index.js";
-import { reviewManifest } from "../domain/review/index.js";
+import { InputError, UsageError } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import { evaluateMetrics, extractMetricResults, parseThresholdsYaml } from "@well-architected/core";
+import { auditEvents, parseTraceEventsJsonl } from "@well-architected/core";
+import { reviewManifest } from "@well-architected/core";
 import { readJsonArtifact, readTextArtifact } from "./support.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
@@ -34,15 +32,8 @@ export class AgentEvaluateCommand implements Command {
       execution.cwd,
       execution.signal,
     );
-    let thresholdInput: unknown;
-    try {
-      thresholdInput = parseYaml(thresholdText) as unknown;
-    } catch {
-      throw new InputError("thresholds", `Could not parse thresholds from ${thresholdsPath}`);
-    }
-
     const values = extractMetricResults(results);
-    const rules = parseThresholds(thresholdInput);
+    const rules = parseThresholdsYaml(thresholdText, thresholdsPath);
     const report = evaluateMetrics(values, rules);
 
     if (options.boolean("json")) {
@@ -126,17 +117,7 @@ export class AgentAuditCommand implements Command {
       execution.cwd,
       execution.signal,
     );
-    const rawEvents: unknown[] = [];
-    const lines = traceText.split("\n");
-    lines.forEach((line, index) => {
-      if (line.trim() === "") return;
-      try {
-        rawEvents.push(JSON.parse(line) as unknown);
-      } catch {
-        throw new InputError("audit-json", `Trace line ${index + 1} is not valid JSON`);
-      }
-    });
-    const events = parseTraceEvents(rawEvents);
+    const events = parseTraceEventsJsonl(traceText);
     const report = auditEvents(events);
 
     if (options.boolean("json")) {

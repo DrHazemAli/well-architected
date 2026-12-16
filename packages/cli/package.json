@@ -15,13 +15,12 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && npm --prefix ../core run build && tsc -p tsconfig.json",
     "prepack": "npm run build",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "test": "npm run build && node --test tests/*.test.mjs ../core/tests/*.test.mjs"
   },
   "dependencies": {
-    "@electric-sql/pglite": "0.6.3",
-    "yaml": "2.9.1"
+    "@well-architected/core": "1.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -1,11 +1,10 @@
 import { join, resolve } from "node:path";
 
-import { InputError } from "../core/errors.js";
-import { parseOptions, type FlagSpec } from "../core/options.js";
-import type { SkillRepository } from "../domain/skills/index.js";
-import type { GitRepository } from "../domain/git.js";
-import type { ProcessRunner } from "../domain/process.js";
-import { pythonCommand, resolveCheck } from "./check.js";
+import { InputError, resolveRepoRootOrCwd, resolveSkillCheck, runSkillCheckScript } from "@well-architected/core";
+import { parseOptions, type FlagSpec } from "./options.js";
+import type { SkillRepository } from "@well-architected/core";
+import type { GitRepository } from "@well-architected/core";
+import type { ProcessRunner } from "@well-architected/core";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 
@@ -42,15 +41,6 @@ allow: []
 `;
 }
 
-async function repoRoot(git: GitRepository, cwd: string, signal: AbortSignal): Promise<string> {
-  try {
-    return await git.root(cwd, signal);
-  } catch (error) {
-    if (error instanceof InputError && error.code === "not-a-repository") return cwd;
-    throw error;
-  }
-}
-
 function resolveManifestPath(execution: CommandExecution, repo: string, configured: string | undefined): string {
   if (configured !== undefined) return resolve(execution.cwd, configured);
   return join(repo, DEFAULT_MANIFEST);
@@ -70,7 +60,7 @@ export class LeaksInitCommand implements Command {
 
   async run(argv: readonly string[], execution: CommandExecution): Promise<number> {
     const options = parseOptions(argv, { flags: this.flags, allowPositionals: false });
-    const repo = await repoRoot(this.git, execution.cwd, execution.signal);
+    const repo = await resolveRepoRootOrCwd(this.git, execution.cwd, execution.signal);
     const output = options.string("output");
     const target = output === undefined ? join(repo, DEFAULT_MANIFEST) : resolve(execution.cwd, output);
     if (!options.boolean("force") && await execution.files.exists(target)) {
@@ -110,7 +100,7 @@ export class LeaksScanCommand implements Command {
 
   async run(argv: readonly string[], execution: CommandExecution): Promise<number> {
     const options = parseOptions(argv, { flags: this.flags, minPositionals: 1 });
-    const repo = await repoRoot(this.git, execution.cwd, execution.signal);
+    const repo = await resolveRepoRootOrCwd(this.git, execution.cwd, execution.signal);
     const manifestPath = resolveManifestPath(execution, repo, options.string("manifest"));
     if (!await execution.files.exists(manifestPath)) {
       throw new InputError(
@@ -120,14 +110,7 @@ export class LeaksScanCommand implements Command {
       );
     }
     const catalog = await this.repository.load();
-    const { check } = resolveCheck(catalog, "internal-leak-scan", "internal-leak-scan");
-    if (!(await execution.files.isFile(check.localPath))) {
-      throw new InputError(
-        "check-missing",
-        `The script for ${check.id} is missing: ${check.script}`,
-        "Reinstall the package or update your checkout.",
-      );
-    }
+    const { check } = resolveSkillCheck(catalog, "internal-leak-scan", "internal-leak-scan");
     const maxFindings = options.number("max-findings") ?? 0;
     if (maxFindings < 0) throw new InputError("invalid-max-findings", "--max-findings must be >= 0");
     const toolArgs = [
@@ -138,28 +121,18 @@ export class LeaksScanCommand implements Command {
       ...(options.boolean("json") ? ["--json"] : []),
       ...options.positionals,
     ];
-    const python = options.string("python") ?? pythonCommand(execution.env);
-    let result;
-    try {
-      result = await this.runner.run({
-        command: python,
-        args: [check.localPath, ...toolArgs],
-        cwd: execution.cwd,
-        envOverrides: { PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
-        signal: execution.signal,
-        onStdout: (chunk) => execution.output.write(chunk),
-        onStderr: (chunk) => execution.output.stderr.write(chunk),
-      });
-    } catch (error) {
-      if (error instanceof InputError && error.code === "process-start") {
-        throw new InputError(
-          "python-missing",
-          `Could not start ${python} to run ${check.id}`,
-          "Install Python 3.9 or later, or set WA_PYTHON (or --python) to its path.",
-        );
-      }
-      throw error;
-    }
+    const result = await runSkillCheckScript({
+      check,
+      files: execution.files,
+      runner: this.runner,
+      env: execution.env,
+      cwd: execution.cwd,
+      args: toolArgs,
+      ...(options.string("python") === undefined ? {} : { python: options.string("python")! }),
+      signal: execution.signal,
+      onStdout: (chunk) => execution.output.write(chunk),
+      onStderr: (chunk) => execution.output.stderr.write(chunk),
+    });
     return result.exitCode;
   }
 }
