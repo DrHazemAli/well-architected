@@ -1,0 +1,93 @@
+schema_version: 1
+id: orders-idempotency
+status: verifying
+objective: Make order creation idempotent for duplicate checkout submissions.
+definition_of_done:
+- Duplicate checkout requests return the same order id.
+out_of_scope:
+- No change to pricing rules.
+architecture:
+  style: modular-monolith
+  project_config: .well-architected/project.yaml
+  manifests: []
+  decisions:
+  - id: adr-0001
+    path: docs/adr/0001-architecture-choice.md
+    status: accepted
+    rule: Orders own their data and expose behavior through the module API.
+    reason: Keep module boundaries explicit and data ownership inside orders.
+    revisit_when: A second team needs independent deployment or data ownership.
+  boundaries:
+  - id: b1
+    object: Checkout request
+    contract: OrderService.createOrder
+    authority: May create one order keyed by idempotency key.
+    scope: tenant checkout
+    evidence: P1
+    recovery: Return the existing order for a repeated key.
+  exemptions: []
+lifecycle:
+  manifest: .well-architected/lifecycle.yaml
+  stage: verify
+  gates:
+  - stage: verify
+    criteria:
+    - Duplicate checkout verification passes
+    evidence:
+    - P1
+  evidence:
+    architecture: P1
+    performance: P1
+    consistency: P1
+  notes: {}
+  retirement:
+    plan: not-applicable
+    owner: orders
+    reason: No code or data is retired.
+hard_constraints:
+- id: hc-01
+  kind: architecture
+  statement: Order persistence stays behind the orders module boundary.
+  source: docs/adr/0001-architecture-choice.md
+  owner: orders
+  enforcement: review
+  proofs:
+  - P1
+requirements:
+- id: r1
+  statement: A repeated checkout request returns the same order id.
+  source: objective
+  owner: product
+verifications:
+- id: v1
+  targets:
+  - r1
+  - hc-01
+  - gate:verify
+  mode: verification
+  kind: unit
+  stage: verify
+  owner: engineering
+  method: command
+  command:
+  - python3
+  - -c
+  - print('orders-ok')
+  expect:
+    exit_code: 0
+    stdout_contains:
+    - orders-ok
+  proof: P1
+files:
+- path: src/orders.py
+  module: orders
+  change: replace
+  reason: Implement idempotent order creation.
+proofs:
+- id: P1
+  kind: command
+  artifact: .well-architected/proofs/orders-idempotency/P1.json
+  result: pass
+  observed: exit 0; orders-ok
+  fingerprint: a8e998f22511f3852bdc2d9a52ff3e50f3d8c1be0d7bdab1e08ff1ad4dbc72a7
+  artifact_sha256: 7b4c30fdfd8d5e8f1360f6ed9945e60e438099945ea6960fce661bbf0975af54

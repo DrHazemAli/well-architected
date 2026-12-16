@@ -5,7 +5,7 @@
       "id": "example-version",
       "command": ["your-command", "--version"],
       "expect_exit": 0,
-      "expect_stdout": ["1.0.1"],
+      "expect_stdout": ["1.0.2"],
       "timeout_ms": 60000
     }
   ]

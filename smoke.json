@@ -4,7 +4,7 @@
     {
       "id": "cli-version",
       "command": ["node", "packages/cli/dist/cli.js", "--version"],
-      "expect_stdout": ["1.0.1"],
+      "expect_stdout": ["1.0.2"],
       "timeout_ms": 30000
     },
     {

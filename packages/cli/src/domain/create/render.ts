@@ -62,6 +62,7 @@ function policyRuleContext(
     language_rule: renderFragment(templates, `policy.language.${answers.language}`, base),
     compliance_rule: renderFragment(templates, `policy.compliance.${answers.compliance}`, base),
     hook_rule: renderFragment(templates, hookFragment, base),
+    plan_rule: renderFragment(templates, "policy.plan", base),
   };
 }
 
@@ -123,7 +124,7 @@ export function withGateLeakBlock(
 }
 
 export function parseHookSettings(
-  name: "guardrails" | "internal-leaks",
+  name: "guardrails" | "internal-leaks" | "plan-guard",
   text: string,
 ): HookSettingsSource {
   let parsed: unknown;

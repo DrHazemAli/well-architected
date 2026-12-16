@@ -88,7 +88,7 @@ export class TemplateRepository implements TemplateSource {
     }
   }
 
-  async readHookConfig(name: "guardrails" | "internal-leaks"): Promise<string> {
+  async readHookConfig(name: "guardrails" | "internal-leaks" | "plan-guard"): Promise<string> {
     return this.readHookPath(`${name}.json`);
   }
 

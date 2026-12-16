@@ -1,0 +1,60 @@
+schema_version: 1
+app: risky-web
+budgets:
+  lcp_ms: 2500
+  inp_ms: 200
+  cls: 0.1
+  html_bytes: 200000
+  js_bytes: 250000
+routes:
+  - path: /account
+    rendering: ppr
+    framework: next-app
+    cache_components: false
+    shell:
+      status_checks_before_stream: false
+      redirect_after_stream: true
+      not_found_after_stream: false
+    suspense:
+      - id: profile
+        fallback: null
+        null_intentional: false
+        lcp_inside: true
+    hydration:
+      nondeterministic: ["Date.now()", "localStorage"]
+      mitigation: none
+      identifier_prefix: true
+      identifier_prefix_matches_server: false
+    cache:
+      scope: public
+      max_age_s: 3600
+      s_maxage_s: 86400
+      stale_while_revalidate_s: 60
+      sets_cookie: true
+      vary: []
+      localized: true
+      tenant_vary: true
+      per_user: true
+      auth: true
+    security:
+      secrets_in_client_props: true
+      raw_records_to_client: true
+      unfiltered_client_props: false
+      server_actions:
+        - name: save
+          authn: false
+          authz: false
+          input_validation: false
+      csp:
+        present: true
+        mode: strict
+        script_src: ["'self'", "'unsafe-inline'"]
+        dynamic_rendering: false
+        nonce_per_request: true
+    performance:
+      lcp_ms: 4000
+      inp_ms: 350
+      cls: 0.3
+    buffering:
+      proxy_buffering_disabled: false
+      compression_flush: false

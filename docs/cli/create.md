@@ -22,10 +22,10 @@ Regulatory or blast-radius isolation? (y/N) n
 Operational maturity for tracing, contract tests and on-call? (y/N) y
 Architecture [microservices] (modular-monolith|layered|microservices|event-driven|web-queue-worker|auto):
 Compliance [none] (none|regulated):
-Hooks [secret,risky,format,leak,gate] (comma-separated or none):
+Hooks [secret,risky,format,leak,gate,plan] (comma-separated or none):
 AGENTS.md [create] (create|append|none):
-Create my-app in my-app (19 files). Write files? [y/N] y
-Created my-app in my-app (19 files written).
+Create my-app in my-app (20 files). Write files? [y/N] y
+Created my-app in my-app (20 files written).
 ```
 
 Non-interactive scripting:
@@ -33,7 +33,7 @@ Non-interactive scripting:
 ```bash
 wa create my-app --yes --json
 wa create my-app --language typescript --framework next --architecture modular-monolith \
-  --compliance regulated --team-size 8 --hooks secret,risky,format,leak,gate --yes --json
+  --compliance regulated --team-size 8 --hooks secret,risky,format,leak,gate,plan --yes --json
 wa create --dir . --agents-md append --yes --json
 wa create my-app --config wa-create.yaml --yes
 ```
@@ -59,7 +59,7 @@ writes any file.
 | `--framework NAME` | Framework compatible with the language. A framework flag implies its language when `--language` is omitted. |
 | `--architecture NAME` | `modular-monolith`, `layered`, `microservices`, `event-driven`, `web-queue-worker` or `auto`. Explicit choices record `Selected by the user.` |
 | `--compliance MODE` | `none` or `regulated`. Default `none`. |
-| `--hooks LIST` | Comma-separated and/or repeatable: `secret`, `risky`, `format`, `leak`, `gate` or `none`. Default all five. `none` cannot be combined with other hooks. |
+| `--hooks LIST` | Comma-separated and/or repeatable: `secret`, `risky`, `format`, `leak`, `gate`, `plan` or `none`. Default all six. `none` cannot be combined with other hooks. |
 | `--agents-md MODE` | `create`, `append` or `none`. Default `append` when `AGENTS.md` exists, otherwise `create`. |
 | `--dir PATH` | Target directory. Defaults to `name`, or the current directory when no name is given. |
 | `--services` | Fit: independent scaling, release or data ownership. |
@@ -89,7 +89,7 @@ language: python
 framework: fastapi
 architecture: auto
 compliance: regulated
-hooks: [secret, risky, format, leak, gate]
+hooks: [secret, risky, format, leak, gate, plan]
 agents_md: append
 ops: true
 ```
@@ -190,12 +190,15 @@ Selected hooks copy only their scripts:
 | `format` | `format_on_edit.py` | `hooks/guardrails.json` |
 | `leak` | `internal_leak_guard.py` and sibling `internal_leak_scan.py` | `hooks/internal-leaks.json` |
 | `gate` | none | none (generates gate config and pre-commit script) |
+| `plan` | `plan_guard.py` | `hooks/plan-guard.json` (requires the `wa` CLI; inert until a checked plan exists) |
 
 Settings entries keep the events, matchers and timeouts from those JSON files, with commands rewritten
 to `$CLAUDE_PROJECT_DIR/.claude/hooks/<script>`. Merge preserves every existing top-level key and
 hook entry and never duplicates an already present generated command. The copied leak guard imports
 its sibling `internal_leak_scan.py` first, falling back to the repository skill script only when
-running from the repo itself.
+running from the repo itself. The copied `plan_guard.py` forwards hook input to the `wa` CLI and is
+inert until `wa plan init <id>` writes `.well-architected/plans/<id>.yaml` and the starter
+`.well-architected/plan-guard.yaml`.
 
 The generated `.well-architected/internal-leaks.yaml` is `version: 1`, has starter paths/keys/
 values/patterns (values at least four characters, at least one rule), and allows its own manifest
@@ -203,6 +206,10 @@ file and generated `.claude/hooks/**` scripts so a scan of the generated project
 generated `.well-architected/gate.yaml` includes `injection-scan` with the language source globs and,
 when leak is selected, `internal-leak-scan` with paths `dist/**`/`build/**`, args
 `scan --manifest .well-architected/internal-leaks.yaml`, `files: true` and modes `[branch, scope]`.
+It also includes `checked-plan/plan-contract` with `--root . --all` over `**/*`, so commits,
+branches and scopes validate every checked plan in `.well-architected/plans/`. The generated
+`AGENTS.md` and policies point multi-step work at `wa plan init`, `wa plan verify` and
+`wa plan check`.
 
 ## JSON report
 
@@ -226,7 +233,7 @@ when leak is selected, `internal-leak-scan` with paths `dist/**`/`build/**`, arg
     "architecture": "modular-monolith",
     "architecture_reason": "Selected by the user.",
     "compliance": "regulated",
-    "hooks": ["secret", "risky", "format", "leak", "gate"],
+    "hooks": ["secret", "risky", "format", "leak", "gate", "plan"],
     "agents_md": "append"
   },
   "next_steps": ["git config core.hooksPath .githooks", "wa leaks scan . --manifest .well-architected/internal-leaks.yaml", "wa check list"],

@@ -1,0 +1,48 @@
+schema_version: 1
+name: risky-dataplane
+workload:
+  events_per_s: 10000000
+  payload_bytes: 512
+  shards: 1024
+  cores: 1000
+  record_overhead_bytes: 28
+  required_ns_per_event: 200000
+group_commit:
+  flush_latency_ms: 1
+  max_batch_records: 5
+  max_batch_bytes: 2000
+  max_flushes_per_s: 100000
+network:
+  frame_overhead_bytes: 104
+  payload_link_gbps: 45
+  egress_link_gbps: 100
+retention:
+  retention_s: 3600
+  storage_bytes_per_shard: 400000000
+ordering:
+  cross_shard: bounded_uncertainty
+  clock_interval_width_ms: 1.0
+  commit_timestamp: latest
+  commit_wait_ms: 0.2
+  claims_total_order: true
+backpressure:
+  policy: unbounded
+  queue_capacity_records: 10000
+  high_watermark_records: 8000
+  low_watermark_records: 9000
+  max_inflight_records: 1000
+  reject_policy: drop
+fanout:
+  clients: 200
+  zero_gap: true
+  join_strategy: live_only
+  durable_cursor: false
+  snapshot: false
+  replay_retention_s: 5
+  max_client_disconnect_s: 30
+durability:
+  claim: quorum
+  ack_semantics: isr_all
+  replicas: 5
+  write_ack: 2
+  local_flush: false

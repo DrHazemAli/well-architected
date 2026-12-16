@@ -1,0 +1,48 @@
+schema_version: 1
+name: orders-dataplane
+workload:
+  events_per_s: 10000000
+  payload_bytes: 512
+  shards: 1024
+  cores: 1000
+  record_overhead_bytes: 28
+  required_ns_per_event: 50000
+group_commit:
+  flush_latency_ms: 1
+  max_batch_records: 10
+  max_batch_bytes: 8192
+  max_flushes_per_s: 1500000
+network:
+  frame_overhead_bytes: 104
+  payload_link_gbps: 60
+  egress_link_gbps: 1000
+retention:
+  retention_s: 60
+  storage_bytes_per_shard: 400000000
+ordering:
+  cross_shard: bounded_uncertainty
+  clock_interval_width_ms: 1.0
+  commit_timestamp: latest
+  commit_wait_ms: 1.0
+  claims_total_order: true
+backpressure:
+  policy: bounded
+  queue_capacity_records: 10000
+  high_watermark_records: 8000
+  low_watermark_records: 4000
+  max_inflight_records: 10000
+  reject_policy: resync
+fanout:
+  clients: 10
+  zero_gap: true
+  join_strategy: snapshot_cursor_replay
+  durable_cursor: true
+  snapshot: true
+  replay_retention_s: 300
+  max_client_disconnect_s: 30
+durability:
+  claim: quorum
+  ack_semantics: majority
+  replicas: 3
+  write_ack: 2
+  local_flush: true

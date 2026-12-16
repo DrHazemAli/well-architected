@@ -11,7 +11,7 @@ Delegation uses a supported coding agent executable and its existing sign-in.
 cd packages/cli
 npm ci
 npm pack
-npm install -g ./well-architected-cli-1.0.1.tgz
+npm install -g ./well-architected-cli-1.0.2.tgz
 wa --version
 ```
 
@@ -22,8 +22,8 @@ To uninstall, run `npm uninstall -g well-architected-cli`.
 Run `wa` with no arguments in a terminal to open the interactive prompt:
 
 ```text
-◆ well-architected wa 1.0.1
-  138 skills · 56 checks · 14 categories
+◆ well-architected wa 1.0.2
+  143 skills · 63 checks · 14 categories
   /path/to/project
 
   Describe a task to find skills, or type / and press Tab for commands.
@@ -79,6 +79,7 @@ subcommands and exits `2`. Use `wa memory --help` for help and exit `0`.
 wa skills route "Design an OpenAPI REST contract" --json
 wa skills list --category cloud/microsoft --json
 wa create my-app --yes --json
+wa plan check --all --json
 wa backends --json
 ```
 
@@ -93,7 +94,7 @@ The full guide is [`docs/cli/create.md`](create.md).
 ```bash
 wa create my-app --framework next --architecture modular-monolith --yes --json
 wa create --dir . --agents-md append
-wa create my-app --yes --hooks secret,risky,format,leak,gate --team-size 8
+wa create my-app --yes --hooks secret,risky,format,leak,gate,plan --team-size 8
 ```
 
 Interactive runs ask for the project choices and confirm before writing. `--yes` uses defaults
@@ -210,6 +211,26 @@ wa leaks scan build --manifest ./internal-leaks.yaml --exclude '**/*.map'
 Exit `0` passes, `1` means findings exceeded the threshold, and `2` is invalid input or a missing or invalid manifest. Every finding carries a `rule`, `locator`, `severity` and masked `message`. Match values are never printed. Inline suppressions need `internal-leak-scan: allow reason=<why>`; manifest `allow` entries need a reason.
 
 The optional edit hook `hooks/scripts/internal_leak_guard.py` blocks writes containing internal material when a manifest exists. Enable it with the opt-in `internal-leaks` Claude Code marketplace plugin (`/plugin install internal-leaks@well-architected`) or the settings entry from [`hooks/internal-leaks.json`](../../hooks/internal-leaks.json); it is inert without `.well-architected/internal-leaks.yaml`.
+
+## Plan contracts and drift guard
+
+`wa plan` binds a multi-step task to the project's architecture, lifecycle stage, hard constraints,
+verifications and proofs. The full guide is [`docs/cli/plan.md`](plan.md).
+
+```bash
+wa plan init orders-idempotency --objective "Make order creation idempotent"
+wa plan brief orders-idempotency
+wa plan verify orders-idempotency
+wa plan check orders-idempotency
+wa plan check --all --json
+```
+
+`wa plan verify` runs command verifications and captures proof artifacts with hashes and a plan
+fingerprint; `wa plan check` rejects undeclared changed files, stale proofs, missing hard-constraint
+or lifecycle evidence and architecture mismatches. The optional `plan-guard` hook injects the plan
+at session start/subagents/prompts, blocks out-of-plan edits before they run, preserves the plan
+through compaction, judges drift at a configurable cadence (deterministic plus optional semantic
+judge) and blocks unproven completion. It is enabled by `wa create` through the `plan` hook.
 
 ## Evaluate, review, and audit
 

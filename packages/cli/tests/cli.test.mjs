@@ -139,7 +139,7 @@ test("model provider builds OpenAI, Anthropic, and Azure requests without exposi
 test("CLI version, routing JSON, and invalid-command exit code", async () => {
   const version = await runCli(["--version"]);
   assert.equal(version.code, 0);
-  assert.equal(version.stdout.trim(), "1.0.1");
+  assert.equal(version.stdout.trim(), "1.0.2");
 
   const route = await runCli(["skills", "route", "Design an OpenAPI REST contract", "--json"]);
   assert.equal(route.code, 0);

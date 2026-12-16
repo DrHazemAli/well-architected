@@ -18,7 +18,7 @@ function hookCommand(entry: Record<string, unknown>): string | undefined {
 
 /** Build Claude Code hook groups for only the selected hooks from repo hook configs. */
 export function buildGeneratedHookSettings(
-  configs: Readonly<Record<"guardrails" | "internal-leaks", HookSettingsSource>>,
+  configs: Readonly<Record<"guardrails" | "internal-leaks" | "plan-guard", HookSettingsSource>>,
   hooks: readonly HookName[],
 ): Record<string, HookSettingsGroup[]> {
   const result: Record<string, HookSettingsGroup[]> = {};

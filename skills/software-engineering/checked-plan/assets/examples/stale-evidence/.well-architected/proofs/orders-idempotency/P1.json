@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "print('orders-ok')"
+  ],
+  "exit_code": 0,
+  "expect": {
+    "exit_code": 0,
+    "stdout_contains": [
+      "orders-ok"
+    ]
+  },
+  "fingerprint": "a8e998f22511f3852bdc2d9a52ff3e50f3d8c1be0d7bdab1e08ff1ad4dbc72a7",
+  "plan_id": "orders-idempotency",
+  "proof_id": "P1",
+  "result": "pass",
+  "schema_version": 1,
+  "verification_id": "v1"
+}

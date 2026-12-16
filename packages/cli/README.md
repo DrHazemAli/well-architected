@@ -1,12 +1,12 @@
 # well-architected-cli
 
-The `wa` command: skill routing, deterministic checks, gated commits and
-internal-leak scanning, agent evaluation and audit, Git handoff, delegation,
-opt-in project memory, read-only MCP memory tools, and decision guardrails. It
-runs on Node.js 22 or later.
+The `wa` command: skill routing, deterministic checks, checked plans and a
+plan-drift guard, gated commits and internal-leak scanning, agent evaluation and
+audit, Git handoff, delegation, opt-in project memory, read-only MCP memory
+tools, and decision guardrails. It runs on Node.js 22 or later.
 
 The full guide, hook configuration, provider table, and exit codes live in the
-repository at [`docs/cli/README.md`](https://github.com/DrHazemAli/well-architected/blob/main/docs/cli/README.md), with project scaffolding in [`docs/cli/create.md`](https://github.com/DrHazemAli/well-architected/blob/main/docs/cli/create.md).
+repository at [`docs/cli/README.md`](https://github.com/DrHazemAli/well-architected/blob/main/docs/cli/README.md), with project scaffolding in [`docs/cli/create.md`](https://github.com/DrHazemAli/well-architected/blob/main/docs/cli/create.md) and checked plans / plan guard in [`docs/cli/plan.md`](https://github.com/DrHazemAli/well-architected/blob/main/docs/cli/plan.md).
 
 ```bash
 npm install -g well-architected-cli
@@ -19,6 +19,9 @@ wa gate check --mode commit
 wa leaks init
 wa leaks scan dist response.json
 wa create my-app --yes --json
+wa plan init orders-idempotency --objective "Make order creation idempotent"
+wa plan verify orders-idempotency
+wa plan check orders-idempotency
 wa create --dir . --agents-md append
 wa handoff --note "Verify rollback" -o HANDOFF.md
 wa delegate --agent codex "Review the current changes"

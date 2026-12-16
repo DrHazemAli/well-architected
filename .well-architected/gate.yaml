@@ -19,6 +19,14 @@ checks:
     files: true
     modes: [commit, branch, scope]
 
+  - skill: checked-plan
+    check: plan-contract
+    paths:
+      - "**/*"
+    args: ["--root", ".", "--all"]
+    files: false
+    modes: [commit, branch, scope]
+
 smoke:
   - id: references-verify
     command: ["python3", "references/verify.py"]

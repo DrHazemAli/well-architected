@@ -1,0 +1,26 @@
+schema_version: 1
+name: risky-clock
+sources:
+  - type: ptp
+  - type: chrony
+    system_time_offset_us: 100
+    root_delay_us: 100
+    root_dispersion_us: 100
+sync_policy:
+  trusted_states: [synchronized, unknown]
+  fail_closed: false
+  max_sync_age_ms: 10000
+  max_clock_error_us: 100
+  drift_ppm: 100
+  base_error_us: 10
+  interval_width_us: 100
+  leap_handling: none
+  monotonic_required: false
+  hw_error_bound_accounted: false
+commit_wait:
+  timestamp: latest
+  max_wait_ms: 0.05
+hlc:
+  enabled: true
+  causal_only: false
+  claims_external_consistency: true

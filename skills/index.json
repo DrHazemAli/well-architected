@@ -64,6 +64,41 @@
       "category": "software-design"
     },
     {
+      "name": "bounded-uncertainty-clock",
+      "description": "Designs and checks bounded-uncertainty clocks for distributed transactions: TrueTime-style [earliest, latest] intervals, uncertainty and drift budgets, commit-wait for external consistency, fail-closed sync states, PTP/NTP/chrony root delay and dispersion, AWS Time Sync/ClockBound-style error bounds and HLC as a causality-preserving fallback, with deterministic interval, commit-wait and trace checks. Use when the user asks about TrueTime, commit-wait, clock uncertainty, clock error bounds, clock skew, PTP/NTP/chrony accuracy, ClockBound, hybrid logical clocks or whether timestamps are safe to order events across nodes.",
+      "tags": [
+        "bounded uncertainty clock",
+        "chrony",
+        "clock error bound",
+        "clock skew",
+        "clock uncertainty",
+        "clockbound",
+        "commit-wait",
+        "external consistency",
+        "hlc",
+        "hybrid logical clock",
+        "ntp",
+        "ptp",
+        "truetime"
+      ],
+      "path": "skills/software-design/bounded-uncertainty-clock/SKILL.md",
+      "checks": [
+        {
+          "id": "clock-contract",
+          "script": "skills/software-design/bounded-uncertainty-clock/scripts/clock_contract.py",
+          "summary": "Checks bounded-uncertainty clock policy: trusted fail-closed states, error/drift budgets, source bounds, interval width, commit-wait arithmetic, leap/monotonic handling and HLC scope.",
+          "usage": "CLOCK.yaml [--json]"
+        },
+        {
+          "id": "clock-trace",
+          "script": "skills/software-design/bounded-uncertainty-clock/scripts/clock_trace.py",
+          "summary": "Checks a clock trace for interval validity, fail-closed states, stale bounds, commit-wait visibility, overlapping-interval ordering claims and HLC causality.",
+          "usage": "TRACE.jsonl [--max-width-ns N] [--max-sync-age-ms N] [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
       "name": "caching-strategies",
       "description": "Designs and reviews application and HTTP caching: what to cache and where, cache-aside, read-through, write-through and write-behind, TTL choice from request rates, invalidation and its races, cache stampede protection (request coalescing, probabilistic early expiration), key and memory design, and HTTP caching with Cache-Control, validators and Vary, with a deterministic calculator for hit ratio, origin load, stampede size and memory. Use when the user adds Redis, Memcached or an in-process cache, picks a TTL, asks why the database still melts at expiry, mentions cache invalidation, thundering herd or cache stampede, stale data after writes, or sets Cache-Control or CDN caching headers.",
       "tags": [
@@ -476,6 +511,39 @@
       "category": "software-design"
     },
     {
+      "name": "rt-massive-durable-dataplane",
+      "description": "Designs and checks massive-scale durable realtime data planes at millions of events per second: thread-per-core shards, append-only shard logs, group commit, bounded-uncertainty cross-shard ordering, zero-gap cursor/snapshot/replay fan-out, deterministic backpressure and watermarks, wire envelopes and TCP/WebSocket/TLS/QUIC/HTTP3/WebTransport choices, with deterministic arithmetic for bytes/s, wire Gbit/s, CPU ns, batch sizes, retention and fan-out. Use when the user designs a 1M-10M+ events/s durable stream, live fan-out, shard log, backpressure, protocol or wire budget, or asks whether a realtime data plane can sustain a target load.",
+      "tags": [
+        "10 million events per second",
+        "backpressure watermark",
+        "durable live fanout",
+        "group commit data plane",
+        "http3",
+        "massive durable realtime data plane",
+        "quic",
+        "thread-per-core shard",
+        "webtransport",
+        "wire envelope budget",
+        "zero-gap cursor replay"
+      ],
+      "path": "skills/software-design/rt-massive-durable-dataplane/SKILL.md",
+      "checks": [
+        {
+          "id": "dataplane-budget",
+          "script": "skills/software-design/rt-massive-durable-dataplane/scripts/dataplane_budget.py",
+          "summary": "Checks massive data-plane arithmetic and invariants: group commit, CPU ns/event, wire and fan-out bandwidth, retention, bounded clock commit-wait, bounded backpressure watermarks, zero-gap snapshot/cursor/replay and quorum/durability claims.",
+          "usage": "PLAN.yaml [--json]"
+        },
+        {
+          "id": "wire-contract",
+          "script": "skills/software-design/rt-massive-durable-dataplane/scripts/wire_contract.py",
+          "summary": "Checks WebSocket close codes/masking/version, TLS 1.3 record limits and 0-RTT replay, QUIC/HTTP3/WebTransport status dependencies and nominal TCP/TLS/WebSocket wire overhead.",
+          "usage": "TRANSPORT.yaml [--json]"
+        }
+      ],
+      "category": "software-design"
+    },
+    {
       "name": "service-communication",
       "description": "Designs how services talk to each other: synchronous request/response versus asynchronous messaging, REST/HTTP versus gRPC, parallel versus sequential calls, timeouts and deadline propagation, contracts (OpenAPI, .proto) and their compatibility, fan-out and call depth, and avoiding synchronous cycles, with a deterministic checker that computes critical-path latency, composite availability, depth and fan-out of a call graph and fails on budget breaches or cycles. Use when the user asks whether to call a service or publish an event, REST or gRPC, how long a call chain may be, why a page is slow or fails when one service is down, about latency or availability budgets across services, \"chatty\" microservices, fan-out, or circular dependencies between services.",
       "tags": [
@@ -779,6 +847,34 @@
       "category": "software-engineering"
     },
     {
+      "name": "checked-plan",
+      "description": "Turns a task plan into an executable change contract bound to the project's architecture, lifecycle stage, hard constraints, verifications and proof artifacts, with a deterministic plan-contract checker and a configurable plan-drift guard for hooks. Use when planning or implementing a multi-step change, when an agent drifts from an approved plan, when a plan needs architecture/lifecycle/constraint traceability, or when completion claims need evidence.",
+      "tags": [
+        "AI coding agent",
+        "architecture drift",
+        "checked plan",
+        "hard constraints",
+        "hooks",
+        "lifecycle",
+        "plan contract",
+        "plan drift",
+        "plan guard",
+        "proof",
+        "proof evidence",
+        "verification"
+      ],
+      "path": "skills/software-engineering/checked-plan/SKILL.md",
+      "checks": [
+        {
+          "id": "plan-contract",
+          "script": "skills/software-engineering/checked-plan/scripts/plan_contract.py",
+          "summary": "Checks a checked plan contract against the project architecture, lifecycle gates, hard constraints, verifications, declared files, proof artifacts and stale evidence.",
+          "usage": "PLAN.yaml [--root DIR] [--changed-file PATH ...] [--all] [--fingerprint] [--json]"
+        }
+      ],
+      "category": "software-engineering"
+    },
+    {
       "name": "code-health-metrics",
       "description": "Measures and tracks code health with metrics that point to where work pays off: change hotspots (change frequency from git history multiplied by an indentation-based complexity proxy), nesting depth, churn, and ratcheted thresholds in CI, with a deterministic checker that reads a saved git log and the working tree and fails files whose hotspot score exceeds a limit. Use when the user asks where to refactor first, which files are riskiest to change, how to measure technical debt or code complexity over time, wants a complexity or hotspot gate in CI, or asks how to read churn and complexity from git history.",
       "tags": [
@@ -965,6 +1061,34 @@
         "technical-writing"
       ],
       "path": "skills/software-engineering/documentation/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "durable-append-log",
+      "description": "Designs and checks durable append-only logs: segment and record framing, checksums and torn-tail recovery, fsync/fdatasync semantics, O_DIRECT/O_SYNC alignment, io_uring batching, NVMe volatile write cache, FUA and flush, group-commit arithmetic, retention capacity and acknowledgement versus persistence. Use when the user builds a WAL, shard log or event-store segment, asks about group commit, fsync cost, O_DIRECT, io_uring, NVMe flush, crash recovery or whether an append is durable before acknowledgement.",
+      "tags": [
+        "durable append log",
+        "fdatasync",
+        "fsync",
+        "fua",
+        "group commit",
+        "io_uring fsync",
+        "nvme flush",
+        "o_direct alignment",
+        "segment log",
+        "shard log",
+        "torn tail recovery",
+        "wal storage engine"
+      ],
+      "path": "skills/software-engineering/durable-append-log/SKILL.md",
+      "checks": [
+        {
+          "id": "log-plan",
+          "script": "skills/software-engineering/durable-append-log/scripts/log_plan.py",
+          "summary": "Checks append-only log batching, O_DIRECT alignment, durability/flush declarations, checksum/torn-tail recovery, segment fit, retention capacity and flush-rate capacity.",
+          "usage": "LOG.yaml [--json]"
+        }
+      ],
       "category": "software-engineering"
     },
     {
@@ -1354,6 +1478,34 @@
         "xss"
       ],
       "path": "skills/software-engineering/security-practices/SKILL.md",
+      "category": "software-engineering"
+    },
+    {
+      "name": "server-side-rendering",
+      "description": "Designs and checks server-side rendering across React, Next.js and React Router: rendering modes (CSR, SSR, streaming, SSG, PPR), server/client and Server Component boundaries, Suspense and static shells, streaming HTTP status constraints, hydration determinism, data loading and caching/CDN edges, Core Web Vitals budgets and SSR security (server-only data, Server Actions authorization, CSP nonces and Trusted Types), with a deterministic route-contract checker. Use when the user asks about SSR, streaming SSR, hydration mismatches, Server Components, use client boundaries, PPR, Cache Components or SSR security.",
+      "tags": [
+        "csp nonce",
+        "hydration mismatch",
+        "nextjs cache components",
+        "ppr",
+        "react router ssr",
+        "react server components",
+        "rsc payload",
+        "server-side rendering",
+        "ssr",
+        "ssr security",
+        "streaming ssr",
+        "use client boundary"
+      ],
+      "path": "skills/software-engineering/server-side-rendering/SKILL.md",
+      "checks": [
+        {
+          "id": "ssr-contract",
+          "script": "skills/software-engineering/server-side-rendering/scripts/ssr_contract.py",
+          "summary": "Checks route-level SSR rendering, streaming status/suspense, hydration mitigation, cache/Vary/Set-Cookie boundaries, client-prop and Server Action security, CSP nonce/unsafe rules, PPR cache_components and performance budgets.",
+          "usage": "SSR.yaml [--strict] [--json]"
+        }
+      ],
       "category": "software-engineering"
     },
     {

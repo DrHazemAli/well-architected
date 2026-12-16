@@ -8,6 +8,11 @@ import { DelegateCommand } from "../commands/delegate.js";
 import { ExitCommand } from "../commands/exit.js";
 import { GateCheckCommand, GateInitCommand } from "../commands/gate.js";
 import { LeaksInitCommand, LeaksScanCommand } from "../commands/leaks.js";
+import { PlanBriefCommand } from "../commands/planBrief.js";
+import { PlanCheckCommand } from "../commands/planCheck.js";
+import { PlanGuardCommand } from "../commands/planGuard.js";
+import { PlanInitCommand } from "../commands/planInit.js";
+import { PlanVerifyCommand } from "../commands/planVerify.js";
 import { GuardCheckCommand, GuardPreToolCommand } from "../commands/guard.js";
 import { GuardRunner } from "../commands/guardSupport.js";
 import { HandoffCommand } from "../commands/handoff.js";
@@ -98,6 +103,11 @@ export class CompositionRoot {
       new GateCheckCommand(skills, this.git, this.runner),
       new LeaksInitCommand(this.git),
       new LeaksScanCommand(skills, this.git, this.runner),
+      new PlanInitCommand(templates, this.git),
+      new PlanBriefCommand(this.git),
+      new PlanCheckCommand(skills, this.git, this.runner),
+      new PlanVerifyCommand(skills, this.git, this.runner),
+      new PlanGuardCommand(skills, this.git, this.runner, this.providers),
       new AgentEvaluateCommand(),
       new AgentReviewCommand(),
       new AgentAuditCommand(),

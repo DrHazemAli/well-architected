@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "dataplane-budget",
+      "script": "scripts/dataplane_budget.py",
+      "summary": "Checks massive data-plane arithmetic and invariants: group commit, CPU ns/event, wire and fan-out bandwidth, retention, bounded clock commit-wait, bounded backpressure watermarks, zero-gap snapshot/cursor/replay and quorum/durability claims.",
+      "usage": "PLAN.yaml [--json]",
+      "contract": 2,
+      "cases": [
+        {
+          "name": "a bounded, durable, zero-gap plan within arithmetic budgets passes",
+          "args": ["assets/examples/dataplane-valid.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: orders-dataplane, 1024 shard(s), 0 fail, 0 warn", "wire 49.28 Gbps", "batch 10 records"]
+        },
+        {
+          "name": "an underbatched risky plan fails bandwidth, retention, ordering, queue and durability rules",
+          "args": ["assets/examples/dataplane-risky.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] group-commit-batch: group_commit.max_batch_records",
+            "[FAIL] flush-capacity-exceeded: group_commit.max_flushes_per_s",
+            "[FAIL] cpu-budget: workload.required_ns_per_event",
+            "[FAIL] wire-bandwidth: network.payload_link_gbps",
+            "[FAIL] fanout-bandwidth: network.egress_link_gbps",
+            "[FAIL] retention-capacity: retention.storage_bytes_per_shard",
+            "[FAIL] commit-wait-insufficient: ordering.commit_wait_ms",
+            "[FAIL] unbounded-queue: backpressure.policy",
+            "[FAIL] watermark-order: backpressure.high_watermark_records",
+            "[FAIL] durable-drop: backpressure.reject_policy",
+            "[FAIL] zero-gap-join: fanout.join_strategy",
+            "[FAIL] isr-not-quorum: durability.ack_semantics",
+            "[FAIL] quorum-write-ack: durability.write_ack",
+            "[FAIL] ack-durability: durability.local_flush"
+          ]
+        },
+        {
+          "name": "an invalid schema is invalid input",
+          "args": ["assets/examples/dataplane-invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["schema_version must be 1"]
+        }
+      ]
+    },
+    {
+      "id": "wire-contract",
+      "script": "scripts/wire_contract.py",
+      "summary": "Checks WebSocket close codes/masking/version, TLS 1.3 record limits and 0-RTT replay, QUIC/HTTP3/WebTransport status dependencies and nominal TCP/TLS/WebSocket wire overhead.",
+      "usage": "TRANSPORT.yaml [--json]",
+      "contract": 2,
+      "cases": [
+        {
+          "name": "a valid WebSocket over TLS stack plans 616 bytes per frame within a 50 Gbps link",
+          "args": ["assets/examples/transport-valid.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: orders-wire, 0 fail, 0 warn", "wire 49.28 Gbps", "616 B/packet"]
+        },
+        {
+          "name": "a valid draft-17 WebTransport declaration without framing passes",
+          "args": ["assets/examples/transport-webtransport-valid.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: orders-webtransport, 0 fail, 0 warn"]
+        },
+        {
+          "name": "a risky stack fails close-code, masking, TLS, 0-RTT, QUIC, WebTransport, framing and wire rules",
+          "args": ["assets/examples/transport-risky.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] ws-close-code-private-use: websocket.close_codes[4008]",
+            "[FAIL] ws-close-code-forbidden: websocket.close_codes[1005]",
+            "[FAIL] ws-client-masking: websocket.client_masked",
+            "[FAIL] ws-server-masking: websocket.server_masked",
+            "[FAIL] tls-record-limit: tls.plaintext_max_bytes",
+            "[FAIL] tls-0rtt-replay: tls.zero_rtt",
+            "[FAIL] quic-http3-dependency: http3.quic",
+            "[FAIL] quic-datagram-retransmit: quic.retransmit_datagrams",
+            "[FAIL] webtransport-status: webtransport.status_claim",
+            "[FAIL] framing-mismatch: framing.tls_overhead_bytes",
+            "[FAIL] wire-budget: framing.link_gbps"
+          ]
+        },
+        {
+          "name": "an invalid transport schema is invalid input",
+          "args": ["assets/examples/transport-invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["schema_version must be 1"]
+        }
+      ]
+    }
+  ]
+}

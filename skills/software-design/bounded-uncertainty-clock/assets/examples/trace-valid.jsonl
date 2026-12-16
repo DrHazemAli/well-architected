@@ -1,0 +1,4 @@
+{"event_id":"e1","state":"synchronized","interval":[1000,2000],"sync_age_ms":100,"hlc":{"physical":100,"logical":1}}
+{"event_id":"e2","state":"synchronized","interval":[1100,1900],"sync_age_ms":200,"before":[2500,3000]}
+{"event_id":"e3","state":"synchronized","interval":[3000,4000],"sync_age_ms":300,"commit_ts":4000,"visible_after":true,"earliest_at_visibility":4100}
+{"event_id":"e4","state":"synchronized","interval":[4100,4200],"sync_age_ms":400,"hlc":{"physical":101,"logical":0},"after_event":"e1"}

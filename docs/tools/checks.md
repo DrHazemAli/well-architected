@@ -56,7 +56,7 @@ A check that declares `"contract": 2` promises that every item in `findings` or 
 
 `tools/repo/finding_contract.py` is the single definition of how a rule and a locator are read. `tools/repo/run_checks.py` validates every finding of a contract v2 check and fails the run when one is missing. The seeded-defect benchmark and the CLI gate use the same definition.
 
-Checks migrate by adding `"contract": 2` after their findings meet the contract. New checks must declare it. The current 13 contract v2 checks are the ones covered by the seeded benchmark; the remaining checks keep the v1 report shape until migrated.
+Checks migrate by adding `"contract": 2` after their findings meet the contract. New checks must declare it. There are 21 contract v2 checks; the seeded benchmark currently covers 18 of them (the remaining v2 checks still emit rule+locator findings, and the rest keep the v1 report shape until migrated).
 
 ### Interpreter and timeouts
 
@@ -64,9 +64,9 @@ A check that needs a newer Python declares `"python_min": "3.11"` in `checks.jso
 
 ## Seeded-defect benchmark
 
-The 422 example cases in `checks.json` prove each check's own contract. They do not prove that the check catches a realistic defect in a copy of the workspace, nor do they measure false positives on a clean baseline.
+The 467 deterministic runs (example cases plus `--json` contract checks) in `checks.json` prove each check's own contract. They do not prove that the check catches a realistic defect in a copy of the workspace, nor do they measure false positives on a clean baseline.
 
-`tools/repo/seed_benchmark.py` does that. The manifest `tools/repo/seeded-defects.json` pairs eleven deliberate defects with their clean counterparts:
+`tools/repo/seed_benchmark.py` does that. The manifest `tools/repo/seeded-defects.json` pairs eighteen deliberate defects with their clean counterparts:
 
 ```bash
 python3 tools/repo/seed_benchmark.py
@@ -83,7 +83,7 @@ For each defect the runner copies the skill folder to a temporary directory, run
 The run fails unless every defect is detected, located and clean. Current result:
 
 ```
-11 defects, 11 detected, 11 located, 11 clean baselines, 0 false positives
+18 defects, 18 detected, 18 located, 18 clean baselines, 0 false positives
 ```
 
 Add a defect by adding a fixture pair under the skill's `assets/examples/`, adding one entry to `seeded-defects.json`, and keeping the expected rule and locator in the entry. The benchmark uses only contract v2 checks.
@@ -102,7 +102,7 @@ Deterministic checks read files as text. They do not see generated SQL, interpol
       "id": "cli-version",
       "command": ["node", "packages/cli/dist/cli.js", "--version"],
       "expect_exit": 0,
-      "expect_stdout": ["1.0.1"],
+      "expect_stdout": ["1.0.2"],
       "timeout_ms": 30000
     }
   ]

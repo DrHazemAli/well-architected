@@ -1,0 +1,37 @@
+# Plan-drift guard configuration. See docs/cli/plan.md.
+schema_version: 1
+enabled: true
+plan: auto
+mode: enforce
+pre_tool:
+  out_of_scope: deny
+  protected_paths: []
+  dependency_change: deny
+  test_deletion: deny
+post_tool_batch:
+  check: true
+  action: warn
+stop:
+  check: true
+  action: block
+  require_verified: true
+  max_blocks_per_prompt: 1
+  semantic: on_signal
+  every_n_turns: 1
+task_completed:
+  require_verified: true
+  action: block
+pre_compact:
+  preserve: true
+  block_on_drift: false
+session_start: true
+subagent_start: true
+user_prompt: true
+semantic_judge:
+  enabled: false
+  timeout_seconds: 30
+  on_drift: warn
+  post_tool_batch: off
+  every_n_batches: 1
+  stop: off
+  every_n_turns: 1

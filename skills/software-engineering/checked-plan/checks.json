@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "plan-contract",
+      "script": "scripts/plan_contract.py",
+      "summary": "Checks a checked plan contract against the project architecture, lifecycle gates, hard constraints, verifications, declared files, proof artifacts and stale evidence.",
+      "usage": "PLAN.yaml [--root DIR] [--changed-file PATH ...] [--all] [--fingerprint] [--json]",
+      "contract": 2,
+      "cases": [
+        {
+          "name": "a complete plan with fresh proof passes",
+          "args": ["assets/examples/valid/plan.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: 1 plan(s), 0 finding(s)"]
+        },
+        {
+          "name": "changed files must be declared in the plan",
+          "args": ["assets/examples/valid/plan.yaml", "--changed-file", "src/extra.py"],
+          "exit": 1,
+          "stdout_contains": ["[FAIL] undeclared-change: plan.yaml:files"]
+        },
+        {
+          "name": "a stale proof fingerprint fails",
+          "args": ["assets/examples/stale-evidence/plan.yaml"],
+          "exit": 1,
+          "stdout_contains": ["[FAIL] stale-evidence: plan.yaml:proofs[0].fingerprint"]
+        },
+        {
+          "name": "a pending proof fails at verifying",
+          "args": ["assets/examples/unverified-proof/plan.yaml"],
+          "exit": 1,
+          "stdout_contains": ["[FAIL] unverified-proof: plan.yaml:proofs[0].result"]
+        },
+        {
+          "name": "invalid YAML is invalid input",
+          "args": ["assets/examples/invalid-input/plan.yaml"],
+          "exit": 2,
+          "stderr_contains": ["invalid YAML"]
+        }
+      ]
+    }
+  ]
+}

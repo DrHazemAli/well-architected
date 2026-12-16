@@ -121,7 +121,7 @@ export interface PlanInput {
   source: TemplateSource;
   templates: LoadedTemplates;
   answers: CreateAnswers;
-  hookConfigs: Record<"guardrails" | "internal-leaks", string>;
+  hookConfigs: Record<"guardrails" | "internal-leaks" | "plan-guard", string>;
 }
 
 export interface PlannedOutput {
@@ -139,9 +139,10 @@ export async function planProjectWrites(input: PlanInput): Promise<PlannedOutput
     ...gateAndLeakWrites(templates, context, answers),
     ...await skeletonPlans(source, templates, answers, context),
   ];
-  const parsed: Record<"guardrails" | "internal-leaks", HookSettingsSource> = {
+  const parsed: Record<"guardrails" | "internal-leaks" | "plan-guard", HookSettingsSource> = {
     guardrails: parseHookSettings("guardrails", hookConfigs.guardrails),
     "internal-leaks": parseHookSettings("internal-leaks", hookConfigs["internal-leaks"]),
+    "plan-guard": parseHookSettings("plan-guard", hookConfigs["plan-guard"]),
   };
   const settingsGenerated = buildGeneratedHookSettings(parsed, answers.hooks);
   return { writes, settingsGenerated };

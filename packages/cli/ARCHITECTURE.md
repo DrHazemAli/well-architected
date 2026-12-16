@@ -26,6 +26,7 @@ cli.ts
 | `domain/guardrails` | deterministic policy and verdict semantics | Git contract, model contract |
 | `domain/gate` | gate config validation, path globs, mode and file selection, finding normalization | nothing |
 | `domain/create` | project detection, architecture fit, config/answer validation, template rendering, hook settings merge, write planning and preflight | template/file ports, catalog |
+| `domain/plan` | checked-plan parsing, briefs, guard config/cadence, deterministic drift rules, hook responses/state, optional semantic judge, proof outcomes | plan checker skill (process), model provider |
 | `domain/delegation` | task assembly, quota signals, recovery contract | process contract, handoff |
 | `infrastructure/` | concrete Git CLI, HTTP providers, process spawn, PGlite, files | domain contracts |
 | `commands/` | argument validation, adapter calls, output and exit codes | domain + core contracts |

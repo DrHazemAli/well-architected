@@ -76,10 +76,10 @@ class SeedBenchmark(unittest.TestCase):
         res = run("tools/repo/seed_benchmark.py", "--json")
         self.assertEqual(res.returncode, 0, res.stderr)
         payload = json.loads(res.stdout)
-        self.assertEqual(payload["defects"], 11)
-        self.assertEqual(payload["detected"], 11)
-        self.assertEqual(payload["located"], 11)
-        self.assertEqual(payload["clean_passes"], 11)
+        self.assertEqual(payload["defects"], 18)
+        self.assertEqual(payload["detected"], 18)
+        self.assertEqual(payload["located"], 18)
+        self.assertEqual(payload["clean_passes"], 18)
         self.assertEqual(payload["false_positives"], 0)
 
 

@@ -4,6 +4,34 @@ All notable changes to this repository. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-16
+
+### Added
+
+- **Checked-plan contract**: `checked-plan` skill and deterministic `plan-contract` check binding a
+  task to architecture decisions, lifecycle gates, hard constraints, verifications, declared files
+  and proof artifacts.
+- **`wa plan` CLI**: `init`, `brief`, `verify`, `check` and `guard`, with proof capture, stale-proof
+  detection, Git changed-file scope and a plan guard hook.
+- **Bounded-uncertainty clock skills**: `bounded-uncertainty-clock` with `clock-contract` and
+  `clock-trace` checks for TrueTime/ClockBound-style intervals, commit-wait, PTP/NTP/chrony bounds,
+  fail-closed sync states and HLC causality.
+- **Durable append log skill**: `durable-append-log` with `log-plan` for checksum/torn-tail framing,
+  O_DIRECT/O_SYNC/io_uring/NVMe FUA/Flush semantics, group-commit arithmetic, retention and ACK
+  durability.
+- **Massive durable realtime data plane skill**: `rt-massive-durable-dataplane` with
+  `dataplane-budget` and `wire-contract` checks for shard arithmetic, bounded ordering, backpressure,
+  zero-gap fan-out and TCP/TLS/WebSocket/QUIC/HTTP3/WebTransport claims.
+- **Server-side rendering skill**: `server-side-rendering` with `ssr-contract` for rendering modes,
+  streaming/status/Suspense, hydration, cache/Vary/Set-Cookie boundaries, Server Action security,
+  CSP/Trusted Types, PPR/Cache Components and Core Web Vitals budgets.
+- **Catalog, marketplace and documentation**: regenerated catalog/index/marketplace for 143
+  skills, 63 skill checks, 18 seeded defects and the opt-in hook plugins; added CLI, hook, create
+  and check documentation for checked plans and the four new skills; version paths updated to 1.0.2.
+- **Plan-drift hook and decision model**: configurable deterministic and optional semantic drift
+  checks per tool/batch/turn/task/compaction via `hooks/plan-guard.json`, plus the opt-in
+  `plan-guard` Claude Code marketplace plugin and `wa create --hooks plan` wiring.
+
 ## [1.0.1] - 2026-12-15
 
 ### Added
@@ -54,5 +82,6 @@ All notable changes to this repository. The format follows
 - **Documentation**: README, CLI guide, skill catalog, contributing guide, security policy, author's
   note and machine-readable skill index.
 
+[1.0.2]: https://github.com/DrHazemAli/well-architected/releases/tag/v1.0.2
 [1.0.1]: https://github.com/DrHazemAli/well-architected/releases/tag/v1.0.1
 [1.0.0]: https://github.com/DrHazemAli/well-architected/releases/tag/v1.0.0

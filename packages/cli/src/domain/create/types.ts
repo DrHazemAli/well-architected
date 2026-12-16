@@ -11,7 +11,7 @@ export const ARCHITECTURES = [
 export type ArchitectureName = (typeof ARCHITECTURES)[number];
 export type ArchitectureChoice = ArchitectureName | "auto";
 
-export const HOOK_NAMES = ["secret", "risky", "format", "leak", "gate"] as const;
+export const HOOK_NAMES = ["secret", "risky", "format", "leak", "gate", "plan"] as const;
 export type HookName = (typeof HOOK_NAMES)[number];
 
 export type Compliance = "none" | "regulated";
@@ -130,7 +130,7 @@ export interface TemplateSource {
   listFiles(relativeDir: string): Promise<string[]>;
   readHookScript(name: string): Promise<string>;
   readScannerScript(): Promise<string>;
-  readHookConfig(name: "guardrails" | "internal-leaks"): Promise<string>;
+  readHookConfig(name: "guardrails" | "internal-leaks" | "plan-guard"): Promise<string>;
 }
 
 export interface ProjectInspectorPort {

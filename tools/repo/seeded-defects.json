@@ -160,6 +160,112 @@
       ],
       "expected_rule": "internal-key",
       "expected_locator": "response.json:$.order.internal_cost"
+    },
+    {
+      "id": "stale-plan-proof",
+      "skill": "checked-plan",
+      "check": "plan-contract",
+      "folder": "skills/software-engineering/checked-plan",
+      "defect_args": [
+        "assets/examples/stale-evidence/plan.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/valid/plan.yaml"
+      ],
+      "expected_rule": "stale-evidence",
+      "expected_locator": "plan.yaml:proofs[0].fingerprint"
+    },
+    {
+      "id": "clock-commit-wait-short",
+      "skill": "bounded-uncertainty-clock",
+      "check": "clock-contract",
+      "folder": "skills/software-design/bounded-uncertainty-clock",
+      "defect_args": [
+        "assets/examples/contract-risky.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/contract-valid.yaml"
+      ],
+      "expected_rule": "commit-wait-insufficient",
+      "expected_locator": "commit_wait.max_wait_ms"
+    },
+    {
+      "id": "clock-trace-bad-commit",
+      "skill": "bounded-uncertainty-clock",
+      "check": "clock-trace",
+      "folder": "skills/software-design/bounded-uncertainty-clock",
+      "defect_args": [
+        "assets/examples/trace-risky.jsonl",
+        "--max-width-ns",
+        "100",
+        "--max-sync-age-ms",
+        "1000"
+      ],
+      "clean_args": [
+        "assets/examples/trace-valid.jsonl",
+        "--max-width-ns",
+        "1000",
+        "--max-sync-age-ms",
+        "1000"
+      ],
+      "expected_rule": "commit-wait-violation",
+      "expected_locator": "event:e3.commit_ts"
+    },
+    {
+      "id": "log-underbatched",
+      "skill": "durable-append-log",
+      "check": "log-plan",
+      "folder": "skills/software-engineering/durable-append-log",
+      "defect_args": [
+        "assets/examples/log-plan-risky.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/log-plan-valid.yaml"
+      ],
+      "expected_rule": "group-commit-batch",
+      "expected_locator": "group_commit.max_batch_records"
+    },
+    {
+      "id": "dataplane-underbatched",
+      "skill": "rt-massive-durable-dataplane",
+      "check": "dataplane-budget",
+      "folder": "skills/software-design/rt-massive-durable-dataplane",
+      "defect_args": [
+        "assets/examples/dataplane-risky.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/dataplane-valid.yaml"
+      ],
+      "expected_rule": "group-commit-batch",
+      "expected_locator": "group_commit.max_batch_records"
+    },
+    {
+      "id": "ws-close-code-4008-standard",
+      "skill": "rt-massive-durable-dataplane",
+      "check": "wire-contract",
+      "folder": "skills/software-design/rt-massive-durable-dataplane",
+      "defect_args": [
+        "assets/examples/transport-risky.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/transport-valid.yaml"
+      ],
+      "expected_rule": "ws-close-code-private-use",
+      "expected_locator": "websocket.close_codes[4008]"
+    },
+    {
+      "id": "ssr-private-public-cache",
+      "skill": "server-side-rendering",
+      "check": "ssr-contract",
+      "folder": "skills/software-engineering/server-side-rendering",
+      "defect_args": [
+        "assets/examples/ssr-risky.yaml"
+      ],
+      "clean_args": [
+        "assets/examples/ssr-valid.yaml"
+      ],
+      "expected_rule": "private-public-cache",
+      "expected_locator": "routes[/account].cache.scope"
     }
   ]
 }

@@ -1,0 +1,49 @@
+schema_version: 1
+name: orders-wire
+transport: websocket
+websocket:
+  handshake_version: 13
+  client_masked: true
+  server_masked: false
+  close_codes:
+    - code: 1000
+      use: standard
+      registry: iana
+    - code: 3000
+      use: application
+      registry: iana
+    - code: 4008
+      use: private
+      registry: private
+tls:
+  version: "1.3"
+  plaintext_max_bytes: 16384
+  ciphertext_max_bytes: 16640
+  aead_expansion_bytes: 16
+  padding_bytes: 0
+  zero_rtt: false
+  replay_protection: true
+quic:
+  udp: true
+  tls13: true
+  datagrams: true
+  retransmit_datagrams: false
+http3:
+  quic: true
+webtransport:
+  status_claim: draft-17
+framing:
+  record_payload_bytes: 512
+  frames_per_packet: 1
+  rate_per_s: 10000000
+  link_gbps: 50
+  ethernet:
+    header_bytes: 14
+    fcs_bytes: 4
+    ifg_bytes: 12
+    preamble_bytes: 7
+    sfd_bytes: 1
+  ipv4_header_bytes: 20
+  tcp_header_bytes: 20
+  ws_header_bytes: 4
+  tls_overhead_bytes: 22

@@ -1,0 +1,49 @@
+schema_version: 1
+name: risky-wire
+transport: websocket
+websocket:
+  handshake_version: 12
+  client_masked: false
+  server_masked: true
+  close_codes:
+    - code: 4008
+      use: standard
+      registry: iana
+    - code: 1005
+      use: standard
+      registry: iana
+    - code: 999
+      use: standard
+      registry: iana
+tls:
+  version: "1.3"
+  plaintext_max_bytes: 32768
+  ciphertext_max_bytes: 20000
+  aead_expansion_bytes: 16
+  padding_bytes: 0
+  zero_rtt: true
+  replay_protection: false
+quic:
+  udp: false
+  tls13: false
+  datagrams: true
+  retransmit_datagrams: true
+http3:
+  quic: false
+webtransport:
+  status_claim: rfc-9297
+framing:
+  record_payload_bytes: 512
+  frames_per_packet: 1
+  rate_per_s: 10000000
+  link_gbps: 40
+  ethernet:
+    header_bytes: 14
+    fcs_bytes: 4
+    ifg_bytes: 12
+    preamble_bytes: 7
+    sfd_bytes: 1
+  ipv4_header_bytes: 20
+  tcp_header_bytes: 20
+  ws_header_bytes: 2
+  tls_overhead_bytes: 21

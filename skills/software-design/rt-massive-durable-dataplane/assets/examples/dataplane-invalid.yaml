@@ -1,0 +1,4 @@
+schema_version: 2
+name: broken-dataplane
+workload:
+  events_per_s: 0

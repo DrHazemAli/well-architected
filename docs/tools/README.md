@@ -23,9 +23,12 @@ none of them touches the network.
 ## Skill checks
 
 Skills keep their own checks in `scripts/` and list them in a `checks.json` next to `SKILL.md`:
-56 checks across 51 skills, plus the Azure hook and shared guardrail checks, for example `retry_budget.py` (retry storms and deadlines),
+63 checks across 56 skills, plus the Azure hook and shared guardrail checks, for example `retry_budget.py` (retry storms and deadlines),
 `migration_lint.py` (locking DDL), `openapi_diff.py` (breaking API changes), `brief_check.py`
-(underspecified requests) and `reuse_scan.py` (duplicates and overlapping dependencies). The
+(underspecified requests), `plan_contract.py` (checked-plan proofs), `clock_contract.py` and
+`clock_trace.py` (bounded clocks), `log_plan.py` (durable logs), `dataplane_budget.py` and
+`wire_contract.py` (realtime data planes), `ssr_contract.py` (server-side rendering) and
+`reuse_scan.py` (duplicates and overlapping dependencies). The
 [catalog](../../CATALOG.md) lists every one. Run one with `wa check run <skill> <check> -- <args>`
 or `python3 <skill>/scripts/<tool>.py --help`.
 

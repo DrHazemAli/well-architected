@@ -1,0 +1,30 @@
+schema_version: 1
+name: orders-clock
+sources:
+  - type: ptp
+    phc_error_bound_us: 1.0
+  - type: chrony
+    system_time_offset_us: 0.2
+    root_delay_us: 2.0
+    root_dispersion_us: 0.5
+  - type: clockbound
+    error_bound_us: 1.5
+sync_policy:
+  trusted_states: [synchronized, free_running]
+  fail_closed: true
+  max_sync_age_ms: 1000
+  max_clock_error_us: 500
+  drift_ppm: 15
+  base_error_us: 100
+  interval_width_us: 1000
+  leap_handling: slew
+  monotonic_required: true
+  hw_error_bound_accounted: false
+commit_wait:
+  timestamp: latest
+  max_wait_ms: 1.0
+  overlap_replication: false
+hlc:
+  enabled: true
+  causal_only: true
+  claims_external_consistency: false

@@ -25,7 +25,7 @@
 </h3>
 
 <p align="center">
-  <a href="CATALOG.md"><img src="https://img.shields.io/badge/skills-138-B87333?style=flat-square" alt="138 skills"></a>
+  <a href="CATALOG.md"><img src="https://img.shields.io/badge/skills-143-B87333?style=flat-square" alt="143 skills"></a>
   <a href="https://agentskills.io/specification"><img src="https://img.shields.io/badge/format-Agent_Skills-2F2F2F?style=flat-square" alt="Agent Skills format"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F2F2F?style=flat-square" alt="MIT license"></a>
   <a href="packages/cli"><img src="https://img.shields.io/badge/CLI-Node_22%2B-2F2F2F?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="CLI on Node.js 22 or later"></a>
@@ -138,22 +138,24 @@ Claude Code can install whole categories as plugins instead:
 /plugin install azure@well-architected
 /plugin install guardrails@well-architected
 /plugin install internal-leaks@well-architected
+/plugin install plan-guard@well-architected
 ```
 
 The `guardrails` plugin runs hooks on your machine. The `internal-leaks` plugin is opt-in and inert
-without `.well-architected/internal-leaks.yaml`. Read [the hook guide](docs/hooks/README.md)
-before you install either plugin.
+without `.well-architected/internal-leaks.yaml`. The `plan-guard` plugin is opt-in, requires the
+`wa` CLI and is inert without an active checked plan. Read [the hook guide](docs/hooks/README.md)
+before you install any of them.
 
 ## What is inside
 
 | Folder | What you will find | Size |
 |---|---|---|
-| [`skills/`](skills) | Guidance by category, each skill with a workflow, a decision table, anti-patterns, sharp edges and a checklist | 138 skills in 14 categories; 51 skills ship 56 checks, plus hook checks |
-| [`hooks/`](hooks) | Shared guardrails: block likely secrets, block destructive shell commands, format edited files | 3 shared hooks, plus Azure and optional internal-leak hooks |
+| [`skills/`](skills) | Guidance by category, each skill with a workflow, a decision table, anti-patterns, sharp edges and a checklist | 143 skills in 14 categories; 56 skills ship 63 checks, plus hook checks |
+| [`hooks/`](hooks) | Shared guardrails: block likely secrets, block destructive shell commands, format edited files | 3 shared hooks, plus Azure, internal-leak and plan-drift hooks |
 | [`tools/`](tools) | Deterministic scripts for SLO math, scorecards, evaluation gates and repository checks | 5 workload tools, plus repository scripts |
-| [`packages/cli/`](packages/cli) | The installable `wa` CLI: create, skill routing, handoff, memory, guard, check, gate, leaks and audit commands | TypeScript, Node 22+ |
+| [`packages/cli/`](packages/cli) | The installable `wa` CLI: create, plan, skill routing, handoff, memory, guard, check, gate, leaks and audit commands | TypeScript, Node 22+ |
 | [`templates/`](templates) | Starting points for a project, skill, hook, smoke manifest or tool | 5 template folders |
-| [`docs/cli/`](docs/cli/README.md) | Full CLI guides: `wa create`, interactive prompt, gate, leaks, providers, exit codes and scripting | 4 guides |
+| [`docs/cli/`](docs/cli/README.md) | Full CLI guides: `wa create`, `wa plan`, interactive prompt, gate, leaks, providers, exit codes and scripting | 5 guides |
 | [`docs/hooks/`](docs/hooks/README.md) | Hook behaviour, false-positive handling, requirements and tests | 1 guide |
 | [`docs/tools/`](docs/tools/README.md) | Deterministic tools, repository scripts and the check evidence contract | 2 guides |
 | [`references/`](references/README.md) | The reasoning behind the skills: 14 folders, 57 chapters, the principle behind each decision and the sources | 57 chapters, 15 diagrams |
@@ -201,6 +203,9 @@ The Azure and Foundry skills live under [`skills/cloud/microsoft/`](skills/cloud
 | Designing an internal network | `internal-network-design`, `azure-landing-zones` |
 | Running delivery, models or cost | `devops-delivery-metrics`, `mlops-lifecycle`, `finops-cost-engineering` |
 | Shrinking a page payload | `http-payload-optimization` |
+| Planning a multi-step change or agent work | `checked-plan` |
+| Designing high-scale durable realtime streams | `rt-massive-durable-dataplane`, `durable-append-log`, `bounded-uncertainty-clock` |
+| Building or auditing SSR and hydration | `server-side-rendering`, `caching-strategies`, `http-payload-optimization` |
 
 ## The `wa` CLI
 
@@ -212,7 +217,7 @@ the skill library, so it works from any project directory. Build it from the che
 cd packages/cli
 npm ci
 npm pack
-npm install -g ./well-architected-cli-1.0.1.tgz
+npm install -g ./well-architected-cli-1.0.2.tgz
 wa --version
 ```
 
@@ -220,8 +225,8 @@ Run `wa` with no arguments in a terminal for the interactive prompt:
 
 ```text
 $ wa
-◆ well-architected wa 1.0.1
-  138 skills · 56 checks · 14 categories
+◆ well-architected wa 1.0.2
+  143 skills · 63 checks · 14 categories
   /path/to/project
 
   Describe a task to find skills, or type / and press Tab for commands.
@@ -251,6 +256,11 @@ Direct commands for scripts and coding agents:
 ```bash
 # scaffold project structure, architecture, hooks and policies
 wa create my-app --yes --json
+
+# bind a multi-step change to architecture, lifecycle, constraints and proofs
+wa plan init orders-idempotency --objective "Make order creation idempotent"
+wa plan verify orders-idempotency
+wa plan check orders-idempotency
 ```
 
 ```bash
@@ -275,7 +285,7 @@ fifth of the longest skills. Raise `--budget` when the task needs the workflow, 
 
 Without provider credentials, `handoff` still writes an offline report from Git. Set
 `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or an Azure OpenAI endpoint to add a model-written summary.
-The [CLI guide](docs/cli/README.md) covers `wa create`, evaluation, review, audit, backends and exit codes.
+The [CLI guide](docs/cli/README.md) covers `wa create`, `wa plan`, gate, leaks, evaluation, review, audit, backends and exit codes.
 
 ## Guardrail hooks
 
@@ -284,7 +294,9 @@ commands that are hard to undo, and a formatter for the file you just edited. Th
 adds a fourth that blocks commands deleting Azure resources.
 
 The optional `internal-leaks` plugin adds the internal-leak edit hook and is inert without a
-project manifest.
+project manifest. The optional `plan-guard` plugin injects the active checked plan, blocks
+out-of-plan edits, preserves the plan through compaction and checks drift per batch/turn/task; it
+requires the `wa` CLI and is inert without an active plan. See [docs/cli/plan.md](docs/cli/plan.md).
 
 Hooks execute on your machine with your permissions. Read [docs/hooks/README.md](docs/hooks/README.md)
 before installing them, as you would read any code you are about to run.
@@ -299,7 +311,7 @@ before installing them, as you would read any code you are about to run.
 | [`skills/cloud/microsoft/microsoft-foundry/tools/eval_gate.py`](skills/cloud/microsoft/microsoft-foundry/tools/eval_gate.py) | Fail a release when AI evaluation metrics miss their thresholds |
 | [`skills/enterprise-architecture/tools/adr_new.py`](skills/enterprise-architecture/tools/adr_new.py) | Create the next numbered Architecture Decision Record |
 
-Skills keep their checks in `scripts/` and declare them in `checks.json`. Every check is deterministic and follows one contract; the [catalog](CATALOG.md) lists all 56 skill checks.
+Skills keep their checks in `scripts/` and declare them in `checks.json`. Every check is deterministic and follows one contract; the [catalog](CATALOG.md) lists all 63 skill checks.
 
 [![A wa check run showing a passing migration-lint result and its JSON contract](docs/assets/repo/wa-check.svg)](docs/cli/README.md)
 
@@ -334,6 +346,8 @@ The references have their own check: `python3 references/verify.py` for structur
 The gate runs the checks a repository configures on every commit, against a branch, or over a scope: `wa gate check`. See [docs/cli/gate.md](docs/cli/gate.md) for the config and [docs/tools/checks.md](docs/tools/checks.md) for the check rules.
 
 Internal leak scanning finds project-scoped internal paths, keys and values in build outputs, responses and logs: `wa leaks scan`. See [docs/cli/leaks.md](docs/cli/leaks.md) for the manifest, runtime capture and optional hook.
+
+Checked plans turn a multi-step task into a verified change contract with captured proof artifacts and an optional drift guard: `wa plan`. See [docs/cli/plan.md](docs/cli/plan.md) for the contract, proof model, hook events and guard configuration.
 
 **Maintenance**
 

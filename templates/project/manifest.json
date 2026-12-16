@@ -66,7 +66,9 @@
     "policy.compliance.regulated": "documents/policy/compliance/regulated.tmpl",
     "policy.hooks.selected": "documents/policy/hooks/selected.tmpl",
     "policy.hooks.none": "documents/policy/hooks/none.tmpl",
-    "hook.none": "documents/hooks/none.tmpl"
+    "hook.none": "documents/hooks/none.tmpl",
+    "hook.plan": "documents/hooks/plan.tmpl",
+    "policy.plan": "documents/policy/plan.tmpl"
   },
   "architecture_roots": {
     "modular-monolith": "architectures/modular-monolith/files",

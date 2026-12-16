@@ -1,0 +1,79 @@
+# Checked plan contract. Fill every TBD, then run:
+#   wa plan verify {{id}}
+#   wa plan check {{id}}
+schema_version: 1
+id: "{{id}}"
+status: planned
+objective: "{{objective}}"
+definition_of_done:
+  - "TBD observable end-to-end outcome"
+out_of_scope:
+  - "TBD explicitly out of scope"
+architecture:
+  style: TBD
+  project_config: .well-architected/project.yaml
+  manifests: []
+  decisions:
+    - id: adr-0001
+      path: docs/adr/0001-architecture-choice.md
+      status: proposed
+      rule: "TBD architecture rule"
+      reason: "TBD reason"
+      revisit_when: "TBD revisit trigger"
+  boundaries:
+    - id: b1
+      object: "TBD object crossing the boundary"
+      contract: "TBD interface, schema or rule"
+      authority: "TBD authority or consequence"
+      scope: "TBD tenant, environment, data class"
+      evidence: P1
+      recovery: "TBD stop, contain or reverse behaviour"
+  exemptions: []
+lifecycle:
+  stage: build
+  gates:
+    - stage: build
+      criteria: ["TBD gate criterion"]
+      evidence: [P1]
+  evidence:
+    architecture: P1
+    performance: P1
+    consistency: P1
+  retirement:
+    plan: not-applicable
+    owner: TBD
+    reason: "TBD why nothing is retired"
+hard_constraints:
+  - id: hc-01
+    kind: architecture
+    statement: "TBD hard constraint"
+    source: "TBD source path or requirement"
+    owner: TBD
+    enforcement: "TBD check or review"
+    proofs: [P1]
+requirements:
+  - id: r1
+    statement: "TBD requirement"
+    source: TBD
+    owner: TBD
+verifications:
+  - id: v1
+    targets: [r1, hc-01, "gate:build"]
+    mode: verification
+    kind: manual
+    stage: build
+    owner: TBD
+    method: command
+    command: ["python3", "-c", "print('TBD')"]
+    expect:
+      exit_code: 0
+      stdout_contains: ["orders-ok"]
+    proof: P1
+files:
+  - path: TBD
+    change: replace
+    reason: "TBD why this file changes"
+proofs:
+  - id: P1
+    kind: command
+    result: pending

@@ -1,0 +1,20 @@
+schema_version: 1
+name: orders-webtransport
+transport: webtransport
+tls:
+  version: "1.3"
+  plaintext_max_bytes: 16384
+  ciphertext_max_bytes: 16640
+  aead_expansion_bytes: 16
+  padding_bytes: 0
+  zero_rtt: false
+  replay_protection: true
+quic:
+  udp: true
+  tls13: true
+  datagrams: true
+  retransmit_datagrams: false
+http3:
+  quic: true
+webtransport:
+  status_claim: draft-17

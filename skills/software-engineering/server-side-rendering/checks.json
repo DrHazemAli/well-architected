@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "ssr-contract",
+      "script": "scripts/ssr_contract.py",
+      "summary": "Checks route-level SSR rendering, streaming status/suspense, hydration mitigation, cache/Vary/Set-Cookie boundaries, client-prop and Server Action security, CSP nonce/unsafe rules, PPR cache_components and performance budgets.",
+      "usage": "SSR.yaml [--strict] [--json]",
+      "contract": 2,
+      "cases": [
+        {
+          "name": "valid streaming and private SSR routes with strict CSP pass",
+          "args": ["assets/examples/ssr-valid.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: shop-web, 2 route(s), 0 fail, 0 warn"]
+        },
+        {
+          "name": "a risky PPR route fails cache, hydration, streaming, security, CSP and budget rules",
+          "args": ["assets/examples/ssr-risky.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] private-public-cache: routes[/account].cache.scope",
+            "[FAIL] set-cookie-public-cache: routes[/account].cache",
+            "[FAIL] vary-missing-dimension: routes[/account].cache.vary",
+            "[FAIL] hydration-mismatch: routes[/account].hydration",
+            "[FAIL] hydration-id-prefix: routes[/account].hydration.identifier_prefix",
+            "[FAIL] missing-fallback: routes[/account].suspense[profile].fallback",
+            "[FAIL] status-after-stream: routes[/account].shell",
+            "[FAIL] secret-in-props: routes[/account].security",
+            "[FAIL] server-action-authz: routes[/account].security.server_actions[save]",
+            "[FAIL] csp-unsafe-inline: routes[/account].security.csp.script_src",
+            "[FAIL] csp-nonce-static: routes[/account].security.csp.dynamic_rendering",
+            "[FAIL] ppr-without-cache-components: routes[/account].cache_components",
+            "[FAIL] performance-budget: routes[/account].performance.lcp_ms",
+            "[WARN] lcp-in-suspense: routes[/account].suspense[profile].lcp_inside",
+            "[WARN] stream-buffered: routes[/account].buffering"
+          ]
+        },
+        {
+          "name": "warnings pass by default and are located",
+          "args": ["assets/examples/ssr-warning.yaml"],
+          "exit": 0,
+          "stdout_contains": [
+            "PASS: warning-web, 1 route(s), 0 fail, 2 warn",
+            "[WARN] csp-missing: routes[/home].security.csp",
+            "[WARN] lcp-in-suspense: routes[/home].suspense[hero].lcp_inside"
+          ]
+        },
+        {
+          "name": "strict mode promotes warnings to failures",
+          "args": ["assets/examples/ssr-warning.yaml", "--strict"],
+          "exit": 1,
+          "stdout_contains": ["FAIL: warning-web, 1 route(s), 2 fail, 0 warn", "[FAIL] csp-missing: routes[/home].security.csp"]
+        },
+        {
+          "name": "an invalid schema is invalid input",
+          "args": ["assets/examples/ssr-invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["schema_version must be 1"]
+        }
+      ]
+    }
+  ]
+}

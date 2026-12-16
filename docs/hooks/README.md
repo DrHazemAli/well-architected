@@ -12,6 +12,8 @@ read them before you install, as you would any code that runs on your machine.
 
 An optional hook, [`internal_leak_guard.py`](../../hooks/scripts/internal_leak_guard.py), blocks edits that contain project-scoped internal material from `.well-architected/internal-leaks.yaml`. It is not installed by `guardrails.json`; enable it through the opt-in `internal-leaks` Claude Code marketplace plugin (`/plugin install internal-leaks@well-architected`), the settings entry in [`internal-leaks.json`](../../hooks/internal-leaks.json), or `wa create --hooks leak`. It is inert when no manifest exists. See [docs/cli/leaks.md](../cli/leaks.md).
 
+An optional plan-drift hook, [`plan_guard.py`](../../hooks/scripts/plan_guard.py), keeps `.well-architected/plans/<task>.yaml` in context, blocks out-of-plan edits before they run, preserves the plan through compaction and checks plan drift at configurable batch/turn cadences. It forwards hook input to `wa plan guard` and emits `SessionStart`, `SubagentStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolBatch`, `Stop`, `SubagentStop`, `TaskCompleted` and `PreCompact` responses. It is not installed by `guardrails.json`; enable it through the opt-in `plan-guard` Claude Code marketplace plugin (`/plugin install plan-guard@well-architected`), the settings in [`plan-guard.json`](../../hooks/plan-guard.json), or `wa create --hooks plan` (the default project scaffold). It requires the `wa` CLI and is inert when no active plan exists. See [docs/cli/plan.md](../cli/plan.md).
+
 Category hooks live with their category. The `azure` plugin adds
 [`skills/cloud/microsoft/azure/hooks`](../../skills/cloud/microsoft/azure/hooks/hooks.json), which blocks commands that delete Azure
 resources or environments.
@@ -32,6 +34,10 @@ does not understand, so a hook can never break your session. See the Claude Code
   you mean it.
 - Internal leak guard: add `internal-leak-scan: allow reason=<why>` on the line, or add a reviewed
   path with a reason to the manifest `allow` list. A reasonless suppression is itself a failure.
+- Plan guard: update `.well-architected/plan-guard.yaml` actions (`deny|ask|warn`) or update the
+  checked plan; out-of-plan edits, dependency changes, test deletions and unverified completion are
+  reported with the plan rule that failed. It is inert unless exactly one active plan is found by
+  the `auto` selector, so set `plan: <path-or-id>` when you run several plans.
 
 ## Why the file is not called hooks.json
 
@@ -39,13 +45,18 @@ Every plugin in this marketplace uses the repository root as its source, and Cla
 a plugin's `hooks/hooks.json` automatically. A root `hooks/hooks.json` would therefore run in all
 category and hook plugins. The catalog builder (`tools/repo/build_catalog.py`) copies
 `guardrails.json` into the `guardrails` plugin's marketplace entry, inlines `internal-leaks.json`
-into the opt-in `internal-leaks` plugin entry, and does the same for each category's
-`skills/<category>/hooks/hooks.json`.
+into the opt-in `internal-leaks` plugin entry and `plan-guard.json` into the opt-in `plan-guard`
+plugin entry, and does the same for each category's `skills/<category>/hooks/hooks.json`.
 
 ## Requirements and tests
 
-The hooks need Python 3.9 or later on your `PATH` as `python3`, and nothing else.
+The shared hooks need Python 3.9 or later on your `PATH` as `python3`. The internal-leak guard
+needs PyYAML for YAML manifests; the plan guard requires the `wa` CLI (Node.js 22+) found through
+`WA_CLI`, `wa` on `PATH`, or the checkout's built `packages/cli/dist/cli.js`.
 
-Example cases for every hook live in [`checks.json`](../../hooks/checks.json) and run in CI with
-`python3 tools/repo/run_checks.py --only hooks`. Unit tests under `tests/` are tracked; run them
-with `python3 -m unittest discover -s tests`.
+Shared and internal-leak hook example cases live in [`hooks/checks.json`](../../hooks/checks.json)
+and run with `python3 tools/repo/run_checks.py --only hooks`; the Azure hook check lives with its
+category. The plan guard wrapper forwarding test lives in `tests/hooks/test_hooks.py`, and its event
+and decision behavior is covered in `packages/cli/tests/plan.test.mjs`. Run repository tests with
+`python3 -m unittest discover -s tests` and the CLI suite with
+`node --test packages/cli/tests/*.test.mjs`.

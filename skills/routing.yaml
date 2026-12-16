@@ -31,3 +31,4 @@ skills:
   realtime-systems: [websocket, server sent events, socket io, live updates]
   backend: [node api, express, nestjs, fastify]
   flame-game-dev: [flame, game development, flutter, flame engine]
+  checked-plan: [checked plan, plan contract, plan drift, architecture drift, plan guard, proof evidence]

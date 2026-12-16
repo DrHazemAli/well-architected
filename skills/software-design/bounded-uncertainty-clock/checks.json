@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "clock-contract",
+      "script": "scripts/clock_contract.py",
+      "summary": "Checks bounded-uncertainty clock policy: trusted fail-closed states, error/drift budgets, source bounds, interval width, commit-wait arithmetic, leap/monotonic handling and HLC scope.",
+      "usage": "CLOCK.yaml [--json]",
+      "contract": 2,
+      "cases": [
+        {
+          "name": "a PTP and chrony clock with width-bound commit-wait passes",
+          "args": ["assets/examples/contract-valid.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: orders-clock, 3 source(s), 0 fail, 0 warn", "worst error 115 us", "commit wait 1 ms"]
+        },
+        {
+          "name": "an unsafe policy fails trust, error, interval, wait, PTP and HLC rules",
+          "args": ["assets/examples/contract-risky.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] commit-wait-insufficient: commit_wait.max_wait_ms",
+            "[FAIL] trust-unbounded-state: sync_policy.trusted_states",
+            "[FAIL] ptp-bound-not-accounted: sources",
+            "[FAIL] clock-error-budget: sync_policy.max_clock_error_us",
+            "[FAIL] interval-width-budget: sync_policy.interval_width_us",
+            "[FAIL] leap-not-handled: sync_policy.leap_handling",
+            "[FAIL] hlc-external-consistency: hlc.claims_external_consistency"
+          ]
+        },
+        {
+          "name": "an invalid schema is invalid input",
+          "args": ["assets/examples/contract-invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["schema_version must be 1"]
+        }
+      ]
+    },
+    {
+      "id": "clock-trace",
+      "script": "scripts/clock_trace.py",
+      "summary": "Checks a clock trace for interval validity, fail-closed states, stale bounds, commit-wait visibility, overlapping-interval ordering claims and HLC causality.",
+      "usage": "TRACE.jsonl [--max-width-ns N] [--max-sync-age-ms N] [--json]",
+      "contract": 2,
+      "cases": [
+        {
+          "name": "a synchronized trace with safe commit-wait and HLC passes",
+          "args": ["assets/examples/trace-valid.jsonl", "--max-width-ns", "1000", "--max-sync-age-ms", "1000"],
+          "exit": 0,
+          "stdout_contains": ["PASS: 4 events, 0 fail, 0 warn"]
+        },
+        {
+          "name": "a trace with commit, interval, state, stale and HLC violations fails",
+          "args": ["assets/examples/trace-risky.jsonl", "--max-width-ns", "100", "--max-sync-age-ms", "1000"],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] commit-wait-violation: event:e3.commit_ts",
+            "[FAIL] fail-closed-clock: event:e2.state",
+            "[FAIL] interval-order-uncertain: event:e4.before",
+            "[FAIL] hlc-causality: event:e4.hlc",
+            "[FAIL] stale-interval: event:e3.sync_age_ms",
+            "[FAIL] stale-interval: event:e5.interval"
+          ]
+        },
+        {
+          "name": "malformed trace records are invalid input",
+          "args": ["assets/examples/trace-invalid.jsonl"],
+          "exit": 2,
+          "stderr_contains": ["line 2.state must be a non-empty string"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+schema_version: 1
+system: shop
+inputs:
+- id: goal
+  statement: x
+requirements:
+- id: r1
+  statement: x
+  owner: product
+artifacts:
+- id: a1
+  kind: adr
+  path: docs/adr/0001-architecture-choice.md
+stages:
+- id: discover
+  owner: team
+  entry:
+  - goal
+  exit:
+  - a1
+  gate:
+    criteria:
+    - ok
+    evidence:
+    - a1
+  evidence:
+    architecture: a1
+    performance: a1
+    consistency: a1
+  traces_to:
+  - r1
+- id: define
+  owner: team
+  entry:
+  - goal
+  exit:
+  - a1
+  gate:
+    criteria:
+    - ok
+    evidence:
+    - a1
+  evidence:
+    architecture: a1
+    performance: a1
+    consistency: a1
+  traces_to:
+  - r1
+- id: architect
+  owner: team
+  entry:
+  - goal
+  exit:
+  - a1
+  gate:
+    criteria:
+    - ok
+    evidence:
+    - a1
+  evidence:
+    architecture: a1
+    performance: a1
+    consistency: a1
+  traces_to:
+  - r1
+- id: build
+  owner: team
+  entry:
+  - goal
+  exit:
+  - a1
+  gate:
+    criteria:
+    - ok
+    evidence:
+    - a1
+  evidence:
+    architecture: a1
+    performance: a1
+    consistency: a1
+  traces_to:
+  - r1
+- id: verify
+  owner: team
+  entry:
+  - goal
+  exit:
+  - a1
+  gate:
+    criteria:
+    - ok
+    evidence:
+    - a1
+  evidence:
+    architecture: a1
+    performance: a1
+    consistency: a1
+  traces_to:
+  - r1
+- id: release
+  owner: team
+  entry:
+  - goal
+  exit:
+  - a1
+  gate:
+    criteria:
+    - ok
+    evidence:
+    - a1
+  evidence:
+    architecture: a1
+    performance: a1
+    consistency: a1
+  traces_to:
+  - r1
+- id: operate
+  owner: team
+  entry:
+  - goal
+  exit:
+  - a1
+  gate:
+    criteria:
+    - ok
+    evidence:
+    - a1
+  evidence:
+    architecture: a1
+    performance: a1
+    consistency: a1
+  traces_to:
+  - r1
+- id: retire
+  owner: team
+  entry:
+  - goal
+  exit:
+  - a1
+  gate:
+    criteria:
+    - ok
+    evidence:
+    - a1
+  evidence:
+    architecture: a1
+    performance: a1
+    consistency: a1
+  traces_to:
+  - r1
+retirement:
+  plan: a1
+  data_retention: a1
+  owner: team

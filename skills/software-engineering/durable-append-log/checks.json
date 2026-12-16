@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "log-plan",
+      "script": "scripts/log_plan.py",
+      "summary": "Checks append-only log batching, O_DIRECT alignment, durability/flush declarations, checksum/torn-tail recovery, segment fit, retention capacity and flush-rate capacity.",
+      "usage": "LOG.yaml [--json]",
+      "contract": 2,
+      "cases": [
+        {
+          "name": "a flushed, checksummed, aligned log plan passes",
+          "args": ["assets/examples/log-plan-valid.yaml"],
+          "exit": 0,
+          "stdout_contains": ["PASS: orders-log, 1024 shard(s), 0 fail, 0 warn"]
+        },
+        {
+          "name": "an underbatched, unaligned, unflushed risky plan fails all storage rules",
+          "args": ["assets/examples/log-plan-risky.yaml"],
+          "exit": 1,
+          "stdout_contains": [
+            "[FAIL] group-commit-batch: group_commit.max_batch_records",
+            "[FAIL] group-commit-batch: group_commit.max_batch_bytes",
+            "[FAIL] o-direct-alignment: storage.alignment",
+            "[FAIL] ack-not-durable: storage.ack_after",
+            "[FAIL] cache-flush-missing: storage.flush_before_ack",
+            "[FAIL] checksum-missing: storage.checksum_algorithm",
+            "[FAIL] retention-capacity: storage.storage_bytes_per_shard",
+            "[FAIL] flush-capacity-exceeded: storage.max_flushes_per_s"
+          ]
+        },
+        {
+          "name": "an invalid schema is invalid input",
+          "args": ["assets/examples/log-plan-invalid.yaml"],
+          "exit": 2,
+          "stderr_contains": ["schema_version must be 1"]
+        }
+      ]
+    }
+  ]
+}

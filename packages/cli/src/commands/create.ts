@@ -71,6 +71,7 @@ export class CreateCommand implements Command {
     const hookConfigs = {
       guardrails: await this.templates.readHookConfig("guardrails"),
       "internal-leaks": await this.templates.readHookConfig("internal-leaks"),
+      "plan-guard": await this.templates.readHookConfig("plan-guard"),
     };
     const planned = await planProjectWrites({
       source: this.templates,

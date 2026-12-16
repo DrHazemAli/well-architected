@@ -76,10 +76,18 @@ checks:
     args: ["infra/retry-budget.yaml"]
     modes: [branch]
 
+  - skill: checked-plan
+    check: plan-contract
+    paths:
+      - "**/*"
+    args: ["--root", ".", "--all"]
+    files: false
+    modes: [commit, branch, scope]
+
 smoke:
   - id: cli-version
     command: ["node", "packages/cli/dist/cli.js", "--version"]
-    expect_stdout: ["1.0.1"]
+    expect_stdout: ["1.0.2"]
     timeout_ms: 30000
     paths: ["packages/cli/**"]
     modes: [branch]

@@ -74,6 +74,7 @@ programming-languages/swift
 software-design/api-design
 software-design/api-evolution
 software-design/architecture-patterns
+software-design/bounded-uncertainty-clock
 software-design/caching-strategies
 software-design/clean-architecture
 software-design/consistency-models
@@ -90,6 +91,7 @@ software-design/modular-monolith-blueprint
 software-design/multi-tenancy-architecture
 software-design/reliable-messaging
 software-design/request-pipeline-middleware
+software-design/rt-massive-durable-dataplane
 software-design/service-communication
 software-design/system-design
 software-design/tactical-domain-modeling
@@ -97,6 +99,7 @@ software-design/ux-principles
 software-engineering/ai-application-security
 software-engineering/authorization-design
 software-engineering/background-jobs-scheduling
+software-engineering/checked-plan
 software-engineering/code-health-metrics
 software-engineering/code-quality
 software-engineering/commit-standards
@@ -105,6 +108,7 @@ software-engineering/configuration-management
 software-engineering/data-access-patterns
 software-engineering/devops-cicd
 software-engineering/documentation
+software-engineering/durable-append-log
 software-engineering/http-payload-optimization
 software-engineering/internal-leak-scan
 software-engineering/internationalization
@@ -120,6 +124,7 @@ software-engineering/resilience-patterns
 software-engineering/reuse-and-compatibility
 software-engineering/schema-migrations
 software-engineering/security-practices
+software-engineering/server-side-rendering
 software-engineering/software-lifecycle
 software-engineering/software-supply-chain
 software-engineering/test-architecture

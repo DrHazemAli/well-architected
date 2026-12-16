@@ -5,8 +5,10 @@ code: 0 lets the tool call through, 2 blocks it. Fake secrets are built by conca
 file never contains a string that looks like a real credential.
 """
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -14,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SECRET_SCAN = ROOT / "hooks" / "scripts" / "secret_scan.py"
 RISKY = ROOT / "hooks" / "scripts" / "block_risky_commands.py"
 AZURE = ROOT / "skills" / "cloud" / "microsoft" / "azure" / "hooks" / "scripts" / "block_destructive_azure.py"
+PLAN_GUARD = ROOT / "hooks" / "scripts" / "plan_guard.py"
 
 
 def run(script: Path, tool_name: str, tool_input: dict) -> int:
@@ -74,6 +77,32 @@ class AzureCommands(unittest.TestCase):
                     "az webapp show -g rg -n app"]:
             with self.subTest(cmd=cmd):
                 self.assertEqual(run(AZURE, "Bash", {"command": cmd}), 0)
+
+
+class PlanGuardHook(unittest.TestCase):
+    def test_forwards_hook_payload_to_wa_plan_guard(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fake = Path(temp) / "fake-wa"
+            fake.write_text(
+                "#!/usr/bin/env python3\n"
+                "import json, sys\n"
+                "payload = json.loads(sys.stdin.read() or '{}')\n"
+                "print(json.dumps({'argv': sys.argv[1:], 'event': payload.get('hook_event_name')}))\n",
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            env = dict(os.environ, WA_CLI=str(fake))
+            result = subprocess.run(
+                [sys.executable, str(PLAN_GUARD)],
+                input=json.dumps({"hook_event_name": "Stop"}),
+                text=True,
+                capture_output=True,
+                env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual(payload["argv"], ["plan", "guard"])
+            self.assertEqual(payload["event"], "Stop")
 
 
 if __name__ == "__main__":

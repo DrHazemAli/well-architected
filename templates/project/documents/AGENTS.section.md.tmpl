@@ -15,5 +15,9 @@
 {{hooks_notes}}
 {{compliance_notes}}
 
+## Plan contracts
+
+For multi-step changes, create `.well-architected/plans/<task>.yaml` with `wa plan init <task>`, fill its architecture, lifecycle, hard constraints, verifications and proofs, run `wa plan verify <task>`, and check `wa plan check <task>` before completion or commit. Keep decisions and proof current.
+
 Follow the project policies in `.well-architected/policies.yaml` and the decisions in `docs/adr/`. Keep changes inside the owning module or layer.
 {{agents_end}}

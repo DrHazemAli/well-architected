@@ -1,0 +1,56 @@
+schema_version: 1
+app: warning-web
+budgets:
+  lcp_ms: 2500
+  inp_ms: 200
+  cls: 0.1
+  html_bytes: 200000
+  js_bytes: 250000
+routes:
+  - path: /home
+    rendering: streaming-ssr
+    framework: next-app
+    cache_components: false
+    shell:
+      status_checks_before_stream: true
+      redirect_after_stream: false
+      not_found_after_stream: false
+    suspense:
+      - id: hero
+        fallback: Loading...
+        null_intentional: false
+        lcp_inside: true
+    hydration:
+      nondeterministic: []
+      mitigation: none
+      identifier_prefix: false
+      identifier_prefix_matches_server: true
+    cache:
+      scope: public
+      max_age_s: 60
+      s_maxage_s: 300
+      stale_while_revalidate_s: 0
+      sets_cookie: false
+      vary: [Accept-Language]
+      localized: true
+      tenant_vary: false
+      per_user: false
+      auth: false
+    security:
+      secrets_in_client_props: false
+      raw_records_to_client: false
+      unfiltered_client_props: false
+      server_actions: []
+      csp:
+        present: false
+        mode: none
+        script_src: []
+        dynamic_rendering: false
+        nonce_per_request: false
+    performance:
+      lcp_ms: 1800
+      inp_ms: 150
+      cls: 0.05
+    buffering:
+      proxy_buffering_disabled: true
+      compression_flush: true

@@ -12,4 +12,11 @@ checks:
 {{injection_globs_yaml}}
     files: true
     modes: [commit, branch, scope]
+  - skill: checked-plan
+    check: plan-contract
+    paths:
+      - "**/*"
+    args: ["--root", ".", "--all"]
+    files: false
+    modes: [commit, branch, scope]
 {{gate_leak_block}}

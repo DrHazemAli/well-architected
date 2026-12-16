@@ -26,7 +26,7 @@ export interface HookDescriptor {
   name: HookName;
   scripts: readonly string[];
   fragment: string;
-  settings: "guardrails" | "internal-leaks" | null;
+  settings: "guardrails" | "internal-leaks" | "plan-guard" | null;
 }
 
 function framework(language: Language, name: string): FrameworkDescriptor {
@@ -140,6 +140,12 @@ export const HOOK_CATALOG: Record<HookName, HookDescriptor> = {
     fragment: "hook.gate",
     settings: null,
   },
+  plan: {
+    name: "plan",
+    scripts: ["plan_guard.py"],
+    fragment: "hook.plan",
+    settings: "plan-guard",
+  },
 };
 
-export const ALL_HOOKS: readonly HookName[] = ["secret", "risky", "format", "leak", "gate"];
+export const ALL_HOOKS: readonly HookName[] = ["secret", "risky", "format", "leak", "gate", "plan"];

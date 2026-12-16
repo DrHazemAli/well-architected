@@ -6,20 +6,21 @@
   },
   "metadata": {
     "description": "Engineering skills for coding agents covering software design, enterprise architecture, mission-critical systems, Microsoft Azure and Microsoft Foundry, languages, stacks and tooling.",
-    "version": "1.0.1"
+    "version": "1.0.2"
   },
   "plugins": [
     {
       "name": "software-design",
       "source": "./",
       "description": "Architecture, design patterns, API, system, data and UX design.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "software-design",
       "strict": false,
       "skills": [
         "./skills/software-design/api-design",
         "./skills/software-design/api-evolution",
         "./skills/software-design/architecture-patterns",
+        "./skills/software-design/bounded-uncertainty-clock",
         "./skills/software-design/caching-strategies",
         "./skills/software-design/clean-architecture",
         "./skills/software-design/consistency-models",
@@ -36,6 +37,7 @@
         "./skills/software-design/multi-tenancy-architecture",
         "./skills/software-design/reliable-messaging",
         "./skills/software-design/request-pipeline-middleware",
+        "./skills/software-design/rt-massive-durable-dataplane",
         "./skills/software-design/service-communication",
         "./skills/software-design/system-design",
         "./skills/software-design/tactical-domain-modeling",
@@ -46,7 +48,7 @@
       "name": "enterprise-architecture",
       "source": "./",
       "description": "Enterprise system design, governance, integration, identity, data platforms and modernization.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "enterprise-architecture",
       "strict": false,
       "skills": [
@@ -64,13 +66,14 @@
       "name": "software-engineering",
       "source": "./",
       "description": "Code quality, testing, CI/CD, performance, security, reliability, docs and i18n.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "software-engineering",
       "strict": false,
       "skills": [
         "./skills/software-engineering/ai-application-security",
         "./skills/software-engineering/authorization-design",
         "./skills/software-engineering/background-jobs-scheduling",
+        "./skills/software-engineering/checked-plan",
         "./skills/software-engineering/code-health-metrics",
         "./skills/software-engineering/code-quality",
         "./skills/software-engineering/commit-standards",
@@ -79,6 +82,7 @@
         "./skills/software-engineering/data-access-patterns",
         "./skills/software-engineering/devops-cicd",
         "./skills/software-engineering/documentation",
+        "./skills/software-engineering/durable-append-log",
         "./skills/software-engineering/http-payload-optimization",
         "./skills/software-engineering/internal-leak-scan",
         "./skills/software-engineering/internationalization",
@@ -94,6 +98,7 @@
         "./skills/software-engineering/reuse-and-compatibility",
         "./skills/software-engineering/schema-migrations",
         "./skills/software-engineering/security-practices",
+        "./skills/software-engineering/server-side-rendering",
         "./skills/software-engineering/software-lifecycle",
         "./skills/software-engineering/software-supply-chain",
         "./skills/software-engineering/test-architecture",
@@ -104,7 +109,7 @@
       "name": "cybersecurity",
       "source": "./",
       "description": "OWASP-grounded application, API, archive and agent security with deterministic checks.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "cybersecurity",
       "strict": false,
       "skills": [
@@ -119,7 +124,7 @@
       "name": "networking",
       "source": "./",
       "description": "Internal network design, addressing, segmentation, private connectivity and name resolution.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "networking",
       "strict": false,
       "skills": [
@@ -130,7 +135,7 @@
       "name": "operations",
       "source": "./",
       "description": "DevOps delivery metrics, MLOps lifecycle and FinOps cost engineering with deterministic checks.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "operations",
       "strict": false,
       "skills": [
@@ -143,7 +148,7 @@
       "name": "data-recovery",
       "source": "./",
       "description": "Restoring lost production data from backups, WAL and binary logs without downtime.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "data-recovery",
       "strict": false,
       "skills": [
@@ -154,7 +159,7 @@
       "name": "mission-critical",
       "source": "./",
       "description": "Designing, deploying and operating workloads that must stay up, grounded in Microsoft's mission-critical guidance.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "mission-critical",
       "strict": false,
       "skills": [
@@ -172,7 +177,7 @@
       "name": "azure",
       "source": "./",
       "description": "Building on Azure the Well-Architected way, from landing zones to AI apps.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "azure",
       "strict": false,
       "skills": [
@@ -205,7 +210,7 @@
       "name": "microsoft-foundry",
       "source": "./",
       "description": "Building, evaluating, securing and observing AI apps and agents on Microsoft Foundry.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "microsoft-foundry",
       "strict": false,
       "skills": [
@@ -220,7 +225,7 @@
       "name": "development-stacks",
       "source": "./",
       "description": "Frontend, backend, mobile, desktop, databases, cloud, AI/ML, real-time and IoT.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "development-stacks",
       "strict": false,
       "skills": [
@@ -239,7 +244,7 @@
       "name": "programming-languages",
       "source": "./",
       "description": "Idiomatic patterns for 12 languages.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "programming-languages",
       "strict": false,
       "skills": [
@@ -261,7 +266,7 @@
       "name": "domain-applications",
       "source": "./",
       "description": "E-commerce, SaaS, content, communication, developer tools and game development.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "domain-applications",
       "strict": false,
       "skills": [
@@ -283,7 +288,7 @@
       "name": "tools-integrations",
       "source": "./",
       "description": "Git, project management, dev environments, observability tooling, automation and Claude Code tooling.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "tools-integrations",
       "strict": false,
       "skills": [
@@ -305,7 +310,7 @@
       "name": "guardrails",
       "source": "./",
       "description": "Shared hooks: blocks likely secrets in edits, blocks destructive shell commands, formats edited files.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "tooling",
       "strict": false,
       "skills": [],
@@ -350,7 +355,7 @@
       "name": "internal-leaks",
       "source": "./",
       "description": "Optional hook: blocks edits containing internal material from the project manifest; inert without a manifest.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "tooling",
       "strict": false,
       "skills": [],
@@ -362,6 +367,121 @@
               {
                 "type": "command",
                 "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/internal_leak_guard.py\"",
+                "timeout": 15
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "plan-guard",
+      "source": "./",
+      "description": "Optional hook: prevents and judges plan drift for checked-plan contracts; inert without an active plan.",
+      "version": "1.0.2",
+      "category": "tooling",
+      "strict": false,
+      "skills": [],
+      "hooks": {
+        "SessionStart": [
+          {
+            "matcher": "startup|resume|clear|compact",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
+        "SubagentStart": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
+        "UserPromptSubmit": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
+        "PreToolUse": [
+          {
+            "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
+                "timeout": 10,
+                "onFailure": "block"
+              }
+            ]
+          }
+        ],
+        "PostToolBatch": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
+                "timeout": 30
+              }
+            ]
+          }
+        ],
+        "Stop": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
+                "timeout": 30
+              }
+            ]
+          }
+        ],
+        "SubagentStop": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
+                "timeout": 30
+              }
+            ]
+          }
+        ],
+        "TaskCompleted": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
+                "timeout": 15,
+                "onFailure": "block"
+              }
+            ]
+          }
+        ],
+        "PreCompact": [
+          {
+            "matcher": "auto|manual",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plan_guard.py\"",
                 "timeout": 15
               }
             ]

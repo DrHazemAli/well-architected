@@ -30,7 +30,7 @@ await copy(skillsSource, join(dist, "skills"));
 await copy(templatesSource, join(dist, "project"));
 await rm(join(dist, "hooks"), { recursive: true, force: true });
 await mkdir(join(dist, "hooks", "scripts"), { recursive: true });
-for (const file of ["guardrails.json", "internal-leaks.json"]) {
+for (const file of ["guardrails.json", "internal-leaks.json", "plan-guard.json"]) {
   await cp(join(hooksSource, file), join(dist, "hooks", file), { filter: allow });
 }
 await cp(join(hooksSource, "scripts"), join(dist, "hooks", "scripts"), { recursive: true, filter: allow });
