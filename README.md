@@ -12,6 +12,7 @@
   <a href="#skills-by-category">Skills</a> ·
   <a href="#start-here">Start here</a> ·
   <a href="#the-wa-cli">CLI</a> ·
+  <a href="docs/cli/plan.md">Plan guide</a> ·
   <a href="#quality-checks">Checks</a> ·
   <a href="#contributing">Contributing</a> ·
   <a href="AUTHOR-NOTE.md">Author's note</a>
@@ -37,6 +38,7 @@
   <a href="docs/cli/create.md"><img src="https://img.shields.io/badge/Create-Guide-2F2F2F?style=flat-square" alt="Read the wa create guide"></a>
   <a href="docs/cli/gate.md"><img src="https://img.shields.io/badge/Gate-Guide-2F2F2F?style=flat-square" alt="Read the gate guide"></a>
   <a href="docs/cli/leaks.md"><img src="https://img.shields.io/badge/Leaks-Guide-2F2F2F?style=flat-square" alt="Read the internal leak scanning guide"></a>
+  <a href="docs/cli/plan.md"><img src="https://img.shields.io/badge/Plan-Guide-B87333?style=flat-square" alt="Read the checked plan and plan guard guide"></a>
 </p>
 
 Well Architected is the full architectural set for AI-assisted software work: skills, long-form references, deterministic checks, operational guardrails and a CLI, built on the open [Agent Skills specification](https://agentskills.io/specification).
@@ -70,11 +72,21 @@ wa skills route "Design an OpenAPI REST contract"
 # Run a deterministic check
 wa check run resilience-patterns retry-budget -- chain.yaml
 
+# Start a checked plan for a multi-step change
+wa plan init orders-idempotency --objective "Make order creation idempotent"
+wa plan brief orders-idempotency
+
 # Gate the repository before you push
 wa gate check --mode branch --base origin/main
 ```
 
 </details>
+
+> [!TIP]
+> **1.0.2 highlights:** checked plans with `wa plan` and `checked-plan`, the opt-in `plan-guard`
+> hook/plugin, and deterministic-checked skills for `bounded-uncertainty-clock`,
+> `durable-append-log`, `rt-massive-durable-dataplane` and `server-side-rendering`. See the
+> [plan guide](docs/cli/plan.md), [hook guide](docs/hooks/README.md) and [skill catalog](CATALOG.md).
 
 ## Well Architected CLI
 
@@ -209,9 +221,10 @@ The Azure and Foundry skills live under [`skills/cloud/microsoft/`](skills/cloud
 
 ## The `wa` CLI
 
-`wa` routes a task to the right skills, captures Git state for a handoff, keeps opt-in project
-memory, runs the checks that skills ship, and checks agent events against a policy. It bundles
-the skill library, so it works from any project directory. Build it from the checkout:
+`wa` routes a task to the right skills, plans and guards multi-step changes with proof artifacts,
+captures Git state for a handoff, keeps opt-in project memory, runs the checks that skills ship,
+and checks agent events against a policy. It bundles the skill library, so it works from any
+project directory. Build it from the checkout:
 
 ```bash
 cd packages/cli

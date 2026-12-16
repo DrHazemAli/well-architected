@@ -2,7 +2,7 @@
 
 `wa` is an installable TypeScript application. It runs on Node.js 22 or later from
 any project directory and includes the skill library. Git is needed for handoffs,
-the gate and the default internal-leak manifest lookup.
+the gate, checked-plan changed-file scope and the default internal-leak manifest lookup.
 Delegation uses a supported coding agent executable and its existing sign-in.
 
 ## Install from the checkout
