@@ -1,5 +1,7 @@
+import { normalizeUpdateSummary } from "../domain/schema.js";
 import { DEFAULT_UPDATE_RUNG } from "../domain/types.js";
 import { InputError } from "../../../kernel/errors.js";
+import { isRecord } from "../../../kernel/values.js";
 import type { Clock } from "../../../kernel/clock.js";
 import type { FileStore } from "../../../kernel/files.js";
 import { isAbsolutePath, joinPath, relativePosixPath, resolvePath } from "../../../kernel/paths.js";
@@ -16,6 +18,7 @@ import type {
   ModuleTree,
   UpdateOptions,
   UpdateRecordData,
+  UpdateSummary,
   WikiGenerationMetadata,
   WikiGenerationResult,
   WikiNode,
@@ -32,13 +35,22 @@ import { clusterModules, deleteClusteringBatchCache, ensureArtifactModuleWithOpt
 import { generateDocumentation, type WikiLlm } from "./generation.js";
 import { generateHtmlViewer, generateTechDocs, normalizeRepoUrl } from "./export.js";
 import {
+  ARTIFACT_INDEX_FILENAME,
+  DEPENDENCY_GRAPHS_DIR,
+  FIRST_MODULE_TREE_FILENAME,
+  METADATA_FILENAME,
+  MODULE_TREE_FILENAME,
+  TEMP_DIR,
+  UPDATE_RECORD_FILENAME,
+  docsLayout,
   ensureDir,
+  changedPages,
   listDocFiles,
   loadModuleTree,
   organizeDocs,
+  pageHashes,
   readJsonFile,
   readLayout,
-  docsLayout,
   writeJsonFile,
 } from "./docs.js";
 import {
@@ -158,6 +170,9 @@ export class WikiService {
       agent_retries: request.agent_retries ?? config.agent_retries ?? WIKI_DEFAULTS.agentRetries,
       prompt_caching: request.prompt_caching ?? true,
       update: request.update ?? (request.compareTo !== undefined),
+      ...(request.cluster_model !== undefined
+        ? { cluster_model: request.cluster_model }
+        : config.cluster_model !== undefined ? { cluster_model: config.cluster_model } : {}),
       ...(request.update_options === undefined ? {} : { update_options: request.update_options }),
       ...(request.commit_id === undefined ? {} : { commit_id: request.commit_id }),
     };
@@ -196,26 +211,38 @@ export class WikiService {
     } catch {
       return undefined;
     }
+    const completeWith = (target: typeof provider) => async (prompt: string, system?: string, signal?: AbortSignal): Promise<string | null> => {
+      const response = await target.complete(
+        {
+          prompt,
+          ...(system === undefined ? {} : { system }),
+          maxTokens: options.max_tokens,
+          temperature: 0,
+          promptCache: options.prompt_caching ? "auto" : "off",
+        },
+        signal,
+      );
+      return response.text;
+    };
     const wrapped: WikiLlm = {
       provider: provider.id,
       model: provider.model,
-      complete: async (prompt, system, signal) => {
-        const response = await provider.complete(
-          {
-            prompt,
-            ...(system === undefined ? {} : { system }),
-            maxTokens: options.max_tokens,
-            temperature: 0,
-            promptCache: options.prompt_caching ? "auto" : "off",
-          },
-          signal,
-        );
-        return response.text;
-      },
+      complete: completeWith(provider),
     };
     const turn = (provider as { turn?: (request: ModelTurnRequest, signal?: AbortSignal) => Promise<ModelTurnResponse> }).turn;
     if (typeof turn === "function") {
       wrapped.turn = async (request, signal) => turn.call(provider, request, signal);
+    }
+    const clusterModel = options.cluster_model?.trim();
+    if (clusterModel && clusterModel !== provider.model) {
+      try {
+        const clusterProvider = this.deps.providers.create({ ...selection, model: clusterModel, projectRoot: repoRoot });
+        wrapped.clusterProvider = clusterProvider.id;
+        wrapped.clusterModel = clusterProvider.model;
+        wrapped.clusterComplete = completeWith(clusterProvider as typeof provider);
+      } catch {
+        // Provider/model unavailable: fall back to the main model role.
+      }
     }
     return wrapped;
   }
@@ -272,29 +299,48 @@ export class WikiService {
     };
   }
 
-  private async writeMetadata(docsDir: string, metadata: WikiGenerationMetadata, extra: { last_update?: Record<string, unknown>; previous_docs?: string; prior_history?: readonly unknown[] } = {}): Promise<WikiGenerationMetadata> {
-    const path = joinPath(docsDir, "metadata.json");
-    const existing = await readJsonFile<Record<string, unknown>>(this.deps.files, path);
-    const merged: Record<string, unknown> = existing ? { ...existing } : {};
-    const existingInfo = typeof merged.generation_info === "object" && merged.generation_info !== null ? merged.generation_info as Record<string, unknown> : {};
-    merged.generation_info = { ...existingInfo, ...metadata.generation_info };
+  private async writeMetadata(docsDir: string, metadata: WikiGenerationMetadata, extra: { last_update?: UpdateSummary; previous_docs?: string; prior_history?: readonly unknown[] } = {}): Promise<WikiGenerationMetadata> {
+    const path = joinPath(docsDir, METADATA_FILENAME);
+    const existing = await readJsonFile<unknown>(this.deps.files, path);
+    const merged: Record<string, unknown> = isRecord(existing) ? { ...existing } : {};
+    const existingInfo = isRecord(merged.generation_info) ? merged.generation_info : {};
+    const generationInfo = { ...existingInfo, ...metadata.generation_info } as WikiGenerationMetadata["generation_info"];
+    merged.generation_info = generationInfo;
     merged.statistics = metadata.statistics;
     merged.files_generated = metadata.files_generated;
     merged.usage = metadata.usage;
-    if (extra.previous_docs) merged.previous_docs = extra.previous_docs;
-    const history = Array.isArray(merged.update_history) ? [...merged.update_history as unknown[]] : [...(extra.prior_history ?? [])];
+    const result: WikiGenerationMetadata = {
+      generation_info: generationInfo,
+      statistics: metadata.statistics,
+      files_generated: metadata.files_generated,
+      usage: metadata.usage,
+    };
+    if (extra.previous_docs) {
+      merged.previous_docs = extra.previous_docs;
+    }
+    if (typeof merged.previous_docs === "string" && merged.previous_docs !== "") result.previous_docs = merged.previous_docs;
+    const history = Array.isArray(merged.update_history) ? [...merged.update_history] : [...(extra.prior_history ?? [])];
     if (extra.last_update) {
       merged.last_update = extra.last_update;
+      result.last_update = extra.last_update;
       const runId = extra.last_update.run_id;
-      const existingIndex = history.findIndex((item) => typeof item === "object" && item !== null && (item as { run_id?: unknown }).run_id === runId);
+      const existingIndex = history.findIndex((item) => isRecord(item) && item.run_id === runId);
       if (existingIndex >= 0) history[existingIndex] = extra.last_update;
       else history.push(extra.last_update);
       merged.update_history = history;
+      result.update_history = history as NonNullable<WikiGenerationMetadata["update_history"]>;
     } else if (extra.prior_history && extra.prior_history.length > 0) {
       merged.update_history = history;
     }
+    if (!extra.last_update) {
+      const previousLastUpdate = normalizeUpdateSummary(merged.last_update);
+      if (previousLastUpdate) result.last_update = previousLastUpdate;
+    }
+    if (Array.isArray(merged.update_history)) {
+      result.update_history = merged.update_history as NonNullable<WikiGenerationMetadata["update_history"]>;
+    }
     await writeJsonFile(this.deps.files, path, merged);
-    return merged as unknown as WikiGenerationMetadata;
+    return result;
   }
 
   async analyze(request: WikiGenerateRequest = {}): Promise<WikiAnalysisResult> {
@@ -304,7 +350,7 @@ export class WikiService {
     const output = request.output ?? request.output_dir;
     const options = this.resolveOptions({ ...request, ...(output === undefined ? {} : { output }) }, config, repoRoot);
     const graph = await buildWikiGraph(this.deps.files, repoRoot, options);
-    const metadata = await readJsonFile<Record<string, unknown>>(this.deps.files, joinPath(options.output_dir, "metadata.json"));
+    const metadata = await readJsonFile<Record<string, unknown>>(this.deps.files, joinPath(options.output_dir, METADATA_FILENAME));
     const tree = await loadModuleTree(this.deps.files, options.output_dir);
     const changes = await this.detectChanges(repoRoot, options.output_dir, graph, metadata, tree);
     return { repoRoot, outputDir: options.output_dir, graph, metadata, tree, changes };
@@ -489,8 +535,8 @@ export class WikiService {
     const config = await this.settings(cwd);
     let options = this.resolveOptions({ ...request, cwd }, config, repoRoot);
     const docsDir = options.output_dir;
-    const metadataPath = joinPath(docsDir, "metadata.json");
-    const treePath = joinPath(docsDir, "module_tree.json");
+    const metadataPath = joinPath(docsDir, METADATA_FILENAME);
+    const treePath = joinPath(docsDir, MODULE_TREE_FILENAME);
     const hasExistingDocs = (await this.deps.files.isFile(metadataPath)) && (await this.deps.files.isFile(treePath));
     const updateRequested = options.update || request.compareTo !== undefined;
     if (updateRequested && hasExistingDocs) {
@@ -518,20 +564,25 @@ export class WikiService {
         options = { ...options, language: effectiveLanguage };
       }
     }
+    const failureMetadataBefore = await readJsonFile<unknown>(this.deps.files, metadataPath);
+    const failurePagesBefore = await pageHashes(this.deps.files, docsDir);
+    const failureTreeBefore = await this.deps.files.isFile(treePath);
+    let failureRecorded = false;
+    try {
     const commitId = await this.deps.git.currentRevision(repoRoot, signal).catch(() => null);
     const optionsWithCommit: WikiOptions = { ...options, commit_id: commitId ?? null };
-    await ensureDir(this.deps.files, joinPath(docsDir, "temp", "dependency_graphs"));
+    await ensureDir(this.deps.files, joinPath(docsDir, TEMP_DIR, DEPENDENCY_GRAPHS_DIR));
     const usageBefore = await this.usageEntries();
     const llm = await this.makeLlm(optionsWithCommit, request.providerOverrides, repoRoot);
     const graph = await buildWikiGraph(this.deps.files, repoRoot, optionsWithCommit);
-    const paths = graphFilePaths(repoRoot, joinPath(docsDir, "temp", "dependency_graphs"));
+    const paths = graphFilePaths(repoRoot, joinPath(docsDir, TEMP_DIR, DEPENDENCY_GRAPHS_DIR));
     let updateRecord: UpdateRecordData | undefined;
     let priorHistory: unknown[] = [];
     let previousDocsDir: string | undefined;
     if (updateRequested && hasExistingDocs) {
       const oldMetadata = await readJsonFile<Record<string, unknown>>(this.deps.files, metadataPath);
       priorHistory = oldMetadata && Array.isArray(oldMetadata.update_history) ? oldMetadata.update_history as unknown[] : [];
-      const previous = await snapshotOldGraph(this.deps.files, joinPath(docsDir, "temp", "dependency_graphs"), repoRoot);
+      const previous = await snapshotOldGraph(this.deps.files, joinPath(docsDir, TEMP_DIR, DEPENDENCY_GRAPHS_DIR), repoRoot);
       await saveGraph(this.deps.files, graph.components, paths.current);
       const oldCommitRaw = oldMetadata && typeof oldMetadata.generation_info === "object" && oldMetadata.generation_info !== null
         ? (oldMetadata.generation_info as Record<string, unknown>).commit_id
@@ -539,7 +590,7 @@ export class WikiService {
       const oldCommit = typeof oldCommitRaw === "string" ? oldCommitRaw : null;
       const updateOptions = this.updateOptions(optionsWithCommit, request);
       const usageReport = async (): Promise<Record<string, unknown>> => this.usageReport(usageBefore, await this.usageEntries());
-      const graphDir = joinPath(docsDir, "temp", "dependency_graphs");
+      const graphDir = joinPath(docsDir, TEMP_DIR, DEPENDENCY_GRAPHS_DIR);
       const oldGraphPath = previous ?? joinPath(graphDir, "__missing_previous_dependency_graph__.json");
       const result = await runIncrementalUpdate({
         files: this.deps.files,
@@ -565,7 +616,7 @@ export class WikiService {
         const effectiveTree = Object.keys(diskTree).length > 0 ? result.tree : diskTree;
         const filesGenerated = [...new Set([
           ...Object.values(await listDocFiles(this.deps.files, docsDir, effectiveTree)),
-          OVERVIEW_FILENAME, "module_tree.json", "first_module_tree.json", "metadata.json",
+          OVERVIEW_FILENAME, MODULE_TREE_FILENAME, FIRST_MODULE_TREE_FILENAME, METADATA_FILENAME,
         ])].sort();
         const usage = await usageReport();
         const summary = this.updateSummary(result.record, usage);
@@ -574,7 +625,7 @@ export class WikiService {
           this.buildMetadata(optionsWithCommit, repoRoot, commitId, graph, filesGenerated, usage, llm),
           { last_update: summary },
         );
-        await pruneSupersededGraphs(this.deps.files, joinPath(docsDir, "temp", "dependency_graphs"), paths.current);
+        await pruneSupersededGraphs(this.deps.files, joinPath(docsDir, TEMP_DIR, DEPENDENCY_GRAPHS_DIR), paths.current);
         return {
           output_dir: docsDir,
           files_generated: filesGenerated,
@@ -592,7 +643,7 @@ export class WikiService {
     }
     // Fresh/full generation.
     let tree: ModuleTree;
-    const firstTreePath = joinPath(docsDir, "first_module_tree.json");
+    const firstTreePath = joinPath(docsDir, FIRST_MODULE_TREE_FILENAME);
     const existingFirstTree = await readJsonFile<ModuleTree>(this.deps.files, firstTreePath);
     const existingTree = await readJsonFile<ModuleTree>(this.deps.files, treePath);
     let clusteredFresh = false;
@@ -601,7 +652,7 @@ export class WikiService {
       if (!existingTree || Object.keys(existingTree).length === 0) await writeJsonFile(this.deps.files, treePath, tree);
     } else {
       clusteredFresh = true;
-      const completer = llm ? async (prompt: string) => llm.complete(prompt) : undefined;
+      const completer = llm ? async (prompt: string) => (llm.clusterComplete ? llm.clusterComplete(prompt) : llm.complete(prompt)) : undefined;
       let clustered = await clusterModules(graph.leaf_nodes, graph.components, optionsWithCommit, {
         files: this.deps.files,
         repo_path: repoRoot,
@@ -634,15 +685,15 @@ export class WikiService {
       generatorVersion: this.version,
     });
     tree = docResult.tree;
-    await ensureDir(this.deps.files, joinPath(docsDir, "temp", "dependency_graphs"));
+    await ensureDir(this.deps.files, joinPath(docsDir, TEMP_DIR, DEPENDENCY_GRAPHS_DIR));
     await saveGraph(this.deps.files, graph.components, paths.current);
     if (clusteredFresh) await deleteClusteringBatchCache(this.deps.files, docsDir).catch(() => undefined);
-    if (graph.artifact_index) await writeJsonFile(this.deps.files, joinPath(docsDir, "temp", "artifact_index.json"), graph.artifact_index);
+    if (graph.artifact_index) await writeJsonFile(this.deps.files, joinPath(docsDir, TEMP_DIR, ARTIFACT_INDEX_FILENAME), graph.artifact_index);
     await organizeDocs(this.deps.files, docsDir, optionsWithCommit.layout, tree);
     await buildReferenceIndex(this.deps.files, docsDir, graph.components, tree);
     const usage = this.usageReport(usageBefore, await this.usageEntries());
     const pageFiles = Object.values(await listDocFiles(this.deps.files, docsDir, tree));
-    const filesGenerated = [...new Set([...pageFiles, OVERVIEW_FILENAME, "module_tree.json", "first_module_tree.json", "metadata.json"])].sort();
+    const filesGenerated = [...new Set([...pageFiles, OVERVIEW_FILENAME, MODULE_TREE_FILENAME, FIRST_MODULE_TREE_FILENAME, METADATA_FILENAME])].sort();
     const metadataBase = this.buildMetadata(optionsWithCommit, repoRoot, commitId, graph, filesGenerated, usage, llm);
     let metadata = await this.writeMetadata(docsDir, metadataBase);
     if (updateRecord !== undefined) {
@@ -654,7 +705,7 @@ export class WikiService {
         finished_at: this.deps.clock.now().toISOString(),
         wall_seconds: updateRecord.wall_seconds,
       };
-      await writeJsonFile(this.deps.files, joinPath(docsDir, "update_record.json"), recordToWrite);
+      await writeJsonFile(this.deps.files, joinPath(docsDir, UPDATE_RECORD_FILENAME), recordToWrite);
       metadata = await this.writeMetadata(docsDir, metadataBase, {
         last_update: summary,
         ...(previousDocsDir === undefined ? {} : { previous_docs: previousDocsDir }),
@@ -662,7 +713,7 @@ export class WikiService {
       });
       updateRecord = recordToWrite;
     }
-    await pruneSupersededGraphs(this.deps.files, joinPath(docsDir, "temp", "dependency_graphs"), paths.current);
+    await pruneSupersededGraphs(this.deps.files, joinPath(docsDir, TEMP_DIR, DEPENDENCY_GRAPHS_DIR), paths.current);
     let htmlPath: string | undefined;
     if (request.githubPages) {
       const origin = await this.detectOriginUrl(repoRoot);
@@ -702,6 +753,53 @@ export class WikiService {
       ...(htmlPath === undefined ? {} : { html_path: htmlPath }),
       ...(techdocs === undefined ? {} : { techdocs }),
     };
+    } catch (error) {
+      if (!failureRecorded) {
+        failureRecorded = true;
+        await this.preserveFailureMetadata({
+          docsDir,
+          metadataPath,
+          treePath,
+          options,
+          metadataBefore: failureMetadataBefore,
+          beforePages: failurePagesBefore,
+          beforeTreeExists: failureTreeBefore,
+        });
+      }
+      throw error;
+    }
+  }
+
+  private async preserveFailureMetadata(input: {
+    docsDir: string;
+    metadataPath: string;
+    treePath: string;
+    options: WikiOptions;
+    metadataBefore: unknown;
+    beforePages: ReadonlyMap<string, string>;
+    beforeTreeExists: boolean;
+  }): Promise<void> {
+    try {
+      const afterPages = await pageHashes(this.deps.files, input.docsDir);
+      const changed = changedPages(input.beforePages, afterPages);
+      const treeExists = await this.deps.files.isFile(input.treePath);
+      const established = changed.size > 0
+        || (input.beforePages.size === 0 && afterPages.size === 0 && treeExists && !input.beforeTreeExists);
+      const metadata: Record<string, unknown> = isRecord(input.metadataBefore) ? { ...input.metadataBefore } : {};
+      if (established) {
+        const existingInfo = isRecord(metadata.generation_info) ? metadata.generation_info : {};
+        const info: Record<string, unknown> = { ...existingInfo };
+        if (!Object.hasOwn(info, "language")) info.language = input.options.language ?? null;
+        if (!Object.hasOwn(info, "layout")) info.layout = input.options.layout;
+        metadata.generation_info = info;
+      }
+      const existingUsage = isRecord(metadata.usage) ? metadata.usage : {};
+      metadata.usage = { ...existingUsage, incomplete: true };
+      await ensureDir(this.deps.files, input.docsDir);
+      await writeJsonFile(this.deps.files, input.metadataPath, metadata);
+    } catch {
+      // Failure metadata is best effort and must never replace the original error.
+    }
   }
 
   private buildMetadata(
@@ -734,24 +832,34 @@ export class WikiService {
     };
   }
 
-  private updateSummary(record: UpdateRecordData, usage: Record<string, unknown>): Record<string, unknown> {
+  private updateSummary(record: UpdateRecordData, usage: Record<string, unknown>): UpdateSummary {
     const calls = record.calls;
     const active = record.active.length;
     const adopted = record.ownership.length;
     const adoptedByAgent = record.ownership.filter((item) => typeof item.rule === "string" && item.rule.startsWith("4:")).length;
     const usageReport = record.usage_report && typeof record.usage_report === "object" ? record.usage_report as Record<string, unknown> : null;
-    const usageTotals = usageReport && typeof usageReport.totals === "object" && usageReport.totals !== null
+    const usageTotals: Record<string, unknown> = usageReport && isRecord(usageReport.totals)
       ? usageReport.totals
       : { totals: usage.totals ?? {} };
+    const diffCounts: Record<string, number> = {};
+    if (isRecord(record.diff.counts)) {
+      for (const [key, value] of Object.entries(record.diff.counts)) {
+        if (typeof value === "number" && Number.isFinite(value)) diffCounts[key] = value;
+      }
+    }
     const nCalls = usageReport && typeof usageReport.n_calls === "number" ? usageReport.n_calls : calls.length;
+    const outcome: UpdateSummary["outcome"] = record.outcome === "incremental" || record.outcome === "no_change"
+      || record.outcome === "full_fallback" || record.outcome === "detector_failure"
+      ? record.outcome
+      : "detector_failure";
     return {
       run_id: record.run_id,
       started_at: record.started_at,
-      outcome: record.outcome,
+      outcome,
       finished_at: record.finished_at,
       rung: String(record.options.rung ?? "3"),
       revision: record.revision,
-      diff_counts: typeof record.diff.counts === "object" && record.diff.counts !== null ? record.diff.counts : {},
+      diff_counts: diffCounts,
       n_active: active,
       n_adopted: adopted,
       n_adopted_by_agent: adoptedByAgent,
@@ -776,7 +884,7 @@ export class WikiService {
   }
 
   async exportTechDocs(docsDir: string, outDir: string, options: { siteName?: string; repoUrl?: string; sourceUrlTemplate?: string; tree?: ModuleTree; components?: Readonly<Record<string, WikiNode>> } = {}): Promise<import("../domain/types.js").TechDocsResult> {
-    const metadata = await readJsonFile<Record<string, unknown>>(this.deps.files, joinPath(docsDir, "metadata.json"));
+    const metadata = await readJsonFile<Record<string, unknown>>(this.deps.files, joinPath(docsDir, METADATA_FILENAME));
     const info = metadata && typeof metadata.generation_info === "object" && metadata.generation_info !== null
       ? metadata.generation_info as Record<string, unknown> : {};
     const remoteRepo = typeof info.repo_path === "string" ? info.repo_path : docsDir;
@@ -820,7 +928,7 @@ export class WikiService {
       ...(args.use_gitignore === undefined ? {} : { use_gitignore: args.use_gitignore }),
     }, config, repoRoot);
     const graph = await buildWikiGraph(this.deps.files, repoRoot, options);
-    const metadata = await readJsonFile<Record<string, unknown>>(this.deps.files, joinPath(outputDir, "metadata.json"));
+    const metadata = await readJsonFile<Record<string, unknown>>(this.deps.files, joinPath(outputDir, METADATA_FILENAME));
     const tree = await loadModuleTree(this.deps.files, outputDir);
     const changes = await this.detectChanges(repoRoot, outputDir, graph, metadata, tree);
     return { repoRoot, outputDir, graph, metadata, tree, changes };
@@ -852,7 +960,7 @@ export class WikiService {
         leaf_nodes: Object.keys(session.components).length,
         max_depth: 2,
       },
-      files_generated: [...new Set([...pages, "module_tree.json", "first_module_tree.json", "metadata.json"])].sort(),
+      files_generated: [...new Set([...pages, MODULE_TREE_FILENAME, FIRST_MODULE_TREE_FILENAME, METADATA_FILENAME])].sort(),
       usage: {},
     };
     await this.writeMetadata(session.outputDir, metadata);

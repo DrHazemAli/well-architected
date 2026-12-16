@@ -231,6 +231,26 @@ test("MCP doc writing, path guards, Mermaid repair, edit modes and undo", async 
       const traversal = await toolset.callTool("edit_doc_file", { session_id: sessionId, filename: "../evil.md", command: "undo" });
       assert.match(traversal.content[0].text, /escapes output directory/);
 
+      // Symlinked directories inside output cannot escape the docs directory.
+      const outside = path.join(repo, "outside");
+      await fs.promises.mkdir(outside, { recursive: true });
+      fs.writeFileSync(path.join(outside, "target.md"), "# Outside\n");
+      fs.symlinkSync(outside, path.join(outputDir, "escape-link"), "dir");
+      const symlinkRead = await toolset.callTool("read_code_components", { session_id: sessionId, component_ids: [] });
+      assert.equal(symlinkRead.isError, false);
+      const symlinkEdit = await toolset.callTool("edit_doc_file", {
+        session_id: sessionId, filename: "escape-link/target.md", command: "str_replace", old_str: "Outside", new_str: "Pwned",
+      });
+      assert.equal(symlinkEdit.isError, true);
+      assert.match(symlinkEdit.content[0].text, /escapes output directory/);
+      assert.equal(fs.readFileSync(path.join(outside, "target.md"), "utf8"), "# Outside\n");
+      const symlinkWrite = await toolset.callTool("write_doc_file", {
+        session_id: sessionId, filename: "escape-link/new.md", content: "# Pwned",
+      });
+      assert.equal(symlinkWrite.isError, true);
+      assert.match(symlinkWrite.content[0].text, /escapes output directory/);
+      assert.equal(fs.existsSync(path.join(outside, "new.md")), false);
+
       // close_session writes metadata for written docs and removes workspace.
       const session = toolset.store.get(sessionId);
       assert.ok(session.docs_written >= 1);
@@ -266,6 +286,10 @@ test("MCP save_module_tree validation, truncation, processing order and layout a
       const before = await toolset.callTool("get_processing_order", { session_id: sessionId });
       assert.match(before.content[0].text, /Module tree not found/);
       await assert.rejects(() => toolset.callTool("save_module_tree", { session_id: sessionId, module_tree: [] }), /module_tree must be an object/);
+      await assert.rejects(() => toolset.callTool("save_module_tree", {
+        session_id: sessionId,
+        module_tree: { bad: { components: "not-a-list", children: {} } },
+      }), /module_tree must contain module objects/);
 
       // Valid + unknown + leftover entries.
       const fakeIds = Array.from({ length: 25 }, (_, i) => `ghost/file.py::Missing${i}`);

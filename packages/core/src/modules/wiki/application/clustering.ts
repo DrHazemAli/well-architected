@@ -2,6 +2,7 @@ import { sha256Hex } from "../../../kernel/hash.js";
 import type { FileStore } from "../../../kernel/files.js";
 import { joinPath } from "../../../kernel/paths.js";
 import { ensureArtifactModule } from "../domain/artifacts.js";
+import { CLUSTERING_BATCH_CACHE_FILENAME, TEMP_DIR } from "./docs.js";
 import {
   coalesceSmallModules,
   commonPath,
@@ -302,7 +303,7 @@ export function clusteringRequestFingerprint(
 }
 
 export function clusteringBatchCachePath(docsDir: string): string {
-  return joinPath(docsDir, "temp", "clustering_batch_cache.json");
+  return joinPath(docsDir, TEMP_DIR, CLUSTERING_BATCH_CACHE_FILENAME);
 }
 
 interface CacheEntry {

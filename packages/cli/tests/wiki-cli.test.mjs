@@ -91,7 +91,7 @@ test("wiki help lists all Wiki subcommands and flags", async () => {
   for (const name of ["analyze", "generate", "mcp", "techdocs"]) assert.ok(wiki.stdout.includes(`wiki ${name}`), name);
   const generate = await runCli(["wiki", "generate", "--help"], { env });
   assert.equal(generate.code, 0);
-  for (const flag of ["--update", "--layout", "--language", "--include", "--exclude", "--no-gitignore", "--artifacts", "--with-prose", "--github-pages", "--techdocs", "--update-rung", "--no-ownership-closure", "--json"]) {
+  for (const flag of ["--update", "--layout", "--language", "--include", "--exclude", "--no-gitignore", "--artifacts", "--with-prose", "--github-pages", "--techdocs", "--update-rung", "--cluster-model", "--no-ownership-closure", "--json"]) {
     assert.ok(generate.stdout.includes(flag), flag);
   }
   const help = await runCli(["--help"], { env });
@@ -455,7 +455,7 @@ test("wiki generate uses configured model providers, clustering responses and us
     const result = await runCli([
       "wiki", "generate", "--output", out,
       "--min-token-per-module", "10", "--max-token-per-module", "500", "--max-token-per-leaf-module", "50",
-      "--provider", "openai-compatible", "--model", "local-model",
+      "--provider", "openai-compatible", "--model", "local-model", "--cluster-model", "cluster-model",
       "--api-base", `http://127.0.0.1:${port}/v1`, "--json",
     ], { cwd: repo, env });
     assert.equal(result.code, 0, result.stderr);
@@ -471,14 +471,21 @@ test("wiki generate uses configured model providers, clustering responses and us
     const overview = await readFile(join(out, "overview.md"), "utf8");
     assert.ok(overview.includes("Provider generated explanation"));
     assert.ok(requests.length >= 3);
-    assert.ok(requests.every((request) => request.url === "/v1/chat/completions" && request.model === "local-model"));
-    assert.ok(requests.some((request) => request.prompt.includes("<POTENTIAL_CORE_COMPONENTS>")));
+    assert.ok(requests.every((request) => request.url === "/v1/chat/completions"));
+    const clusterRequests = requests.filter((request) => request.prompt.includes("<POTENTIAL_CORE_COMPONENTS>"));
+    const pageRequests = requests.filter((request) => !request.prompt.includes("<POTENTIAL_CORE_COMPONENTS>"));
+    assert.ok(clusterRequests.length >= 1);
+    assert.ok(pageRequests.length >= 2);
+    assert.ok(clusterRequests.every((request) => request.model === "cluster-model"));
+    assert.ok(pageRequests.every((request) => request.model === "local-model"));
     assert.equal(payload.usage.cost_status, "unknown");
     assert.equal(payload.usage.n_calls, requests.length);
     assert.ok(payload.usage.totals.input_tokens >= 120 * requests.length);
     assert.ok(payload.usage.totals.output_tokens >= 30 * requests.length);
     assert.ok(Array.isArray(payload.usage.entries) && payload.usage.entries.length === requests.length);
-    assert.ok(payload.usage.entries.every((entry) => entry.provider === "openai-compatible" && entry.model === "local-model"));
+    assert.ok(payload.usage.entries.every((entry) => entry.provider === "openai-compatible"));
+    assert.equal(payload.usage.entries.filter((entry) => entry.model === "cluster-model").length, clusterRequests.length);
+    assert.equal(payload.usage.entries.filter((entry) => entry.model === "local-model").length, pageRequests.length);
   } finally {
     await new Promise((resolvePromise) => server.close(resolvePromise));
   }

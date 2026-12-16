@@ -9,13 +9,17 @@ import { canSplitModule, collectModuleIds, completeFileCandidates, componentFile
 import { docRelpaths, moduleDocRelpath, normalizeLayout, OVERVIEW_FILENAME, OVERVIEW_STEM, relativeLink, rewritePageLinks } from "../domain/layout.js";
 import { formatMermaidReport, validateMermaidContent } from "../domain/mermaid.js";
 import { formatOverviewPrompt, formatSystemPrompt, formatUserPrompt, renderTreeOutline } from "../domain/prompts.js";
-import { ensureDir, listDocFiles, writeJsonFile } from "./docs.js";
+import { MODULE_TREE_FILENAME, REFERENCE_INDEX_FILENAME, TEMP_DIR, ensureDir, listDocFiles, writeJsonFile } from "./docs.js";
 
 export interface WikiLlm {
   readonly provider: string;
   readonly model: string;
   complete(prompt: string, system?: string, signal?: AbortSignal): Promise<string | null>;
   turn?(request: ModelTurnRequest, signal?: AbortSignal): Promise<ModelTurnResponse>;
+  /** Optional independent clustering model role; falls back to `complete`. */
+  clusterProvider?: string;
+  clusterModel?: string;
+  clusterComplete?(prompt: string, system?: string, signal?: AbortSignal): Promise<string | null>;
 }
 
 export interface GenerationDeps {
@@ -253,7 +257,7 @@ export async function generateDocumentation(deps: GenerationDeps): Promise<Gener
   validateModuleFileCoverage(tree, deps.components);
 
   const writeTree = async (): Promise<void> => {
-    await writeJsonFile(deps.files, joinPath(deps.docsDir, "module_tree.json"), tree);
+    await writeJsonFile(deps.files, joinPath(deps.docsDir, MODULE_TREE_FILENAME), tree);
   };
   await writeTree();
 
@@ -457,7 +461,7 @@ export async function buildReferenceIndex(
     }
     result[stem] = { links: [...links].sort(), ids: [...ids].sort(), names: [...refNames].sort() };
   }
-  await writeJsonFile(files, joinPath(docsDir, "temp", "reference_index.json"), result);
+  await writeJsonFile(files, joinPath(docsDir, TEMP_DIR, REFERENCE_INDEX_FILENAME), result);
   return result;
 }
 

@@ -17,6 +17,7 @@ const GENERATE_FLAGS: readonly FlagSpec[] = [
   { name: "output", short: "o", type: "string", description: "Documentation output directory", valueName: "dir" },
   { name: "update", type: "boolean", description: "Refresh existing documentation incrementally" },
   { name: "update-rung", type: "string", choices: [...UPDATE_RUNGS], description: "Updater ablation rung", valueName: "rung", default: DEFAULT_UPDATE_RUNG },
+  { name: "cluster-model", type: "string", description: "Model for module clustering (defaults to --model)", valueName: "id" },
   { name: "compare-to", type: "string", description: "Base commit for an incremental update", valueName: "ref" },
   { name: "layout", type: "string", choices: ["hierarchical", "flat"], description: "Page layout", valueName: "layout" },
   { name: "language", type: "string", description: "Documentation language", valueName: "lang" },
@@ -72,6 +73,8 @@ export class WikiGenerateCommand implements Command {
     if (compareTo !== undefined) request.compareTo = compareTo;
     const updateRung = options.string("update-rung");
     if (updateRung !== undefined) request.updateRung = updateRung;
+    const clusterModel = options.string("cluster-model");
+    if (clusterModel !== undefined) request.cluster_model = clusterModel;
     const layout = options.string("layout");
     if (layout === "flat" || layout === "hierarchical") request.layout = layout;
     const language = options.string("language");

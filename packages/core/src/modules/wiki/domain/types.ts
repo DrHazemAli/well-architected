@@ -97,6 +97,7 @@ export interface WikiOptions {
   agent_retries: number;
   prompt_caching: boolean;
   update: boolean;
+  cluster_model?: string | null;
   update_options?: UpdateOptions;
   commit_id?: string | null;
 }
@@ -240,6 +241,7 @@ export interface UpdateSummary {
   pages_written: string[];
   pages_removed: string[];
   wall_seconds: number;
+  previous_docs?: string;
 }
 
 export interface UpdateRecordData {

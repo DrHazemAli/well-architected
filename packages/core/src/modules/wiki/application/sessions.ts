@@ -6,6 +6,16 @@ import type { ModuleTree, WikiNode } from "../domain/types.js";
 
 export const WIKI_INTERNAL_DIR = ".codewiki";
 export const WIKI_SESSIONS_DIR = "sessions";
+export const WORKSPACE_SOURCES_DIR = "sources";
+export const WORKSPACE_FILES = Object.freeze({
+  componentIndex: "component_index.json",
+  leafNodes: "leaf_nodes.json",
+  languages: "languages.json",
+  summary: "summary.json",
+  changes: "changes.json",
+  moduleTreeValidation: "module_tree_validation.json",
+  processingOrder: "processing_order.json",
+});
 
 export function isWikiWorkspacePath(path: string): boolean {
   return path === WIKI_INTERNAL_DIR || path.startsWith(`${WIKI_INTERNAL_DIR}/`);
@@ -117,7 +127,7 @@ export class SessionWorkspace {
     sessionId: string,
   ) {
     this.root = joinPath(repoPath, WIKI_INTERNAL_DIR, WIKI_SESSIONS_DIR, sessionId);
-    this.sourcesDir = joinPath(this.root, "sources");
+    this.sourcesDir = joinPath(this.root, WORKSPACE_SOURCES_DIR);
   }
 
   async init(): Promise<void> {

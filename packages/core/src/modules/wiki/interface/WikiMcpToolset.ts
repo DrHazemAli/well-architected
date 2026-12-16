@@ -1,7 +1,7 @@
 import type { Clock } from "../../../kernel/clock.js";
 import { isRecord } from "../../../kernel/values.js";
 import type { FileStore } from "../../../kernel/files.js";
-import { joinPath, resolvePath, relativePosixPath, isAbsolutePath } from "../../../kernel/paths.js";
+import { joinPath, resolvePath, isAbsolutePath } from "../../../kernel/paths.js";
 import {
   McpInvalidParamsError,
   textResult,
@@ -10,6 +10,7 @@ import {
   type McpToolset,
 } from "../../../infrastructure/mcp/contracts.js";
 import type { ModuleTree, ProcessingOrderEntry } from "../domain/types.js";
+import { normalizeModuleTree, normalizeStringRecord, normalizeWikiNodeMap } from "../domain/schema.js";
 import { moduleDocRelpath, normalizeLayout } from "../domain/layout.js";
 import { formatMermaidReport, validateMermaidContent } from "../domain/mermaid.js";
 import {
@@ -23,9 +24,10 @@ import {
   renderTreeOutline,
 } from "../domain/prompts.js";
 import { iterTreePaths } from "../domain/graph.js";
-import { SessionWorkspace, WikiSessionStore, type WikiSessionState } from "../application/sessions.js";
+import { SessionWorkspace, WORKSPACE_FILES, WikiSessionStore, type WikiSessionState } from "../application/sessions.js";
 import type { WikiService } from "../application/service.js";
-import { docsLayout, loadModuleTree, readJsonFile } from "../application/docs.js";
+import { FIRST_MODULE_TREE_FILENAME, MODULE_TREE_FILENAME, docsLayout, loadModuleTree, readJsonFile } from "../application/docs.js";
+import { applyDocEdit, resolveDocTarget, writeDocContent } from "../application/docEditor.js";
 
 export interface WikiMcpOptions {
   service: WikiService;
@@ -42,10 +44,6 @@ function str(value: unknown): string | undefined {
 }
 function jsonError(message: string): McpToolResult {
   return textResult({ error: message }, true);
-}
-function within(base: string, target: string): boolean {
-  const rel = relativePosixPath(base, target);
-  return rel === "" || (rel !== ".." && !rel.startsWith("../") && !isAbsolutePath(rel));
 }
 
 export class WikiMcpToolset implements McpToolset {
@@ -233,10 +231,10 @@ export class WikiMcpToolset implements McpToolset {
     const components = Object.values(analyzed.graph.components).sort((a, b) => a.id.localeCompare(b.id));
     const languages: Record<string, number> = {};
     for (const node of components) languages[node.language ?? "unknown"] = (languages[node.language ?? "unknown"] ?? 0) + 1;
-    const componentIndexPath = await workspace.writeJson("component_index.json", components.map((node) => ({ id: node.id, type: node.component_type, file: node.relative_path })));
-    const leafPath = await workspace.writeJson("leaf_nodes.json", analyzed.graph.leaf_nodes);
-    const languagesPath = await workspace.writeJson("languages.json", languages);
-    const summaryPath = await workspace.writeJson("summary.json", {
+    const componentIndexPath = await workspace.writeJson(WORKSPACE_FILES.componentIndex, components.map((node) => ({ id: node.id, type: node.component_type, file: node.relative_path })));
+    const leafPath = await workspace.writeJson(WORKSPACE_FILES.leafNodes, analyzed.graph.leaf_nodes);
+    const languagesPath = await workspace.writeJson(WORKSPACE_FILES.languages, languages);
+    const summaryPath = await workspace.writeJson(WORKSPACE_FILES.summary, {
       session_id: session.session_id,
       repo_name: analyzed.repoRoot.split("/").pop() ?? "repo",
       repo_path: analyzed.repoRoot,
@@ -247,7 +245,7 @@ export class WikiMcpToolset implements McpToolset {
       leaf_nodes_preview: analyzed.graph.leaf_nodes.slice(0, 20),
     });
     let changesPath: string | null = null;
-    if (analyzed.changes !== null) changesPath = await workspace.writeJson("changes.json", analyzed.changes);
+    if (analyzed.changes !== null) changesPath = await workspace.writeJson(WORKSPACE_FILES.changes, analyzed.changes);
     const files: Record<string, string> = {
       component_index: componentIndexPath,
       leaf_nodes: leafPath,
@@ -298,32 +296,25 @@ export class WikiMcpToolset implements McpToolset {
     });
   }
 
-  private safeDocPath(session: WikiSessionState, filename: string): string {
-    const name = filename.endsWith(".md") ? filename : `${filename}.md`;
-    const target = isAbsolutePath(name) ? resolvePath(name) : resolvePath(session.output_dir, name);
-    if (!within(session.output_dir, target)) throw new Error("Filename escapes output directory.");
-    return target;
-  }
-
   private async writeDocFile(args: Record<string, unknown>): Promise<McpToolResult> {
     const session = this.requireSession(args);
     const filename = str(args.filename);
     const content = str(args.content);
     if (!filename || content === undefined) throw new McpInvalidParamsError("filename and content are required");
-    const target = this.safeDocPath(session, filename);
-    if (await this.options.files.exists(target)) throw new Error(`File already exists: ${filename}. Use edit_doc_file to modify it.`);
-    await this.options.files.mkdir(target.slice(0, target.lastIndexOf("/")) || session.output_dir, true);
-    await this.options.files.writeTextAtomic(target, content);
+    const target = await resolveDocTarget(this.options.files, session.output_dir, filename, {
+      appendMd: true,
+      allowAbsolute: true,
+      escapeMessage: "Filename escapes output directory.",
+    });
+    if (await this.options.files.exists(target.abs)) throw new Error(`File already exists: ${filename}. Use edit_doc_file to modify it.`);
+    const written = await writeDocContent(this.options.files, target.abs, content);
     session.docs_written += 1;
-    const validation = validateMermaidContent(content, true);
-    if (validation.content !== content) await this.options.files.writeTextAtomic(target, validation.content);
-    const rel = relativePosixPath(session.output_dir, target);
     return textResult({
       status: "created",
-      path: target,
+      path: target.abs,
       filename,
       lines: content.split("\n").length,
-      mermaid_validation: formatMermaidReport(validation, rel),
+      mermaid_validation: formatMermaidReport(written.validation, target.rel),
     });
   }
 
@@ -332,68 +323,62 @@ export class WikiMcpToolset implements McpToolset {
     const filename = str(args.filename);
     const command = str(args.command);
     if (!filename || !command) throw new McpInvalidParamsError("filename and command are required");
-    const target = this.safeDocPath(session, filename);
-    const rel = relativePosixPath(session.output_dir, target);
-    const historyKey = target;
+    const target = await resolveDocTarget(this.options.files, session.output_dir, filename, {
+      appendMd: true,
+      allowAbsolute: true,
+      escapeMessage: "Filename escapes output directory.",
+    });
+    const historyKey = target.abs;
     if (command === "undo") {
       const history = session.registry.file_history[historyKey] ?? [];
       if (history.length === 0) throw new Error(`No edit history found for ${filename}`);
       const previous = history.pop()!;
-      await this.options.files.writeTextAtomic(target, previous);
+      await this.options.files.writeTextAtomic(target.abs, previous);
       const validation = validateMermaidContent(previous, false);
-      return textResult({ status: "undone", filename, mermaid_validation: formatMermaidReport(validation, rel) });
+      return textResult({ status: "undone", filename, mermaid_validation: formatMermaidReport(validation, target.rel) });
     }
-    if (!(await this.options.files.isFile(target))) throw new Error(`File not found: ${filename}. Use write_doc_file to create it.`);
-    const current = await this.options.files.readText(target);
-    let next = current;
-    let snippetStart = 0;
-    let snippetEnd = 0;
-    if (command === "str_replace") {
-      const oldStr = str(args.old_str);
-      const newStr = str(args.new_str) ?? "";
-      if (oldStr === undefined || newStr === undefined) throw new McpInvalidParamsError("str_replace requires old_str and new_str");
-      if (oldStr === "") throw new Error("old_str is required for str_replace.");
-      const count = current.split(oldStr).length - 1;
-      if (count === 0) throw new Error(`old_str not found in ${filename}`);
-      if (count > 1) throw new Error(`old_str appears ${count} times in ${filename}. Make it unique.`);
-      next = current.replace(oldStr, newStr);
-      const replacementLine = current.split(oldStr)[0]!.split("\n").length - 1;
-      const newLineCount = newStr.split("\n").length;
-      const nextLines = next.split("\n");
-      snippetStart = Math.max(0, replacementLine - 4);
-      snippetEnd = Math.min(nextLines.length, snippetStart + newLineCount + 8);
-    } else if (command === "insert") {
-      const newStr = str(args.new_str);
-      if (!newStr) throw new McpInvalidParamsError("insert requires new_str");
-      const lines = current.split("\n");
-      const requested = typeof args.insert_line === "number" && Number.isFinite(args.insert_line) ? Math.floor(args.insert_line) : 0;
-      const insertLine = Math.min(lines.length, Math.max(0, requested));
-      const newStrLines = newStr.split("\n");
-      lines.splice(insertLine, 0, ...newStrLines);
-      next = lines.join("\n");
-      snippetStart = Math.max(0, insertLine - 4);
-      snippetEnd = Math.min(lines.length, snippetStart + newStrLines.length + 8);
-    } else {
+    if (!(await this.options.files.isFile(target.abs))) throw new Error(`File not found: ${filename}. Use write_doc_file to create it.`);
+    const current = await this.options.files.readText(target.abs);
+    if (command !== "str_replace" && command !== "insert") {
       throw new Error(`Unknown command: ${command}. Use str_replace, insert, or undo.`);
     }
-    if (next !== current) {
+    let oldStr: string | undefined;
+    let newStr: string | undefined;
+    if (command === "str_replace") {
+      oldStr = str(args.old_str);
+      newStr = str(args.new_str);
+      if (oldStr === undefined || newStr === undefined) throw new McpInvalidParamsError("str_replace requires old_str and new_str");
+    } else {
+      newStr = str(args.new_str);
+      if (!newStr) throw new McpInvalidParamsError("insert requires new_str");
+    }
+    const insertLine = typeof args.insert_line === "number" && Number.isFinite(args.insert_line) ? Math.floor(args.insert_line) : 0;
+    const applied = applyDocEdit(current, {
+      command,
+      oldStr,
+      newStr,
+      insertLine,
+      clampInsertLine: true,
+      label: filename,
+    });
+    if (applied.changed) {
       const history = session.registry.file_history[historyKey] ?? [];
       history.push(current);
       session.registry.file_history[historyKey] = history.slice(-20);
     }
-    await this.options.files.writeTextAtomic(target, next);
+    const written = await writeDocContent(this.options.files, target.abs, applied.next);
     session.docs_written += 1;
-    const validation = validateMermaidContent(next, true);
-    if (validation.content !== next) await this.options.files.writeTextAtomic(target, validation.content);
-    const persisted = validation.content.split("\n");
-    const snippet = persisted.slice(snippetStart, Math.min(snippetEnd, persisted.length))
+    const persisted = written.content.split("\n");
+    const snippetStart = Math.max(0, applied.position - 4);
+    const snippetEnd = Math.min(persisted.length, snippetStart + applied.lineCount + 8);
+    const snippet = persisted.slice(snippetStart, snippetEnd)
       .map((line, i) => `${String(snippetStart + i + 1).padStart(6)}\t${line}`).join("\n");
     return textResult({
       status: "edited",
       command,
       filename,
       snippet,
-      mermaid_validation: formatMermaidReport(validation, rel),
+      mermaid_validation: formatMermaidReport(written.validation, target.rel),
     });
   }
 
@@ -461,20 +446,21 @@ export class WikiMcpToolset implements McpToolset {
   private async saveModuleTree(args: Record<string, unknown>): Promise<McpToolResult> {
     const session = this.requireSession(args);
     const tree = args.module_tree;
-    if (typeof tree !== "object" || tree === null || Array.isArray(tree)) throw new McpInvalidParamsError("module_tree must be an object");
-    const moduleTree = tree as ModuleTree;
+    if (!isRecord(tree)) throw new McpInvalidParamsError("module_tree must be an object");
+    const moduleTree = normalizeModuleTree(tree);
+    if (!moduleTree) throw new McpInvalidParamsError("module_tree must contain module objects with component lists and children maps");
     await this.options.files.mkdir(session.output_dir, true);
-    const treePath = joinPath(session.output_dir, "module_tree.json");
-    const firstPath = joinPath(session.output_dir, "first_module_tree.json");
+    const treePath = joinPath(session.output_dir, MODULE_TREE_FILENAME);
+    const firstPath = joinPath(session.output_dir, FIRST_MODULE_TREE_FILENAME);
     await this.options.files.writeTextAtomic(treePath, `${JSON.stringify(moduleTree, null, 2)}\n`);
     await this.options.files.writeTextAtomic(firstPath, `${JSON.stringify(moduleTree, null, 2)}\n`);
     session.module_tree = moduleTree;
     const layout = await docsLayout(this.options.files, session.output_dir);
     const validation = this.validateTree(moduleTree, session);
     const workspace = new SessionWorkspace(this.options.files, session.repo_path, session.session_id);
-    await workspace.writeJson("module_tree_validation.json", validation.full);
+    await workspace.writeJson(WORKSPACE_FILES.moduleTreeValidation, validation.full);
     const order = this.processingOrder(moduleTree, layout);
-    const orderPath = await workspace.writeJson("processing_order.json", order);
+    const orderPath = await workspace.writeJson(WORKSPACE_FILES.processingOrder, order);
     const response: Record<string, unknown> = {
       status: "saved",
       module_count: Object.keys(moduleTree).length,
@@ -508,7 +494,7 @@ export class WikiMcpToolset implements McpToolset {
     const layout = await docsLayout(this.options.files, session.output_dir);
     const order = this.processingOrder(tree, layout);
     const workspace = new SessionWorkspace(this.options.files, session.repo_path, session.session_id);
-    const orderPath = await workspace.writeJson("processing_order.json", order);
+    const orderPath = await workspace.writeJson(WORKSPACE_FILES.processingOrder, order);
     return textResult({ session_id: session.session_id, module_count: Object.keys(tree).length, processing_order_file: orderPath, hint: "Process leaf modules first, then parent modules, and finish with overview.md." });
   }
 
@@ -528,25 +514,21 @@ export class WikiMcpToolset implements McpToolset {
     let content = "";
     const customInstructions = str(variables.custom_instructions);
     if (promptType === "cluster") {
-      const components = isRecord(variables.components)
-        ? variables.components as Record<string, import("../domain/types.js").WikiNode>
-        : {};
+      const components = normalizeWikiNodeMap(variables.components);
       const ids = Array.isArray(variables.components)
         ? variables.components.filter((id): id is string => typeof id === "string")
         : Array.isArray(variables.core_component_ids)
           ? variables.core_component_ids.filter((id): id is string => typeof id === "string")
           : Object.keys(components);
-      const tree = isRecord(variables.module_tree) ? variables.module_tree as import("../domain/types.js").ModuleTree : {};
+      const tree = normalizeModuleTree(variables.module_tree) ?? {};
       content = formatClusterPrompt(ids, components, tree, str(variables.module_name));
     } else if (promptType === "system_complex") {
       content = formatSystemPrompt({ moduleName, modulePath, layout, customInstructions, complex: true });
     } else if (promptType === "system_leaf") {
       content = formatLeafSystemPrompt({ moduleName, modulePath, layout, customInstructions });
     } else if (promptType === "user") {
-      const components = isRecord(variables.components)
-        ? variables.components as Record<string, import("../domain/types.js").WikiNode>
-        : {};
-      const tree = isRecord(variables.module_tree) ? variables.module_tree as import("../domain/types.js").ModuleTree : {};
+      const components = normalizeWikiNodeMap(variables.components);
+      const tree = normalizeModuleTree(variables.module_tree) ?? {};
       content = formatUserPrompt({
         moduleName,
         modulePath,
@@ -561,13 +543,9 @@ export class WikiMcpToolset implements McpToolset {
         content = `Generate comprehensive documentation for the ${moduleName} module.\n\n<MODULE_TREE>\n${renderTreeOutline(tree, moduleName)}\n</MODULE_TREE>\n\n<CORE_COMPONENT_CODES>\n${variables.formatted_core_component_codes}\n</CORE_COMPONENT_CODES>\n\n${content.split("</CORE_COMPONENT_CODES>").pop()?.trim() ?? ""}`;
       }
     } else if (promptType === "overview_module" || promptType === "overview_repo") {
-      const childSource = isRecord(variables.children)
-        ? variables.children
-        : isRecord(variables.child_docs) ? variables.child_docs : {};
-      const children: Record<string, string> = {};
-      for (const [name, value] of Object.entries(childSource)) {
-        if (typeof value === "string") children[name] = value;
-      }
+      const children = isRecord(variables.children)
+        ? normalizeStringRecord(variables.children)
+        : normalizeStringRecord(variables.child_docs);
       content = formatOverviewPrompt({
         moduleName: promptType === "overview_repo" ? (str(variables.repo_name) ?? "REPO_NAME") : moduleName,
         modulePath,
@@ -639,7 +617,7 @@ export class WikiMcpToolset implements McpToolset {
     const outputDir = str(args.output_dir) === undefined
       ? joinPath(resolvePath(repoPath), "docs")
       : isAbsolutePath(str(args.output_dir)!) ? str(args.output_dir)! : resolvePath(repoPath, str(args.output_dir)!);
-    const treePath = joinPath(outputDir, "module_tree.json");
+    const treePath = joinPath(outputDir, MODULE_TREE_FILENAME);
     if (!(await this.options.files.isFile(treePath))) {
       return jsonError(`Module tree not found at ${treePath}. Run 'codewiki generate' first.`);
     }

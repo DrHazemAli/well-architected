@@ -45,13 +45,14 @@ export interface WikiSettings {
   doc_type?: WikiDocType;
   instructions?: string;
   update_rung?: string;
+  cluster_model?: string;
 }
 
 const WIKI_KEYS = [
   "enabled", "output_dir", "language", "layout", "use_gitignore", "artifacts", "with_prose",
   "artifact_token_budget", "max_tokens", "min_token_per_module", "max_token_per_module",
   "max_token_per_leaf_module", "max_depth", "request_limit", "agent_retries", "include",
-  "exclude", "focus", "doc_type", "instructions", "update_rung",
+  "exclude", "focus", "doc_type", "instructions", "update_rung", "cluster_model",
 ] as const;
 
 const DOC_TYPES = new Set(["api", "architecture", "user-guide", "developer"]);
@@ -79,6 +80,8 @@ export function parseWikiSettings(value: unknown, path: string, issues: ConfigIs
   if (outputDir !== undefined) result.output_dir = outputDir;
   const language = configString(value.language, `${path}.language`, issues, false);
   if (language !== undefined) result.language = language;
+  const clusterModel = configString(value.cluster_model, `${path}.cluster_model`, issues);
+  if (clusterModel !== undefined) result.cluster_model = clusterModel;
   if (value.layout !== undefined) {
     if (value.layout !== "flat" && value.layout !== "hierarchical") issues.push({ path: `${path}.layout`, message: "must be flat or hierarchical" });
     else result.layout = value.layout;

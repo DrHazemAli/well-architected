@@ -3,11 +3,18 @@ import { dirnamePath, joinPath } from "../../../kernel/paths.js";
 import { pageTitleFromMarkdown, docRelpaths, moduleDocRelpath, normalizeLayout, rewritePageLinks, OVERVIEW_STEM, OVERVIEW_FILENAME, LAYOUTS } from "../domain/layout.js";
 import { collectModuleTreeNames } from "../domain/naming.js";
 import { iterTreePaths } from "../domain/graph.js";
+import { normalizeModuleTree } from "../domain/schema.js";
 import type { ModuleTree, WikiLayout } from "../domain/types.js";
 
 export const METADATA_FILENAME = "metadata.json";
 export const TEMP_DIR = "temp";
 export const MODULE_TREE_FILENAME = "module_tree.json";
+export const FIRST_MODULE_TREE_FILENAME = "first_module_tree.json";
+export const UPDATE_RECORD_FILENAME = "update_record.json";
+export const REFERENCE_INDEX_FILENAME = "reference_index.json";
+export const ARTIFACT_INDEX_FILENAME = "artifact_index.json";
+export const CLUSTERING_BATCH_CACHE_FILENAME = "clustering_batch_cache.json";
+export const DEPENDENCY_GRAPHS_DIR = "dependency_graphs";
 
 export async function ensureDir(files: FileStore, path: string): Promise<void> {
   await files.mkdir(path, true);
@@ -28,7 +35,7 @@ export async function writeJsonFile(files: FileStore, path: string, value: unkno
 
 export async function loadModuleTree(files: FileStore, docsDir: string): Promise<ModuleTree> {
   const raw = await readJsonFile<unknown>(files, joinPath(docsDir, MODULE_TREE_FILENAME));
-  return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? (raw as ModuleTree) : {};
+  return normalizeModuleTree(raw) ?? {};
 }
 
 export async function readLayout(files: FileStore, docsDir: string): Promise<WikiLayout> {

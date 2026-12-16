@@ -495,7 +495,7 @@ Backstage TechDocs export.
 wa wiki generate --output .well-architected/wiki --json
 wa wiki generate --update --json
 wa wiki generate --update --compare-to main --update-rung 3b --json
-wa wiki generate --layout flat --language ja --artifacts --github-pages --json
+wa wiki generate --layout flat --language ja --cluster-model <cluster-model> --artifacts --github-pages --json
 wa wiki analyze --json
 wa wiki techdocs .well-architected/wiki techdocs --site-name "My Docs" \
   --repo-url git@github.com:acme/shop.git
@@ -507,7 +507,9 @@ wa wiki mcp
 and `temp/dependency_graphs/*_dependency_graph.json` plus
 `temp/reference_index.json`. The default output directory is
 `.well-architected/wiki`; project configuration may set
-`wiki.output_dir`, `wiki.layout`, `wiki.language`, `wiki.artifacts`,
-`wiki.include`, `wiki.exclude` and clustering/update thresholds. Incremental
+`wiki.output_dir`, `wiki.layout`, `wiki.language`, `wiki.cluster_model`,
+`wiki.artifacts`, `wiki.include`, `wiki.exclude` and clustering/update
+thresholds. Clustering model calls and their usage are recorded separately
+from page-generation calls. Incremental
 updates cannot switch documentation language; rerun without `--update` to
 regenerate in a new language.

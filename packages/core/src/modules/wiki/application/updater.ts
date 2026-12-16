@@ -1,7 +1,8 @@
 import { sha256Hex } from "../../../kernel/hash.js";
 import type { Clock } from "../../../kernel/clock.js";
 import type { FileStore } from "../../../kernel/files.js";
-import { isAbsolutePath, joinPath, relativePosixPath, resolvePath } from "../../../kernel/paths.js";
+import { isRecord } from "../../../kernel/values.js";
+import { joinPath, relativePosixPath, resolvePath } from "../../../kernel/paths.js";
 import type { ModelMessage, ModelToolSpec } from "../../../platform/model.js";
 import {
   DEFAULT_UPDATE_RUNG,
@@ -42,6 +43,11 @@ import { validateMermaidContent, formatMermaidReport } from "../domain/mermaid.j
 import { formatRoutingPrompt, formatStaleFixSystemPrompt, formatStalePrompt, formatUpdateSystemPrompt } from "../domain/prompts.js";
 import { clusteringCacheScope, clusteringInputTokenCount, clusterModules } from "./clustering.js";
 import {
+  CLUSTERING_BATCH_CACHE_FILENAME,
+  MODULE_TREE_FILENAME,
+  REFERENCE_INDEX_FILENAME,
+  TEMP_DIR,
+  UPDATE_RECORD_FILENAME,
   changedPages,
   ensureDir,
   findDoc,
@@ -61,6 +67,7 @@ import {
   type WikiLlm,
 } from "./generation.js";
 import { loadGraph } from "./graphStore.js";
+import { applyDocEdit, resolveDocTarget, writeDocContent } from "./docEditor.js";
 
 export function defaultUpdateOptions(rung: string = DEFAULT_UPDATE_RUNG): UpdateOptions {
   const base: UpdateOptions = {
@@ -718,8 +725,8 @@ function parseJsonCandidates(text: string): string[] {
 export function parseJsonBlock(text: string): Record<string, unknown> | null {
   for (const candidate of parseJsonCandidates(text).reverse()) {
     try {
-      const data = JSON.parse(candidate) as unknown;
-      if (typeof data === "object" && data !== null && !Array.isArray(data)) return data as Record<string, unknown>;
+      const data: unknown = JSON.parse(candidate);
+      if (isRecord(data)) return data;
     } catch { /* continue */ }
   }
   return null;
@@ -729,20 +736,19 @@ export function parseVerdicts(text: string): { verdicts: Record<string, { verdic
   const data = parseJsonBlock(text) ?? {};
   const raw = data.verdicts;
   const verdicts: Record<string, { verdict: string; reason: string }> = {};
-  if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
-    for (const [page, value] of Object.entries(raw as Record<string, unknown>)) {
+  if (isRecord(raw)) {
+    for (const [page, value] of Object.entries(raw)) {
       let stem = page.replaceAll("\\", "/").split("/").pop() ?? page;
       if (stem.endsWith(".md")) stem = stem.slice(0, -3);
       if (typeof value === "string") verdicts[stem] = { verdict: value.trim().toLowerCase(), reason: "" };
-      else if (typeof value === "object" && value !== null) {
-        const record = value as Record<string, unknown>;
-        verdicts[stem] = { verdict: String(record.verdict ?? "").trim().toLowerCase(), reason: String(record.reason ?? "").trim() };
+      else if (isRecord(value)) {
+        verdicts[stem] = { verdict: String(value.verdict ?? "").trim().toLowerCase(), reason: String(value.reason ?? "").trim() };
       }
     }
   } else if (Array.isArray(raw)) {
     for (const value of raw) {
-      if (typeof value !== "object" || value === null) continue;
-      const record = value as Record<string, unknown>;
+      if (!isRecord(value)) continue;
+      const record = value;
       if (typeof record.page !== "string") continue;
       let stem = record.page.replaceAll("\\", "/").split("/").pop() ?? record.page;
       if (stem.endsWith(".md")) stem = stem.slice(0, -3);
@@ -756,8 +762,8 @@ function parsePageMap(data: Record<string, unknown> | null): Record<string, stri
   const result: Record<string, string> = {};
   if (!data) return result;
   const raw = data.pages;
-  if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
-    for (const [page, content] of Object.entries(raw as Record<string, unknown>)) {
+  if (isRecord(raw)) {
+    for (const [page, content] of Object.entries(raw)) {
       if (typeof content !== "string") continue;
       let stem = page.replaceAll("\\", "/").split("/").pop() ?? page;
       if (stem.endsWith(".md")) stem = stem.slice(0, -3);
@@ -765,11 +771,6 @@ function parsePageMap(data: Record<string, unknown> | null): Record<string, stri
     }
   }
   return result;
-}
-
-function withinDir(base: string, target: string): boolean {
-  const rel = relativePosixPath(resolvePath(base), resolvePath(target));
-  return rel === "" || (rel !== ".." && !rel.startsWith("../") && !isAbsolutePath(rel));
 }
 
 function usageRecord(usage: { inputTokens?: number; outputTokens?: number; requests?: number; cacheReadTokens?: number; cacheWriteTokens?: number } | undefined): Record<string, unknown> | null {
@@ -836,12 +837,17 @@ class EditorSession {
   ) {
     this.allowed = new Set(allowedPaths.map((path) => resolvePath(path)));
   }
-  private resolve(path: string): { abs: string; rel: string } | string {
-    if (path === "" || isAbsolutePath(path) || path.includes("\0")) return "path must be relative to the docs directory";
-    const abs = resolvePath(this.docsDir, path);
-    if (!withinDir(this.docsDir, abs)) return `path ${path} escapes the documentation directory`;
-    const rel = relativePosixPath(this.docsDir, abs);
-    return { abs, rel };
+  private async resolve(path: string): Promise<{ abs: string; rel: string } | string> {
+    if (path === "") return "path must be relative to the docs directory";
+    try {
+      return await resolveDocTarget(this.files, this.docsDir, path, {
+        allowAbsolute: false,
+        absoluteError: "path must be relative to the docs directory",
+        escapeMessage: `path ${path} escapes the documentation directory`,
+      });
+    } catch (error) {
+      return error instanceof Error ? error.message : "invalid documentation path";
+    }
   }
   private checkAllowed(abs: string): string | null {
     if (this.allowed.size === 0 || this.allowed.has(abs)) return null;
@@ -850,7 +856,7 @@ class EditorSession {
   async handle(input: Record<string, unknown>): Promise<string> {
     const command = String(input.command ?? "");
     const pathInput = String(input.path ?? "");
-    const resolved = this.resolve(pathInput);
+    const resolved = await this.resolve(pathInput);
     if (typeof resolved === "string") return `ERROR: ${resolved}`;
     const { abs, rel } = resolved;
     if (command === "view") {
@@ -869,36 +875,32 @@ class EditorSession {
     if (command === "create") {
       if (await this.files.exists(abs)) return `ERROR: File already exists: ${rel}`;
       const content = String(input.file_text ?? "");
-      const validation = validateMermaidContent(content, true);
-      await this.files.mkdir(abs.slice(0, abs.lastIndexOf("/")) || this.docsDir, true);
-      await this.files.writeTextAtomic(abs, validation.content);
-      return `File created: ${rel}\n${formatMermaidReport(validation, rel)}`;
+      const written = await writeDocContent(this.files, abs, content);
+      return `File created: ${rel}\n${formatMermaidReport(written.validation, rel)}`;
     }
     if (!(await this.files.isFile(abs))) return `ERROR: File not found: ${rel}`;
+    if (command !== "str_replace" && command !== "insert") return `ERROR: Unknown command ${command}`;
     const current = await this.files.readText(abs);
-    let next = current;
-    if (command === "str_replace") {
-      const oldStr = String(input.old_str ?? "");
-      if (oldStr === "") return "ERROR: old_str is required";
-      const occurrences = current.split(oldStr).length - 1;
-      if (occurrences === 0) return `ERROR: old_str not found in ${rel}`;
-      if (occurrences > 1) return `ERROR: old_str appears ${occurrences} times in ${rel}; make it unique`;
-      next = current.replace(oldStr, String(input.new_str ?? ""));
-    } else if (command === "insert") {
-      const newStr = String(input.new_str ?? "");
-      if (newStr === "") return "ERROR: new_str is required";
-      const lines = current.split("\n");
-      const requested = Number(input.insert_line ?? 0);
-      if (!Number.isFinite(requested) || requested < 0 || requested > lines.length) return "ERROR: insert_line out of range";
-      lines.splice(Math.floor(requested), 0, ...newStr.split("\n"));
-      next = lines.join("\n");
-    } else return `ERROR: Unknown command ${command}`;
-    const stack = this.history.get(abs) ?? [];
-    stack.push(current);
-    this.history.set(abs, stack.slice(-20));
-    const validation = validateMermaidContent(next, true);
-    await this.files.writeTextAtomic(abs, validation.content);
-    return `Edited ${rel}\n${formatMermaidReport(validation, rel)}`;
+    let applied;
+    try {
+      applied = applyDocEdit(current, {
+        command,
+        oldStr: input.old_str === undefined ? undefined : String(input.old_str),
+        newStr: input.new_str === undefined ? undefined : String(input.new_str),
+        insertLine: Number(input.insert_line ?? 0),
+        clampInsertLine: false,
+        label: rel,
+      });
+    } catch (error) {
+      return `ERROR: ${error instanceof Error ? error.message : String(error)}`;
+    }
+    if (applied.changed) {
+      const stack = this.history.get(abs) ?? [];
+      stack.push(current);
+      this.history.set(abs, stack.slice(-20));
+    }
+    const written = await writeDocContent(this.files, abs, applied.next);
+    return `Edited ${rel}\n${formatMermaidReport(written.validation, rel)}`;
   }
 }
 
@@ -971,7 +973,7 @@ async function runUpdateAgent(
           if (response.toolCalls.length === 0) break;
           messages.push({ role: "assistant", content: response.text, toolCalls: response.toolCalls });
           for (const call of response.toolCalls) {
-            const input = typeof call.arguments === "object" && call.arguments !== null ? call.arguments as Record<string, unknown> : {};
+            const input = isRecord(call.arguments) ? call.arguments : {};
             let output: string;
             let isError = false;
             if (call.name === "str_replace_editor") {
@@ -1197,7 +1199,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
     if (deps.usageReport) {
       try { record.usage_report = await deps.usageReport(); } catch { /* ignore */ }
     }
-    try { await writeJsonFile(deps.files, joinPath(deps.docsDir, "update_record.json"), record); } catch { /* update record persistence is best effort */ }
+    try { await writeJsonFile(deps.files, joinPath(deps.docsDir, UPDATE_RECORD_FILENAME), record); } catch { /* update record persistence is best effort */ }
     return { outcome, record, tree: resultTree };
   };
   let oldGraph: Record<string, WikiNode>;
@@ -1205,7 +1207,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
   try {
     oldGraph = await loadGraph(deps.files, deps.oldGraphPath);
     oldTree = deps.oldTree ?? await loadModuleTree(deps.files, deps.docsDir);
-    if (!(await deps.files.isFile(joinPath(deps.docsDir, "module_tree.json")))) throw new Error("module_tree.json is missing");
+    if (!(await deps.files.isFile(joinPath(deps.docsDir, MODULE_TREE_FILENAME)))) throw new Error("module_tree.json is missing");
   } catch (error) {
     record.errors.push(error instanceof Error ? error.message : String(error));
     return finish("detector_failure", deps.oldTree ?? {});
@@ -1217,7 +1219,18 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
   }
   let referenceIndex: Record<string, ReferenceIndexEntry> | null = null;
   try {
-    referenceIndex = JSON.parse(await deps.files.readText(joinPath(deps.docsDir, "temp", "reference_index.json"))) as Record<string, ReferenceIndexEntry>;
+    const rawReferenceIndex: unknown = JSON.parse(await deps.files.readText(joinPath(deps.docsDir, TEMP_DIR, REFERENCE_INDEX_FILENAME)));
+    if (!isRecord(rawReferenceIndex)) throw new Error("reference index must be an object");
+    const parsedIndex: Record<string, ReferenceIndexEntry> = {};
+    for (const [stem, entry] of Object.entries(rawReferenceIndex)) {
+      if (!isRecord(entry)) continue;
+      parsedIndex[stem] = {
+        links: Array.isArray(entry.links) ? entry.links.filter((value): value is string => typeof value === "string") : [],
+        ids: Array.isArray(entry.ids) ? entry.ids.filter((value): value is string => typeof value === "string") : [],
+        names: Array.isArray(entry.names) ? entry.names.filter((value): value is string => typeof value === "string") : [],
+      };
+    }
+    referenceIndex = parsedIndex;
   } catch {
     referenceIndex = await buildRefIndex(deps.files, deps.docsDir, oldGraph, wholeRepo ? {} : oldTree);
     record.detector_notes.push("reference index rebuilt from pages (none saved by previous build)");
@@ -1241,8 +1254,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
       const text = await deps.llm.complete(prompt, "Route changed components into existing Wiki leaf modules. Return only JSON.") ?? "";
       const data = parseJsonBlock(text);
       const raw = Array.isArray(data?.decisions) ? data.decisions : [];
-      return raw.map((item) => {
-        const rec = item as Record<string, unknown>;
+      return raw.filter((item): item is Record<string, unknown> => isRecord(item)).map((rec) => {
         return {
           component_id: String(rec.component_id ?? ""),
           action: String(rec.action ?? "untracked"),
@@ -1297,12 +1309,12 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
           cluster_batch_cache: true,
           provider: "wiki",
           main_model: deps.llm?.model ?? "deterministic",
-          cluster_model: null,
+          cluster_model: deps.llm?.clusterModel ?? deps.options.cluster_model ?? null,
         }, {
           files: deps.files,
           repo_path: deps.options.repo_path,
           scope_files: componentFiles(comps, deps.newGraph),
-          ...(deps.llm === undefined ? {} : { completer: async (prompt: string) => deps.llm!.complete(prompt, "Cluster components into sub-modules. Return only <GROUPED_COMPONENTS> JSON.") }),
+          ...(deps.llm === undefined ? {} : { completer: async (prompt: string) => (deps.llm!.clusterComplete ?? deps.llm!.complete)(prompt, "Cluster components into sub-modules. Return only <GROUPED_COMPONENTS> JSON.") }),
         });
         if (Object.keys(sub).length === 0) {
           info.children = {};
@@ -1379,10 +1391,10 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
   if (ratios.fired === true) return finish("full_fallback", oldTree);
   if (!wholeRepo) {
     await ensureDir(deps.files, deps.docsDir);
-    await writeJsonFile(deps.files, joinPath(deps.docsDir, "module_tree.json"), effectiveTree);
+    await writeJsonFile(deps.files, joinPath(deps.docsDir, MODULE_TREE_FILENAME), effectiveTree);
     const scopes = record.reclustered.map((path) => clusteringCacheScope(path));
     if (scopes.length > 0) {
-      const path = joinPath(deps.docsDir, "temp", "clustering_batch_cache.json");
+      const path = joinPath(deps.docsDir, TEMP_DIR, CLUSTERING_BATCH_CACHE_FILENAME);
       try {
         const raw = JSON.parse(await deps.files.readText(path)) as { version?: number; entries?: Record<string, { scope?: string }> };
         if (raw && typeof raw === "object" && raw.entries && typeof raw.entries === "object") {

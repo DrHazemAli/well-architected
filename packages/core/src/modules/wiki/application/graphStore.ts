@@ -1,5 +1,7 @@
 import type { FileStore } from "../../../kernel/files.js";
 import { joinPath } from "../../../kernel/paths.js";
+import { isRecord } from "../../../kernel/values.js";
+import { normalizeWikiNode } from "../domain/schema.js";
 import type { WikiNode } from "../domain/types.js";
 
 export const PREV_SUFFIX = ".prev.json";
@@ -31,26 +33,13 @@ export async function saveGraph(files: FileStore, graph: Readonly<Record<string,
 }
 
 export async function loadGraph(files: FileStore, path: string): Promise<Record<string, WikiNode>> {
-  const raw = JSON.parse(await files.readText(path)) as unknown;
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new Error(`Invalid dependency graph: ${path}`);
+  const raw: unknown = JSON.parse(await files.readText(path));
+  if (!isRecord(raw)) throw new Error(`Invalid dependency graph: ${path}`);
   const result: Record<string, WikiNode> = {};
-  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof value !== "object" || value === null) throw new Error(`Invalid graph node ${id}`);
-    const node = value as Partial<WikiNode>;
-    result[id] = {
-      ...(node as WikiNode),
-      id: typeof node.id === "string" ? node.id : id,
-      depends_on: Array.isArray(node.depends_on) ? node.depends_on : [],
-      source_code: typeof node.source_code === "string" ? node.source_code : "",
-      file_path: typeof node.file_path === "string" ? node.file_path : "",
-      relative_path: typeof node.relative_path === "string" ? node.relative_path : "",
-      name: typeof node.name === "string" ? node.name : id,
-      component_type: typeof node.component_type === "string"
-        ? node.component_type
-        : typeof node.node_type === "string" ? node.node_type : "function",
-      start_line: typeof node.start_line === "number" ? node.start_line : 0,
-      end_line: typeof node.end_line === "number" ? node.end_line : 0,
-    };
+  for (const [id, value] of Object.entries(raw)) {
+    const node = normalizeWikiNode(value, id);
+    if (!node) continue;
+    result[id] = node;
   }
   return result;
 }

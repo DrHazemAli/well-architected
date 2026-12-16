@@ -1,4 +1,5 @@
 export * from "../domain/types.js";
+export * from "../domain/schema.js";
 export * from "../domain/graph.js";
 export * from "../domain/diff.js";
 export * from "../domain/layout.js";
@@ -14,6 +15,7 @@ export * from "../application/config.js";
 export * from "../application/repository.js";
 export * from "../application/graphStore.js";
 export * from "../application/docs.js";
+export * from "../application/docEditor.js";
 export * from "../application/clustering.js";
 export * from "../application/generation.js";
 export * from "../application/updater.js";

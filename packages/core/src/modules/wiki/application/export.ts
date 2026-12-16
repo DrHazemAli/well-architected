@@ -1,24 +1,18 @@
+import { stringify as stringifyYaml } from "yaml";
 import { InputError } from "../../../kernel/errors.js";
 import type { FileStore } from "../../../kernel/files.js";
-import { isAbsolutePath, joinPath, relativePosixPath, resolvePath } from "../../../kernel/paths.js";
+import { joinPath, relativePosixPath, resolvePath } from "../../../kernel/paths.js";
 import type { ModuleTree, TechDocsResult, WikiNode } from "../domain/types.js";
 import { rewritePageLinks, OVERVIEW_STEM } from "../domain/layout.js";
 import { iterTreePaths } from "../domain/graph.js";
-import { docPathMap, extractPageTitles, listDocFiles, loadModuleTree, readJsonFile } from "./docs.js";
+import { METADATA_FILENAME, TEMP_DIR, docPathMap, extractPageTitles, listDocFiles, loadModuleTree, readJsonFile } from "./docs.js";
 import { pageTitleFromMarkdown } from "../domain/layout.js";
 import { languageTag } from "../domain/language.js";
+import { canonicalizePath, isWithinPath } from "./docEditor.js";
 
 export const MARKER_FILENAME = ".codewiki-techdocs";
 export const INDEX_FILENAME = "index.md";
 const ASSET_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"]);
-
-function isWithin(parent: string, child: string): boolean {
-  const p = resolvePath(parent);
-  const c = resolvePath(child);
-  if (p === c) return true;
-  const rel = relativePosixPath(p, c);
-  return rel !== ".." && !rel.startsWith("../") && !isAbsolutePath(rel);
-}
 
 export function normalizeRepoUrl(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined;
@@ -116,54 +110,6 @@ function descriptionOf(text: string): string | undefined {
   return plain;
 }
 
-function yamlScalar(value: string): string {
-  if (value === "") return "''";
-  const risky = /^[\s\-?:,\[\]{}#&*!|>'"%@`]/.test(value)
-    || value.includes(": ") || value.includes(" #") || value.includes("\n") || value.includes("\r")
-    || /^(?:true|false|null|yes|no|on|off|~)$/i.test(value)
-    || /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value);
-  if (!risky) return value;
-  return `'${value.replaceAll("'", "''")}'`;
-}
-
-function yamlKey(key: string): string {
-  return yamlScalar(key);
-}
-
-function yamlLines(value: unknown, indent = 0): string[] {
-  const pad = " ".repeat(indent);
-  if (Array.isArray(value)) {
-    if (value.length === 0) return [`${pad}[]`];
-    const lines: string[] = [];
-    for (const item of value) {
-      if (typeof item === "object" && item !== null) {
-        const nested = yamlLines(item, indent + 2);
-        const first = nested[0]!;
-        lines.push(`${pad}- ${first.trimStart()}`);
-        lines.push(...nested.slice(1));
-      } else lines.push(`${pad}- ${yamlScalar(String(item))}`);
-    }
-    return lines;
-  }
-  if (typeof value === "object" && value !== null) {
-    const entries = Object.entries(value as Record<string, unknown>);
-    if (entries.length === 0) return [`${pad}{}`];
-    const lines: string[] = [];
-    for (const [key, val] of entries) {
-      if (typeof val === "object" && val !== null) {
-        if (Array.isArray(val) && val.length === 0) lines.push(`${pad}${yamlKey(key)}: []`);
-        else if (!Array.isArray(val) && Object.keys(val as object).length === 0) lines.push(`${pad}${yamlKey(key)}: {}`);
-        else {
-          lines.push(`${pad}${yamlKey(key)}:`);
-          lines.push(...yamlLines(val, indent + 2));
-        }
-      } else lines.push(`${pad}${yamlKey(key)}: ${yamlScalar(String(val))}`);
-    }
-    return lines;
-  }
-  return [`${pad}${yamlScalar(String(value))}`];
-}
-
 function moduleComponents(tree: ModuleTree): Record<string, string[]> {
   const result: Record<string, string[]> = {};
   for (const entry of iterTreePaths(tree)) {
@@ -252,10 +198,9 @@ function insertAfterH1(text: string, block: string): string {
 }
 
 function frontMatter(title: string, description: string | undefined): string {
-  const lines = ["---", `title: ${yamlScalar(title)}`];
-  if (description) lines.push(`description: ${yamlScalar(description)}`);
-  lines.push("---", "", "");
-  return lines.join("\n");
+  const data: Record<string, string> = { title };
+  if (description) data.description = description;
+  return `---\n${stringifyYaml(data, { lineWidth: 0, singleQuote: true }).trimEnd()}\n---\n\n`;
 }
 
 export async function generateTechDocs(
@@ -273,7 +218,9 @@ export async function generateTechDocs(
 ): Promise<TechDocsResult> {
   const docsDir = resolvePath(options.docsDir);
   const outDir = resolvePath(options.outDir);
-  if (isWithin(docsDir, outDir) || isWithin(outDir, docsDir)) {
+  const canonicalDocs = await canonicalizePath(files, docsDir);
+  const canonicalOut = await canonicalizePath(files, outDir);
+  if (isWithinPath(canonicalDocs, canonicalOut) || isWithinPath(canonicalOut, canonicalDocs)) {
     throw new InputError("techdocs-output", `TechDocs output ${outDir} must be outside the CodeWiki docs ${docsDir} (and must not contain them)`);
   }
   const tree = options.tree ?? await loadModuleTree(files, docsDir);
@@ -285,7 +232,7 @@ export async function generateTechDocs(
       throw new InputError("techdocs-existing", `${outDocs} exists and was not generated by CodeWiki; refusing to replace it`);
     }
   }
-  const metadata = await readJsonFile<Record<string, unknown>>(files, joinPath(docsDir, "metadata.json"));
+  const metadata = await readJsonFile<Record<string, unknown>>(files, joinPath(docsDir, METADATA_FILENAME));
   const info = (metadata?.generation_info && typeof metadata.generation_info === "object" ? metadata.generation_info : {}) as Record<string, unknown>;
   const commit = typeof info.commit_id === "string" && info.commit_id !== "" ? info.commit_id : undefined;
   let repoUrl = normalizeRepoUrl(options.repoUrl);
@@ -329,7 +276,7 @@ export async function generateTechDocs(
     const entries = await files.readdir(absoluteDir).catch(() => []);
     for (const entry of entries) {
       if (entry.isDirectory()) {
-        if (entry.name.startsWith(".") || entry.name === "temp") continue;
+        if (entry.name.startsWith(".") || entry.name === TEMP_DIR) continue;
         await copyAssets(relativeDir === "" ? entry.name : `${relativeDir}/${entry.name}`);
       } else if (entry.isFile()) {
         const dot = entry.name.lastIndexOf(".");
@@ -361,7 +308,7 @@ export async function generateTechDocs(
   config.nav = nav;
   config.plugins = ["techdocs-core"];
   const mkdocs = [
-    ...yamlLines(config),
+    stringifyYaml(config, { lineWidth: 0 }).trimEnd(),
     "markdown_extensions:",
     "  - pymdownx.superfences:",
     "      custom_fences:",
@@ -400,7 +347,7 @@ export async function generateHtmlViewer(
   const docsDir = resolvePath(options.docsDir);
   const tree = options.tree ?? await loadModuleTree(files, docsDir);
   const pages = await docPathMap(files, docsDir, tree);
-  const metadata = await readJsonFile<Record<string, unknown>>(files, joinPath(docsDir, "metadata.json"));
+  const metadata = await readJsonFile<Record<string, unknown>>(files, joinPath(docsDir, METADATA_FILENAME));
   const info = metadata && typeof metadata.generation_info === "object" && metadata.generation_info !== null
     ? metadata.generation_info as Record<string, unknown> : {};
   const language = typeof info.language === "string" ? info.language : null;
