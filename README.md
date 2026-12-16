@@ -35,7 +35,6 @@
 
 <p align="center">
   <a href="docs/cli/README.md"><img src="https://img.shields.io/badge/CLI-Guide-B87333?style=flat-square" alt="Read the CLI guide"></a>
-  <a href="docs/cli/create.md"><img src="https://img.shields.io/badge/Create-Guide-2F2F2F?style=flat-square" alt="Read the wa create guide"></a>
   <a href="docs/cli/gate.md"><img src="https://img.shields.io/badge/Gate-Guide-2F2F2F?style=flat-square" alt="Read the gate guide"></a>
   <a href="docs/cli/leaks.md"><img src="https://img.shields.io/badge/Leaks-Guide-2F2F2F?style=flat-square" alt="Read the internal leak scanning guide"></a>
   <a href="docs/cli/plan.md"><img src="https://img.shields.io/badge/Plan-Guide-B87333?style=flat-square" alt="Read the checked plan and plan guard guide"></a>
