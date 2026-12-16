@@ -81,12 +81,6 @@ wa gate check --mode branch --base origin/main
 
 </details>
 
-> [!TIP]
-> **1.0.2 highlights:** checked plans with `wa plan` and `checked-plan`, the opt-in `plan-guard`
-> hook/plugin, and deterministic-checked skills for `bounded-uncertainty-clock`,
-> `durable-append-log`, `rt-massive-durable-dataplane` and `server-side-rendering`. See the
-> [plan guide](docs/cli/plan.md), [hook guide](docs/hooks/README.md) and [skill catalog](CATALOG.md).
-
 ## Well Architected CLI
 
 One task, one owning skill, one deterministic check.
@@ -172,6 +166,12 @@ before you install any of them.
 | [`references/`](references/README.md) | The reasoning behind the skills: 14 folders, 57 chapters, the principle behind each decision and the sources | 57 chapters, 15 diagrams |
 
 The references are the long form. Each chapter opens with the principle it applies, names the Microsoft/Azure example first, and ends with the skills that pair with it.
+
+> [!TIP]
+> **CLI Highlights:** checked plans with `wa plan` and `checked-plan`, the opt-in `plan-guard`
+> hook/plugin, and deterministic-checked skills for `bounded-uncertainty-clock`,
+> `durable-append-log`, `rt-massive-durable-dataplane` and `server-side-rendering`. See the
+> [plan guide](docs/cli/plan.md), [hook guide](docs/hooks/README.md) and [skill catalog](CATALOG.md).
 
 ## Skills by category
 
