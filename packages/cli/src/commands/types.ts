@@ -1,10 +1,13 @@
 import type { Environment } from "../core/environment.js";
 import type { FileStore } from "../core/files.js";
-import type { InputReader } from "../infrastructure/process/NodeInputReader.js";
+import type { InputReader } from "../core/input.js";
 import type { OutputWriter } from "../core/output.js";
 import type { FlagSpec, ParsedOptions } from "../core/options.js";
 import type { PromptPort } from "../core/prompt.js";
 import type { ModelSelection } from "../domain/model.js";
+import type { ConfigService } from "../domain/config/ConfigService.js";
+import type { ModelConfigService } from "../domain/config/ModelConfigService.js";
+import type { ModelOverrides } from "../domain/modelConfig.js";
 
 export interface CommandExecution {
   cwd: string;
@@ -15,6 +18,8 @@ export interface CommandExecution {
   signal: AbortSignal;
   version: string;
   prompt?: PromptPort;
+  config: ConfigService;
+  modelConfig: ModelConfigService;
 }
 
 export interface Command {
@@ -43,20 +48,30 @@ export const PROVIDER_FLAGS: readonly FlagSpec[] = [
   { name: "key-env", type: "string", description: "Environment variable that holds the API key", valueName: "name" },
 ];
 
-export function providerSelection(
+export function providerOverrides(
   options: ParsedOptions,
-  env: Environment,
   flagName = "provider",
-): ModelSelection | undefined {
-  const provider = options.string(flagName) ?? env.get("WA_MODEL_PROVIDER");
-  if (provider === undefined || provider.trim() === "") return undefined;
-  const model = options.string("model") ?? env.get("WA_MODEL");
+): ModelOverrides | undefined {
+  const provider = options.string(flagName);
+  const model = options.string("model");
   const apiBase = options.string("api-base");
   const keyEnv = options.string("key-env");
+  if (provider === undefined && model === undefined && apiBase === undefined && keyEnv === undefined) {
+    return undefined;
+  }
   return {
-    provider,
+    ...(provider === undefined ? {} : { provider }),
     ...(model === undefined ? {} : { model }),
     ...(apiBase === undefined ? {} : { apiBase }),
     ...(keyEnv === undefined ? {} : { keyEnv }),
   };
+}
+
+export async function resolveProviderSelection(
+  options: ParsedOptions,
+  execution: CommandExecution,
+  flagName = "provider",
+  projectRoot = execution.cwd,
+): Promise<ModelSelection | undefined> {
+  return execution.modelConfig.resolve(providerOverrides(options, flagName), execution.env, projectRoot);
 }

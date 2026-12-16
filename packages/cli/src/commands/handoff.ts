@@ -11,11 +11,11 @@ import {
   type HandoffCapture,
 } from "../domain/handoff/index.js";
 import type { MemoryService } from "../domain/memory/service.js";
-import type { ModelProviderFactory } from "../infrastructure/providers/ModelProviderFactory.js";
-import { Progress } from "../terminal/Progress.js";
+import type { ModelProviderRegistry } from "../domain/model.js";
+import { NO_MOTION_ENV, Progress } from "../core/progress.js";
 import { readTextArtifact } from "./support.js";
 import type { Command, CommandExecution } from "./types.js";
-import { JSON_FLAG } from "./types.js";
+import { JSON_FLAG, providerOverrides } from "./types.js";
 
 export class HandoffCommand implements Command {
   readonly path = ["handoff"] as const;
@@ -37,7 +37,7 @@ export class HandoffCommand implements Command {
 
   constructor(
     private readonly capturer: HandoffCapturer,
-    private readonly providers: ModelProviderFactory,
+    private readonly providers: ModelProviderRegistry,
     private readonly memory: MemoryService,
   ) {}
 
@@ -72,17 +72,21 @@ export class HandoffCommand implements Command {
     let summaryError: string | undefined;
 
     if (requestedBackend !== "offline") {
-      const progress = new Progress(execution.output, `Summarising with ${requestedBackend}`, process.env);
+      const progress = new Progress(execution.output, `Summarising with ${requestedBackend}`, { noMotion: execution.env.get(NO_MOTION_ENV) === "1" });
       progress.start();
       try {
-        const apiBase = options.string("api-base");
-        const keyEnv = options.string("key-env");
-        const provider = this.providers.create({
-          provider: requestedBackend,
-          ...(modelSetting === undefined ? {} : { model: modelSetting }),
-          ...(apiBase === undefined ? {} : { apiBase }),
-          ...(keyEnv === undefined ? {} : { keyEnv }),
-        });
+        const baseOverrides = providerOverrides(options) ?? {};
+        const selection = await execution.modelConfig.resolve(
+          {
+            ...baseOverrides,
+            provider: requestedBackend,
+            ...(modelSetting === undefined ? {} : { model: modelSetting }),
+          },
+          execution.env,
+          repo,
+        );
+        if (selection === undefined) throw new InputError("provider", "No model provider selected");
+        const provider = this.providers.create(selection);
         model = provider.model;
         const response = await provider.complete(
           {

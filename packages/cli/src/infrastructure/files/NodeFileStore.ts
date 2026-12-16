@@ -1,5 +1,4 @@
 import {
-  appendFile,
   chmod,
   mkdir,
   open,
@@ -32,7 +31,13 @@ export class NodeFileStore implements FileStore {
 
   async appendText(path: string, content: string): Promise<void> {
     await mkdir(dirname(path), { recursive: true });
-    await appendFile(path, content, "utf8");
+    const handle = await open(path, "a");
+    try {
+      await handle.writeFile(content, "utf8");
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
   }
 
   async exists(path: string): Promise<boolean> {

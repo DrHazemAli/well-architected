@@ -418,6 +418,28 @@ wa memory search "auth rollback" --semantic --provider openrouter \
 wa handoff --backend anthropic --model <model-id> --key-env MY_ANTHROPIC_KEY
 ```
 
+### Shared configuration and usage accounting
+
+Store non-secret model and pricing settings in the user configuration at
+`$XDG_CONFIG_HOME/wa/config.yaml` (or `~/.config/wa/config.yaml`) or in a
+project at `.well-architected/config.yaml`. Nested project mappings override
+user mappings. Literal credentials and unknown sections or keys are rejected.
+
+```bash
+wa config set models.provider openai --scope user
+wa config agent --model gpt-4o-mini --api-base https://api.openai.com/v1
+wa config pricing set gpt-4o-mini --input 0.15 --output 0.60 --cache-read 0.075
+wa config show --scope effective --json
+wa config validate
+wa config pricing --json
+```
+
+Pricing rates are USD per million tokens; omitted cache rates fall back to the
+input rate. Successful model calls are recorded in the central JSONL usage
+ledger at `${XDG_STATE_HOME:-~/.local/state}/wa/usage/ledger.jsonl` with token
+counts, matched pricing model, pricing source (`config`, `provider`, or
+`unpriced`), and calculated cost. Failed model calls append no usage entry.
+
 ## Decision guardrails
 
 `wa guard check` consumes a proposed action as JSON with `tool` and `input`.

@@ -4,8 +4,8 @@ import { isAbsolute, join, resolve } from "node:path";
 import { InputError } from "../core/errors.js";
 import type { FileStore } from "../core/files.js";
 import type { SkillRepository } from "../domain/skills/index.js";
-import type { ProcessRunner, ProcessResult } from "../infrastructure/process/NodeProcessRunner.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
+import type { ProcessRunner, ProcessResult } from "../domain/process.js";
+import type { GitRepository } from "../domain/git.js";
 import { parsePlan } from "../domain/plan/parse.js";
 import type { PlanDocument } from "../domain/plan/types.js";
 import { pythonCommand, resolveCheck } from "./check.js";
@@ -99,7 +99,7 @@ export async function runPlanContract(
       command: python,
       args: [script, ...args],
       cwd: root,
-      env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
+      envOverrides: { PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
       signal: execution.signal,
     });
   } catch (error) {

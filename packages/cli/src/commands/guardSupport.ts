@@ -1,9 +1,8 @@
 import type { Clock } from "../core/clock.js";
 import type { FileStore } from "../core/files.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
-import type { ModelProviderFactory } from "../infrastructure/providers/ModelProviderFactory.js";
-import type { ModelProvider, ModelSelection } from "../domain/model.js";
-import { JsonlAuditLog } from "../infrastructure/state/RecoveryStore.js";
+import type { GitRepository } from "../domain/git.js";
+import type { ModelProvider, ModelProviderRegistry, ModelSelection } from "../domain/model.js";
+import type { GuardAuditLogFactory } from "../domain/guardrails/auditLog.js";
 import {
   auditRecord,
   type GuardAction,
@@ -37,8 +36,9 @@ export class GuardRunner {
 
   constructor(
     git: GitRepository,
-    private readonly files: FileStore,
-    private readonly providers: ModelProviderFactory,
+    files: FileStore,
+    private readonly providers: ModelProviderRegistry,
+    private readonly auditLogs: GuardAuditLogFactory,
     private readonly clock: Clock,
   ) {
     this.evaluator = new GuardEvaluator(git, files);
@@ -70,12 +70,7 @@ export class GuardRunner {
     let auditError: string | null = null;
     if (options.auditLog !== undefined) {
       try {
-        const log = new JsonlAuditLog(
-          // GuardRunner only receives the FileStore for the audit adapter.
-          this.files,
-          options.auditLog,
-        );
-        await log.append(
+        await this.auditLogs(options.auditLog).append(
           auditRecord({
             action: options.action,
             decision,

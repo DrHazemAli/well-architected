@@ -3,11 +3,18 @@ import { resolve } from "node:path";
 import { UsageError } from "../core/errors.js";
 import { parseOptions, type FlagSpec } from "../core/options.js";
 import type { MemoryService } from "../domain/memory/service.js";
-import type { ModelProvider } from "../domain/model.js";
-import type { ModelProviderFactory } from "../infrastructure/providers/ModelProviderFactory.js";
-import { McpServer } from "../mcp/McpServer.js";
+import type { ModelProvider, ModelProviderRegistry } from "../domain/model.js";
 import type { Command, CommandExecution } from "./types.js";
-import { PROVIDER_FLAGS, providerSelection } from "./types.js";
+import { PROVIDER_FLAGS, resolveProviderSelection } from "./types.js";
+
+export interface MemoryMcpServerOptions {
+  repo: string;
+  memory: MemoryService;
+  version: string;
+  semanticProvider?: ModelProvider;
+}
+
+export type MemoryMcpServerLauncher = (options: MemoryMcpServerOptions) => Promise<void>;
 
 export class McpCommand implements Command {
   readonly path = ["mcp"] as const;
@@ -21,7 +28,8 @@ export class McpCommand implements Command {
 
   constructor(
     private readonly memory: MemoryService,
-    private readonly providers: ModelProviderFactory,
+    private readonly providers: ModelProviderRegistry,
+    private readonly launchServer: MemoryMcpServerLauncher,
   ) {}
 
   async run(argv: readonly string[], execution: CommandExecution): Promise<number> {
@@ -34,20 +42,19 @@ export class McpCommand implements Command {
 
     let semanticProvider: ModelProvider | undefined;
     if (options.boolean("semantic")) {
-      const selection = providerSelection(options, execution.env);
+      const selection = await resolveProviderSelection(options, execution, "provider", repo);
       if (selection === undefined) {
         throw new UsageError("--semantic requires --provider or WA_MODEL_PROVIDER");
       }
       semanticProvider = this.providers.create(selection);
     }
 
-    const server = new McpServer({
+    await this.launchServer({
       repo,
       memory: this.memory,
       version: execution.version,
       ...(semanticProvider === undefined ? {} : { semanticProvider }),
     });
-    await server.run();
     return 0;
   }
 }

@@ -1,7 +1,19 @@
 import { join } from "node:path";
 
+import { waStateDir } from "../core/environment.js";
+import { FoundationRoot } from "./FoundationRoot.js";
+
 import { AgentAuditCommand, AgentEvaluateCommand, AgentReviewCommand } from "../commands/agent.js";
 import { BackendsCommand } from "../commands/backends.js";
+import {
+  ConfigAgentCommand,
+  ConfigPricingCommand,
+  ConfigPricingRemoveCommand,
+  ConfigPricingSetCommand,
+  ConfigSetCommand,
+  ConfigShowCommand,
+  ConfigValidateCommand,
+} from "../commands/config.js";
 import { CheckListCommand, CheckPlanCommand, CheckRunCommand } from "../commands/check.js";
 import { CreateCommand } from "../commands/create.js";
 import { DelegateCommand } from "../commands/delegate.js";
@@ -34,40 +46,37 @@ import {
   SkillsShowCommand,
 } from "../commands/skills.js";
 import type { Command, CommandExecution } from "../commands/types.js";
-import { SystemClock } from "../core/clock.js";
-import { ProcessEnvironment, waStateDir } from "../core/environment.js";
-import { NodeFileStore } from "../infrastructure/files/NodeFileStore.js";
 import { ProjectInspector } from "../infrastructure/create/ProjectInspector.js";
 import { TemplateRepository } from "../infrastructure/create/TemplateRepository.js";
-import { GitCliRepository } from "../infrastructure/git/GitCliRepository.js";
 import { PGliteMemoryRepository } from "../infrastructure/memory/PGliteMemoryRepository.js";
-import { NodeProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
-import { ModelProviderFactory } from "../infrastructure/providers/ModelProviderFactory.js";
+import { CliCodingAgentRunner } from "../infrastructure/providers/CodingAgentRunner.js";
 import { RecoveryStore } from "../infrastructure/state/RecoveryStore.js";
 import { BundledSkillRepository, SkillRouter, type SkillRepository } from "../domain/skills/index.js";
 import { HandoffCapturer } from "../domain/handoff/index.js";
 import { Delegator } from "../domain/delegation/index.js";
 import { ClaudeLifecycle } from "../domain/lifecycle/index.js";
 import { MemoryService } from "../domain/memory/service.js";
-import { AssetLocator } from "../runtime/assets.js";
-import { CommandRegistry } from "./CommandRegistry.js";
+import { AssetLocator } from "../infrastructure/assets/AssetLocator.js";
+import { CommandRegistry } from "../commands/CommandRegistry.js";
+import { NodeInputReader } from "../infrastructure/process/NodeInputReader.js";
+import { ConsoleOutput, type OutputWriter } from "../core/output.js";
+import type { InputReader } from "../core/input.js";
+import { NodePromptFactory } from "../infrastructure/create/NodePromptFactory.js";
+import { JsonlAuditLog } from "../infrastructure/state/RecoveryStore.js";
+import { Shell, type ShellHost } from "../terminal/Shell.js";
+import type { Readable } from "node:stream";
 
 /**
  * The only place that constructs adapters. Commands receive narrow interfaces,
  * so tests can substitute a file store, process runner, or provider factory
  * without touching argument parsing or output shaping.
  */
-export class CompositionRoot {
-  readonly files = new NodeFileStore();
-  readonly clock = new SystemClock();
-  readonly env = new ProcessEnvironment();
-  readonly runner = new NodeProcessRunner();
-  readonly git = new GitCliRepository(this.runner);
-  readonly providers = new ModelProviderFactory(this.env, this.runner);
+export class CompositionRoot extends FoundationRoot {
   readonly registry: CommandRegistry;
   readonly skills: SkillRepository;
 
   constructor() {
+    super();
     const assets = new AssetLocator();
     const skills = new BundledSkillRepository(this.files, assets);
     this.skills = skills;
@@ -81,15 +90,28 @@ export class CompositionRoot {
       this.clock,
       (dataDir, repoRoot) => PGliteMemoryRepository.open(dataDir, repoRoot),
     );
-    const delegator = new Delegator(this.runner, this.files, capturer, recovery, this.clock);
+    const delegator = new Delegator(new CliCodingAgentRunner(this.runner), this.files, capturer, recovery, this.clock);
     const lifecycle = new ClaudeLifecycle(this.files, capturer, recovery, delegator, this.clock);
-    const guardRunner = new GuardRunner(this.git, this.files, this.providers, this.clock);
+    const guardRunner = new GuardRunner(
+      this.git,
+      this.files,
+      this.providers,
+      (path) => new JsonlAuditLog(this.files, path),
+      this.clock,
+    );
     const templates = new TemplateRepository(assets, this.files);
     const inspector = new ProjectInspector();
 
     const commands: Command[] = [
-      new CreateCommand(templates, inspector),
+      new CreateCommand(templates, inspector, new NodePromptFactory()),
       new BackendsCommand(this.providers),
+      new ConfigShowCommand(this.configService),
+      new ConfigSetCommand(this.configService),
+      new ConfigValidateCommand(this.configService),
+      new ConfigAgentCommand(this.configService, this.modelConfig),
+      new ConfigPricingCommand(this.configService, this.modelConfig),
+      new ConfigPricingSetCommand(this.configService),
+      new ConfigPricingRemoveCommand(this.configService),
       new ExitCommand(),
       new SkillsRouteCommand(skills, router),
       new SkillsListCommand(skills),
@@ -119,13 +141,33 @@ export class CompositionRoot {
       new MemoryGetCommand(memory),
       new MemoryForgetCommand(memory),
       new MemoryPromptHookCommand(memory, this.providers),
-      new McpCommand(memory, this.providers),
+      new McpCommand(memory, this.providers, async (options) => {
+        const { McpServer } = await import("../mcp/McpServer.js");
+        await new McpServer(options).run();
+      }),
       new GuardCheckCommand(guardRunner),
       new GuardPreToolCommand(guardRunner),
       new ClaudeStopCommand(lifecycle),
       new ClaudeUsageCommand(lifecycle),
     ];
     this.registry = new CommandRegistry(commands);
+  }
+
+  createInput(): InputReader {
+    return new NodeInputReader();
+  }
+
+  createOutput(options: { color?: boolean | undefined; env: NodeJS.ProcessEnv }): OutputWriter {
+    return new ConsoleOutput(undefined, undefined, undefined, options);
+  }
+
+  createShell(
+    host: ShellHost,
+    output: OutputWriter,
+    terminal?: Readable,
+    env: NodeJS.ProcessEnv = process.env,
+  ): Shell {
+    return new Shell(host, output, terminal, env);
   }
 
   execution(
@@ -135,6 +177,8 @@ export class CompositionRoot {
       ...base,
       env: this.env,
       files: this.files,
+      config: this.configService,
+      modelConfig: this.modelConfig,
     };
   }
 }

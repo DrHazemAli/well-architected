@@ -5,7 +5,7 @@ import { InputError } from "../../core/errors.js";
 import type { FileStore } from "../../core/files.js";
 import { detectCredentialKinds, redactText, truncateBytes } from "../../core/text.js";
 import type { ModelProvider } from "../model.js";
-import type { GitRepository } from "../../infrastructure/git/GitCliRepository.js";
+import type { GitRepository } from "../../domain/git.js";
 
 export type GuardVerdict = "allow" | "review" | "deny";
 export type GuardCategory =

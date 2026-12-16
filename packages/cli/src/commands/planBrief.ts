@@ -1,6 +1,6 @@
 import { parseOptions, type FlagSpec } from "../core/options.js";
 import { planBriefJson, renderPlanBrief } from "../domain/plan/brief.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
+import type { GitRepository } from "../domain/git.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 import { readPlan, repoRoot, resolvePlanPath } from "./planSupport.js";

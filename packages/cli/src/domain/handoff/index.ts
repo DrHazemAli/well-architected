@@ -1,4 +1,4 @@
-import type { CommitSummary, GitRepository } from "../../infrastructure/git/GitCliRepository.js";
+import type { CommitSummary, GitRepository } from "../../domain/git.js";
 import { redactText, truncateBytes } from "../../core/text.js";
 
 export interface PatchCapture {

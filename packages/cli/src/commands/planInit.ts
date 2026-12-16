@@ -4,7 +4,7 @@ import { InputError, UsageError } from "../core/errors.js";
 import { parseOptions, type FlagSpec } from "../core/options.js";
 import { renderTemplate } from "../domain/create/render.js";
 import type { TemplateSource } from "../domain/create/types.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
+import type { GitRepository } from "../domain/git.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 import { PLAN_CONFIG, PLAN_DIR, repoRoot } from "./planSupport.js";

@@ -21,6 +21,15 @@ export class ProcessEnvironment implements Environment {
   }
 }
 
+export function configHome(env: Environment): string {
+  const xdg = env.get("XDG_CONFIG_HOME");
+  return xdg !== undefined && xdg.trim() !== "" ? xdg : join(env.home(), ".config");
+}
+
+export function waConfigDir(env: Environment): string {
+  return join(configHome(env), "wa");
+}
+
 export function stateHome(env: Environment): string {
   const xdg = env.get("XDG_STATE_HOME");
   return xdg !== undefined && xdg.trim() !== "" ? xdg : join(env.home(), ".local", "state");

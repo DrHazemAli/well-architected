@@ -1,12 +1,10 @@
 import type { CommandExecution } from "../commands/types.js";
 import type { PromptPort } from "../core/prompt.js";
 import { UsageError } from "../core/errors.js";
-import { ConsoleOutput, type OutputWriter } from "../core/output.js";
+import type { OutputWriter } from "../core/output.js";
+import type { InputReader } from "../core/input.js";
 import type { Readable } from "node:stream";
-
-import { NodeInputReader, type InputReader } from "../infrastructure/process/NodeInputReader.js";
 import { SkillRouter } from "../domain/skills/index.js";
-import { Shell } from "../terminal/Shell.js";
 import { VERSION } from "../version.js";
 import type { CompositionRoot } from "./CompositionRoot.js";
 
@@ -50,8 +48,8 @@ export class Application {
   async run(options: ApplicationOptions): Promise<number> {
     const globals = splitGlobalFlags(options.argv);
     const env = options.env ?? process.env;
-    const output = options.output ?? new ConsoleOutput(undefined, undefined, undefined, { color: globals.color, env });
-    const input = options.input ?? new NodeInputReader();
+    const output = options.output ?? this.root.createOutput({ color: globals.color, env });
+    const input = options.input ?? this.root.createInput();
     const cwd = options.cwd ?? process.cwd();
     const signal = options.signal ?? new AbortController().signal;
     const argv = globals.rest;
@@ -59,7 +57,7 @@ export class Application {
     if (argv.length === 0) {
       if (output.interactive) {
         const router = new SkillRouter();
-        return new Shell(
+        return this.root.createShell(
           {
             registry: this.root.registry,
             help: () => this.root.registry.help(output.style),

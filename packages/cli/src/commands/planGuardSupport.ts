@@ -10,12 +10,12 @@ import type {
   CheckFinding, DriftSignal, GuardConfig, GuardState, PlanDocument,
 } from "../domain/plan/types.js";
 import type { ModelProvider } from "../domain/model.js";
-import type { ModelProviderFactory } from "../infrastructure/providers/ModelProviderFactory.js";
-import type { ProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
+import type { ModelProviderRegistry } from "../domain/model.js";
+import type { ProcessRunner } from "../domain/process.js";
 import type { SkillRepository } from "../domain/skills/index.js";
 import type { CommandExecution } from "./types.js";
 import { PLAN_CONFIG, planContractScript, changedFiles, resolvePlanPath, runPlanContract } from "./planSupport.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
+import type { GitRepository } from "../domain/git.js";
 
 export interface GuardPlanContext {
   planPath: string;
@@ -125,7 +125,8 @@ export async function guardFindings(
 
 export function createJudgeProvider(
   config: GuardConfig,
-  providers: ModelProviderFactory,
+  providers: ModelProviderRegistry,
+  projectRoot?: string,
 ): { provider?: ModelProvider; error?: string } {
   const judge = config.semantic_judge;
   if (!judge.enabled) return {};
@@ -139,6 +140,7 @@ export function createJudgeProvider(
         ...(judge.model === undefined ? {} : { model: judge.model }),
         ...(judge.api_base === undefined ? {} : { apiBase: judge.api_base }),
         ...(judge.key_env === undefined ? {} : { keyEnv: judge.key_env }),
+        ...(projectRoot === undefined ? {} : { projectRoot }),
       }),
     };
   } catch (error) {

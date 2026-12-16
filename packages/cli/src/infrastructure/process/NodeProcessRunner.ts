@@ -1,42 +1,67 @@
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 
 import { InputError, InterruptedError, isAbortError } from "../../core/errors.js";
 
-export interface ProcessRequest {
-  command: string;
-  args: readonly string[];
-  cwd?: string;
-  env?: NodeJS.ProcessEnv;
-  input?: string;
-  signal?: AbortSignal;
-  timeoutMs?: number;
-  onStdout?: (chunk: string) => void;
-  onStderr?: (chunk: string) => void;
-}
-
-export interface ProcessResult {
-  exitCode: number;
-  stdout: string;
-  stderr: string;
-  timedOut: boolean;
-}
-
-export interface ProcessRunner {
-  run(request: ProcessRequest): Promise<ProcessResult>;
-}
+import type {
+  ProcessExit,
+  ProcessLauncher,
+  ProcessRequest,
+  ProcessResult,
+  ProcessRunner,
+  RunningProcess,
+} from "../../domain/process.js";
+export type { ProcessRequest, ProcessResult, ProcessRunner } from "../../domain/process.js";
 
 /** Spawns without a shell. Callers pass argument vectors, never interpolated strings. */
-export class NodeProcessRunner implements ProcessRunner {
+export class NodeProcessRunner implements ProcessRunner, ProcessLauncher {
+  start(request: ProcessRequest): RunningProcess {
+    const child = this.spawnChild(request);
+    child.stdin.end();
+    const stdoutListeners = new Set<(chunk: string) => void>();
+    const stderrListeners = new Set<(chunk: string) => void>();
+    const exitListeners = new Set<(exit: ProcessExit) => void>();
+    const errorListeners = new Set<(error: Error) => void>();
+    let exited = false;
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      for (const listener of stdoutListeners) listener(chunk);
+    });
+    child.stderr.on("data", (chunk: string) => {
+      for (const listener of stderrListeners) listener(chunk);
+    });
+    child.on("error", (error) => {
+      for (const listener of errorListeners) listener(error);
+    });
+    child.on("close", (exitCode, signal) => {
+      exited = true;
+      const exit = { exitCode, signal };
+      for (const listener of exitListeners) listener(exit);
+    });
+    const subscribe = <T>(listeners: Set<T>, listener: T): (() => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    };
+    return {
+      get pid() { return child.pid; },
+      get exited() { return exited; },
+      onStdout: (listener) => subscribe(stdoutListeners, listener),
+      onStderr: (listener) => subscribe(stderrListeners, listener),
+      onExit: (listener) => subscribe(exitListeners, listener),
+      onError: (listener) => subscribe(errorListeners, listener),
+      terminate: (signal = "SIGTERM") => {
+        if (exited) return;
+        this.signalChild(child, request, signal);
+      },
+    };
+  }
+
   async run(request: ProcessRequest): Promise<ProcessResult> {
     if (request.signal?.aborted === true) throw new InterruptedError();
 
     return new Promise<ProcessResult>((resolve, reject) => {
-      const child = spawn(request.command, [...request.args], {
-        cwd: request.cwd,
-        env: request.env ?? process.env,
-        shell: false,
-        stdio: ["pipe", "pipe", "pipe"],
-      });
+      const child = this.spawnChild(request);
+      const terminate = (signal: NodeJS.Signals): void => this.signalChild(child, request, signal);
 
       let stdout = "";
       let stderr = "";
@@ -54,8 +79,8 @@ export class NodeProcessRunner implements ProcessRunner {
         ? undefined
         : setTimeout(() => {
             timedOut = true;
-            child.kill("SIGTERM");
-            setTimeout(() => child.kill("SIGKILL"), 2_000).unref();
+            terminate("SIGTERM");
+            setTimeout(() => terminate("SIGKILL"), 2_000).unref();
           }, request.timeoutMs);
       timeout?.unref();
 
@@ -66,14 +91,14 @@ export class NodeProcessRunner implements ProcessRunner {
         settled = true;
         cleanup();
         reject(new InterruptedError());
-        child.kill("SIGTERM");
+        terminate("SIGTERM");
         // Grandchildren may hold the pipe open; close our ends so the CLI can exit.
         child.stdin.destroy();
         child.stdout.destroy();
         child.stderr.destroy();
         child.unref();
         setTimeout(() => {
-          if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+          if (child.exitCode === null && child.signalCode === null) terminate("SIGKILL");
         }, 2_000).unref();
       };
       request.signal?.addEventListener("abort", abort, { once: true });
@@ -133,6 +158,25 @@ export class NodeProcessRunner implements ProcessRunner {
       if (request.input !== undefined) child.stdin.end(request.input, "utf8");
       else child.stdin.end();
     });
+  }
+
+  private spawnChild(request: ProcessRequest): ChildProcessWithoutNullStreams {
+    return spawn(request.command, [...request.args], {
+      cwd: request.cwd,
+      env: request.envOverrides === undefined
+        ? (request.env ?? process.env)
+        : { ...(request.env ?? process.env), ...request.envOverrides },
+      shell: false,
+      detached: request.isolateProcessGroup === true && process.platform !== "win32",
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+  }
+
+  private signalChild(child: ChildProcessWithoutNullStreams, request: ProcessRequest, signal: NodeJS.Signals): void {
+    if (request.isolateProcessGroup === true && process.platform !== "win32" && child.pid !== undefined) {
+      try { process.kill(-child.pid, signal); return; } catch { /* process group already gone */ }
+    }
+    child.kill(signal);
   }
 }
 

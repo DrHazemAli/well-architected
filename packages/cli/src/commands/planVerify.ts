@@ -5,8 +5,8 @@ import { parseOptions, type FlagSpec } from "../core/options.js";
 import { parsePlan, serializePlan } from "../domain/plan/parse.js";
 import type { PlanProof } from "../domain/plan/types.js";
 import type { SkillRepository } from "../domain/skills/index.js";
-import type { ProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
+import type { ProcessRunner } from "../domain/process.js";
+import type { GitRepository } from "../domain/git.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 import { PROOF_DIR, planFingerprint, repoRoot, resolvePlanPath, runPlanContract, sha256 } from "./planSupport.js";
@@ -76,7 +76,7 @@ export class PlanVerifyCommand implements Command {
           command: command[0],
           args: command.slice(1),
           cwd: root,
-          env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
+          envOverrides: { PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
           signal: execution.signal,
           timeoutMs: TIMEOUT_MS,
         });

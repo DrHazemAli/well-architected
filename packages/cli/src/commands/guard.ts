@@ -8,7 +8,7 @@ import type { GuardAction, GuardDecision } from "../domain/guardrails/index.js";
 import { isRecord, readJsonArtifact } from "./support.js";
 import type { GuardRunner } from "./guardSupport.js";
 import type { Command, CommandExecution } from "./types.js";
-import { JSON_FLAG, PROVIDER_FLAGS, providerSelection } from "./types.js";
+import { JSON_FLAG, PROVIDER_FLAGS, resolveProviderSelection } from "./types.js";
 
 const GUARD_FLAGS: readonly FlagSpec[] = [
   { name: "repo", type: "string", description: "Git checkout used for the approved plan", valueName: "path" },
@@ -50,7 +50,7 @@ export class GuardCheckCommand implements Command {
     const auditLog = options.string("audit-log");
     const planPath = options.string("plan");
     const planRef = options.string("plan-ref");
-    const selection = providerSelection(options, execution.env);
+    const selection = await resolveProviderSelection(options, execution, "provider", repo);
     const auditPath = auditLog === undefined ? undefined : resolve(execution.cwd, auditLog);
     const result = await this.runner.run({
       action,
@@ -148,7 +148,7 @@ export class GuardPreToolCommand implements Command {
     let result;
     const planPath = options.string("plan");
     const planRef = options.string("plan-ref");
-    const selection = providerSelection(options, execution.env);
+    const selection = await resolveProviderSelection(options, execution, "provider", repo);
     const auditLog = options.string("audit-log");
     try {
       result = await this.runner.run({

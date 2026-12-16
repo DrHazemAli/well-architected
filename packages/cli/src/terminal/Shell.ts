@@ -6,7 +6,7 @@ import { errorStyleOf, styleOf } from "../core/output.js";
 import { asCliError } from "../core/errors.js";
 import type { PromptPort } from "../core/prompt.js";
 import type { Style } from "../core/style.js";
-import type { CommandRegistry } from "../app/CommandRegistry.js";
+import type { CommandRegistry } from "../commands/CommandRegistry.js";
 import {
   categoryCounts,
   findSkill,
@@ -16,7 +16,7 @@ import {
 } from "../domain/skills/index.js";
 import { splitCommandLine } from "./args.js";
 import { readPickAnswer, renderPick, type PickItem } from "./Picker.js";
-import { Progress } from "./Progress.js";
+import { NO_MOTION_ENV, Progress } from "../core/progress.js";
 
 export interface ShellHost {
   registry: CommandRegistry;
@@ -452,7 +452,7 @@ export class Shell {
     const head = argv[0] ?? "";
     const progress = STREAMING_COMMANDS.has(head)
       ? null
-      : new Progress(this.output, `wa ${argv.slice(0, 2).join(" ")}`, this.env);
+      : new Progress(this.output, `wa ${argv.slice(0, 2).join(" ")}`, { noMotion: this.env[NO_MOTION_ENV] === "1" });
     progress?.start();
     try {
       const prompt: PromptPort = { ask: (question) => this.ask(question) };

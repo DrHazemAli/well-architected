@@ -1,7 +1,6 @@
 import { join, resolve } from "node:path";
 
-import { NodePrompter } from "../infrastructure/create/NodePrompter.js";
-import type { PromptPort } from "../core/prompt.js";
+import type { PromptFactory, PromptPort } from "../core/prompt.js";
 import { detectProject } from "../domain/create/detect.js";
 import { loadTemplates } from "../domain/create/templates.js";
 import { planProjectWrites } from "../domain/create/plan.js";
@@ -51,6 +50,7 @@ export class CreateCommand implements Command {
   constructor(
     private readonly templates: TemplateSource,
     private readonly inspector: ProjectInspectorPort,
+    private readonly prompts: PromptFactory,
   ) {}
 
   private async inspect(target: string, execution: CommandExecution): Promise<{ inventory: ProjectInventory; detection: DetectionResult }> {
@@ -103,7 +103,7 @@ export class CreateCommand implements Command {
     if (!canPrompt(request, execution)) return { request, prompt: undefined };
     const initialTarget = resolve(execution.cwd, request.dir ?? request.name ?? ".");
     const initial = await this.inspect(initialTarget, execution);
-    const prompt = execution.prompt ?? new NodePrompter(process.stdin, process.stdout, execution.signal);
+    const prompt = execution.prompt ?? this.prompts.create(execution.signal);
     const agentsExists = await execution.files.isFile(join(initialTarget, "AGENTS.md"));
     const prompted = await runCreatePrompts({
       request,

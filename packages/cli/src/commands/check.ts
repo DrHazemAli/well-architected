@@ -4,7 +4,7 @@ import { parseOptions, type FlagSpec } from "../core/options.js";
 import { errorStyleOf, styleOf } from "../core/output.js";
 import { LineStyler } from "../core/style.js";
 import { findSkill, type SkillCatalog, type SkillCheck, type SkillRecord, type SkillRepository, type SkillRouter } from "../domain/skills/index.js";
-import type { ProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
+import type { ProcessRunner } from "../domain/process.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 
@@ -228,7 +228,7 @@ export class CheckRunCommand implements Command {
         command: python,
         args: [check.localPath, ...toolArgs],
         cwd: execution.cwd,
-        env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
+        envOverrides: { PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
         signal: execution.signal,
         onStdout: (chunk) => (out === undefined ? execution.output.write(chunk) : out.push(chunk)),
         onStderr: (chunk) => err.push(chunk),

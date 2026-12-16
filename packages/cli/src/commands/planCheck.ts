@@ -1,8 +1,8 @@
 import { parseOptions, type FlagSpec } from "../core/options.js";
 import { InputError, UsageError } from "../core/errors.js";
 import type { SkillRepository } from "../domain/skills/index.js";
-import type { ProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
+import type { ProcessRunner } from "../domain/process.js";
+import type { GitRepository } from "../domain/git.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 import {

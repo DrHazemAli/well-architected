@@ -12,10 +12,10 @@ import {
 } from "../domain/plan/guardOutcome.js";
 import type { DriftSignal, GuardConfig, GuardState, PlanDocument } from "../domain/plan/types.js";
 import type { JudgeContext, JudgeOutput } from "../domain/plan/judge.js";
-import type { ModelProviderFactory } from "../infrastructure/providers/ModelProviderFactory.js";
-import type { ProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
+import type { ModelProviderRegistry } from "../domain/model.js";
+import type { ProcessRunner } from "../domain/process.js";
 import type { SkillRepository } from "../domain/skills/index.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
+import type { GitRepository } from "../domain/git.js";
 import type { Command, CommandExecution } from "./types.js";
 import {
   changedFiles, repoRoot,
@@ -53,7 +53,7 @@ export class PlanGuardCommand implements Command {
     private readonly repository: SkillRepository,
     private readonly git: GitRepository,
     private readonly runner: ProcessRunner,
-    private readonly providers: ModelProviderFactory,
+    private readonly providers: ModelProviderRegistry,
   ) {}
 
   private async deterministic(
@@ -79,7 +79,7 @@ export class PlanGuardCommand implements Command {
     event: string,
     config: GuardConfig,
   ): Promise<{ output?: JudgeOutput; error?: string }> {
-    const created = createJudgeProvider(config, this.providers);
+    const created = createJudgeProvider(config, this.providers, root);
     if (created.provider === undefined) return { ...(created.error === undefined ? {} : { error: created.error }) };
     const summary = toolSummary(payload);
     const context: JudgeContext = {

@@ -1,5 +1,5 @@
 import { parseOptions, type FlagSpec } from "../core/options.js";
-import type { ModelProviderFactory } from "../infrastructure/providers/ModelProviderFactory.js";
+import type { ModelProviderRegistry } from "../domain/model.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
 
@@ -9,7 +9,7 @@ export class BackendsCommand implements Command {
   readonly usage = "wa backends [--json]";
   readonly flags: readonly FlagSpec[] = [JSON_FLAG];
 
-  constructor(private readonly providers: ModelProviderFactory) {}
+  constructor(private readonly providers: ModelProviderRegistry) {}
 
   async run(argv: readonly string[], execution: CommandExecution): Promise<number> {
     const options = parseOptions(argv, { flags: this.flags, allowPositionals: false });

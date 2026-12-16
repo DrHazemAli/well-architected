@@ -2,9 +2,10 @@ import { join } from "node:path";
 
 import { redactText, relativeSlug } from "../../core/text.js";
 import type { FileStore } from "../../core/files.js";
+import type { GuardAuditLog } from "../../domain/guardrails/auditLog.js";
 import type { GuardAuditRecord } from "../../domain/guardrails/index.js";
 
-export class JsonlAuditLog {
+export class JsonlAuditLog implements GuardAuditLog {
   constructor(
     private readonly files: FileStore,
     private readonly path: string,

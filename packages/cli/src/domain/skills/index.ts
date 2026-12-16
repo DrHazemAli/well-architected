@@ -1,7 +1,10 @@
 import { InputError } from "../../core/errors.js";
 import type { FileStore } from "../../core/files.js";
 import { tokenize } from "../../core/text.js";
-import type { AssetLocator } from "../../runtime/assets.js";
+export interface SkillAssetLocator {
+  skillIndexPath(): string;
+  skillFile(indexPath: string): string;
+}
 
 /** A deterministic check a skill ships: a Python script with a documented contract. */
 export interface SkillCheck {
@@ -61,7 +64,7 @@ export class BundledSkillRepository implements SkillRepository {
 
   constructor(
     private readonly files: FileStore,
-    private readonly assets: AssetLocator,
+    private readonly assets: SkillAssetLocator,
   ) {}
 
   async load(): Promise<SkillCatalog> {

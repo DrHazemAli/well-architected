@@ -7,7 +7,7 @@ import { waStateDir } from "../../core/environment.js";
 import { InputError } from "../../core/errors.js";
 import type { FileStore } from "../../core/files.js";
 import { excerpt, truncateBytes } from "../../core/text.js";
-import type { GitRepository } from "../../infrastructure/git/GitCliRepository.js";
+import type { GitRepository } from "../../domain/git.js";
 import { DirectoryLock } from "./DirectoryLock.js";
 import type {
   AddMemoryInput,

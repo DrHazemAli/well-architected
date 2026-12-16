@@ -3,8 +3,8 @@ import { join, resolve } from "node:path";
 import { InputError } from "../core/errors.js";
 import { parseOptions, type FlagSpec } from "../core/options.js";
 import type { SkillRepository } from "../domain/skills/index.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
-import type { ProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
+import type { GitRepository } from "../domain/git.js";
+import type { ProcessRunner } from "../domain/process.js";
 import { pythonCommand, resolveCheck } from "./check.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
@@ -145,7 +145,7 @@ export class LeaksScanCommand implements Command {
         command: python,
         args: [check.localPath, ...toolArgs],
         cwd: execution.cwd,
-        env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
+        envOverrides: { PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
         signal: execution.signal,
         onStdout: (chunk) => execution.output.write(chunk),
         onStderr: (chunk) => execution.output.stderr.write(chunk),

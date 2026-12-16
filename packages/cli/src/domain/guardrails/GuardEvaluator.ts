@@ -1,7 +1,7 @@
 import { UsageError } from "../../core/errors.js";
 import { redactText } from "../../core/text.js";
 import type { FileStore } from "../../core/files.js";
-import type { GitRepository } from "../../infrastructure/git/GitCliRepository.js";
+import type { GitRepository } from "../../domain/git.js";
 import type { ModelProvider } from "../model.js";
 import {
   PlanPinService,

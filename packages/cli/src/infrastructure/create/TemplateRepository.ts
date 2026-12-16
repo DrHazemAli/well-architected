@@ -2,7 +2,7 @@ import { InputError } from "../../core/errors.js";
 import type { FileStore } from "../../core/files.js";
 import { isSafeRelativePath } from "../../domain/create/templates.js";
 import type { TemplateSource } from "../../domain/create/types.js";
-import type { AssetLocator } from "../../runtime/assets.js";
+import type { AssetLocator } from "../assets/AssetLocator.js";
 
 const IGNORED = new Set([".DS_Store", "__pycache__"]);
 

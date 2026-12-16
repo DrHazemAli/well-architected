@@ -12,3 +12,19 @@ export class SystemClock implements Clock {
     return Date.now();
   }
 }
+
+export interface ScheduledTask {
+  cancel(): void;
+}
+
+export interface Scheduler {
+  schedule(delayMs: number, callback: () => void): ScheduledTask;
+}
+
+export class SystemScheduler implements Scheduler {
+  schedule(delayMs: number, callback: () => void): ScheduledTask {
+    const timer = setTimeout(callback, delayMs);
+    timer.unref();
+    return { cancel: () => clearTimeout(timer) };
+  }
+}

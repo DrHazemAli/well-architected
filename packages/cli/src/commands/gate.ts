@@ -18,8 +18,8 @@ import {
   type GateMode,
 } from "../domain/gate/index.js";
 import type { SkillRepository } from "../domain/skills/index.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
-import type { ProcessRunner } from "../infrastructure/process/NodeProcessRunner.js";
+import type { GitRepository } from "../domain/git.js";
+import type { ProcessRunner } from "../domain/process.js";
 import { pythonCommand, resolveCheck } from "./check.js";
 import type { Command, CommandExecution } from "./types.js";
 import { JSON_FLAG } from "./types.js";
@@ -220,7 +220,7 @@ export class GateCheckCommand implements Command {
           command: python,
           args: [check.localPath, ...toolArgs],
           cwd: repo,
-          env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
+          envOverrides: { PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
           signal: execution.signal,
           timeoutMs: selected.check.timeoutMs ?? CHECK_TIMEOUT_MS,
         });
@@ -268,7 +268,7 @@ export class GateCheckCommand implements Command {
           command,
           args,
           cwd: repo,
-          env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
+          envOverrides: { PYTHONDONTWRITEBYTECODE: "1", PYTHONIOENCODING: "utf-8" },
           signal: execution.signal,
           timeoutMs: entry.timeoutMs ?? SMOKE_TIMEOUT_MS,
         });

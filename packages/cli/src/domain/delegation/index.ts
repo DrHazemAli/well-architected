@@ -2,7 +2,8 @@ import { redactText, truncateBytes } from "../../core/text.js";
 import type { Clock } from "../../core/clock.js";
 import { CheckFailure, InputError } from "../../core/errors.js";
 import type { FileStore } from "../../core/files.js";
-import type { ProcessResult, ProcessRunner } from "../../infrastructure/process/NodeProcessRunner.js";
+import type { ProcessResult } from "../process.js";
+import type { CodingAgentRunner } from "./runner.js";
 import {
   HandoffCapturer,
   renderHandoffMarkdown,
@@ -71,7 +72,7 @@ export function detectQuotaLimit(output: string): boolean {
 
 export class Delegator {
   constructor(
-    private readonly runner: ProcessRunner,
+    private readonly runner: CodingAgentRunner,
     private readonly files: FileStore,
     private readonly capturer: HandoffCapturer,
     private readonly recovery: RecoverySink,
@@ -155,14 +156,11 @@ export class Delegator {
     task: string,
     options: DelegateOptions,
   ): Promise<ProcessResult> {
-    const args = agent === "codex"
-      ? ["exec", "--sandbox", options.write ? "workspace-write" : "read-only", task]
-      : ["-p", "--output-format", "text", "--permission-mode", options.write ? "acceptEdits" : "plan", task];
-
     const result = await this.runner.run({
-      command: agent,
-      args,
-      cwd: repo,
+      agent,
+      repo,
+      task,
+      write: options.write,
       ...(options.signal === undefined ? {} : { signal: options.signal }),
       ...(options.onStdout === undefined ? {} : { onStdout: options.onStdout }),
       ...(options.onStderr === undefined ? {} : { onStderr: options.onStderr }),

@@ -1,11 +1,9 @@
 import type { Readable } from "node:stream";
 
 import { InputError } from "../../core/errors.js";
+import type { InputReader } from "../../core/input.js";
 
-export interface InputReader {
-  readAll(signal?: AbortSignal): Promise<string>;
-  readonly isTTY: boolean;
-}
+export type { InputReader } from "../../core/input.js";
 
 /** Reads standard input once. Hooks and pipes always terminate; an interactive TTY does not. */
 export class NodeInputReader implements InputReader {

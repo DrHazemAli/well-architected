@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { InputError, UsageError } from "../core/errors.js";
 import { parseOptions, type FlagSpec } from "../core/options.js";
 import { redactText } from "../core/text.js";
-import type { GitRepository } from "../infrastructure/git/GitCliRepository.js";
-import type { ModelProviderFactory } from "../infrastructure/providers/ModelProviderFactory.js";
+import type { GitRepository } from "../domain/git.js";
+import type { ModelProviderRegistry } from "../domain/model.js";
 import type { MemorySearchHit } from "../domain/memory/types.js";
 import { MEMORY_KINDS, isMemoryKind } from "../domain/memory/types.js";
 import {
@@ -14,7 +14,7 @@ import {
 import { rerankMemory } from "../domain/memory/semantic.js";
 import { isRecord } from "./support.js";
 import type { Command, CommandExecution } from "./types.js";
-import { JSON_FLAG, PROVIDER_FLAGS, providerSelection } from "./types.js";
+import { JSON_FLAG, PROVIDER_FLAGS, resolveProviderSelection } from "./types.js";
 
 export class MemoryInitCommand implements Command {
   readonly path = ["memory", "init"] as const;
@@ -113,7 +113,7 @@ export class MemorySearchCommand implements Command {
 
   constructor(
     private readonly memory: MemoryService,
-    private readonly providers: ModelProviderFactory,
+    private readonly providers: ModelProviderRegistry,
   ) {}
 
   async run(argv: readonly string[], execution: CommandExecution): Promise<number> {
@@ -132,7 +132,7 @@ export class MemorySearchCommand implements Command {
     let candidateCount = hits.length;
 
     if (options.boolean("semantic") && hits.length > 0) {
-      const selection = providerSelection(options, execution.env);
+      const selection = await resolveProviderSelection(options, execution);
       if (selection === undefined) {
         fallbackReason = "No model provider selected; used lexical search";
       } else {
@@ -236,7 +236,7 @@ export class MemoryPromptHookCommand implements Command {
 
   constructor(
     private readonly memory: MemoryService,
-    private readonly providers: ModelProviderFactory,
+    private readonly providers: ModelProviderRegistry,
   ) {}
 
   async run(argv: readonly string[], execution: CommandExecution): Promise<number> {
@@ -263,7 +263,7 @@ export class MemoryPromptHookCommand implements Command {
       }
 
       if (options.boolean("semantic") && hits.length > 0) {
-        const selection = providerSelection(options, execution.env);
+        const selection = await resolveProviderSelection(options, execution, "provider", repo);
         if (selection !== undefined) {
           try {
             const provider = this.providers.create(selection);
