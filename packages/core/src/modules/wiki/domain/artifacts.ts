@@ -1,8 +1,10 @@
 import type { CallRelationship, WikiNode, WikiSourceFile } from "./types.js";
 import type { ArtifactIndex, ArtifactOptions } from "./types.js";
+import { truncateBytes, utf8ByteLength } from "../../../kernel/text.js";
 import { linesOf, makeNode } from "./analyzers/common.js";
 import { commonDirectory, componentFiles, fileTokenCounts, getModuleTokenCount, nearestModule } from "./graph.js";
 import { collectModuleTreeNames, resolveUniqueName } from "./naming.js";
+import { CODE_EXTENSIONS } from "./language.js";
 
 export const ARTIFACT_TYPE = "artifact";
 export const CLASS_PRIORITY = ["manifest", "build", "container", "ci", "packaging", "test_infra", "schema", "config", "script", "prose"] as const;
@@ -39,7 +41,7 @@ const LOCKFILES = new Set([
 ]);
 const DROP_SEGMENTS = new Set(["docs", "doc", "node_modules", "vendor", "third_party", "dist", ".git", "fixtures", "fixture", "testdata", "test_data", "__snapshots__"]);
 const PROSE_EXTS = new Set([".md", ".mdx", ".rst", ".txt"]);
-const SOURCE_EXTS = new Set([".py", ".js", ".ts", ".java", ".rb", ".go", ".rs", ".c", ".cpp", ".cs", ".php", ".kt", ".scala", ".sc", ".zig", ".lean", ".vue"]);
+const SOURCE_EXTS = new Set(Object.keys(CODE_EXTENSIONS));
 
 export function artifactFileNodeId(relativePath: string): string {
   return `${relativePath}::${relativePath.split("/").pop() ?? relativePath}`;
@@ -474,6 +476,7 @@ export function analyzeArtifacts(
   }
   let tokensUsed = 0;
   const loadedIds = new Set<string>();
+  const createdNodeIds = new Set<string>();
   const loadedArtifactPaths = new Set<string>();
   const unitsByPath = new Map<string, Map<string, WikiNode>>();
   const loadedFiles: WikiSourceFile[] = [];
@@ -485,10 +488,10 @@ export function analyzeArtifacts(
     const classFiles: ArtifactIndex["classes"][string]["files"] = [];
     if (selected.length === 0 && omitted.length === 0) continue;
     for (const file of selected) {
-      const bytes = new TextEncoder().encode(file.content);
-      const truncated = bytes.length > options.per_file_bytes;
+      const totalBytes = utf8ByteLength(file.content);
+      const truncated = totalBytes > options.per_file_bytes;
       const shown = truncated
-        ? new TextDecoder().decode(bytes.subarray(0, options.per_file_bytes)) + TRUNCATION_MARKER.replaceAll("{shown}", String(options.per_file_bytes)).replaceAll("{total}", String(bytes.length))
+        ? truncateBytes(file.content, options.per_file_bytes).text + TRUNCATION_MARKER.replaceAll("{shown}", String(options.per_file_bytes)).replaceAll("{total}", String(totalBytes))
         : file.content;
       const tokens = Math.ceil(shown.length / 4);
       if (tokensUsed + tokens > options.token_budget) {
@@ -511,6 +514,7 @@ export function analyzeArtifacts(
       });
       fileNode.source_code = shown;
       nodes.push(fileNode);
+      createdNodeIds.add(fileNode.id);
       loadedIds.add(fileNode.id);
       loadedArtifactPaths.add(file.relative_path);
       loadedFiles.push({ ...file, content: shown });
@@ -518,7 +522,7 @@ export function analyzeArtifacts(
       const units = prioritizeUnits(detectUnits(file.relative_path, shown, cls), options.per_file_units);
       for (const unit of units) {
         const unitId = `${file.relative_path}::${unit.name}`;
-        if (codeIds.has(unitId) || unitMap.has(unit.name) || nodeIdsHas(nodes, unitId)) continue;
+        if (codeIds.has(unitId) || unitMap.has(unit.name) || createdNodeIds.has(unitId)) continue;
         const unitNode = makeNode({
           relativePath: file.relative_path,
           name: unit.name,
@@ -536,12 +540,13 @@ export function analyzeArtifacts(
         unitNode.source_code = unit.text;
         unitMap.set(unit.name, unitNode);
         nodes.push(unitNode);
+        createdNodeIds.add(unitId);
         loadedIds.add(unitId);
       }
       unitsByPath.set(file.relative_path, unitMap);
       classFiles.push({
         path: file.relative_path,
-        bytes: bytes.length,
+        bytes: totalBytes,
         truncated,
         loaded: true,
         units: [...unitMap.keys()].sort(),
@@ -807,9 +812,6 @@ export function analyzeArtifacts(
   return { nodes, relationships, index };
 }
 
-function nodeIdsHas(nodes: readonly WikiNode[], id: string): boolean {
-  return nodes.some((node) => node.id === id);
-}
 
 export function buildArtifactIndex(components: readonly WikiNode[]): Record<string, unknown> {
   const classes: Record<string, Array<{ path: string; id: string; size: number; truncated: boolean; units: string[] }>> = {};
@@ -820,7 +822,7 @@ export function buildArtifactIndex(components: readonly WikiNode[]): Record<stri
     (classes[cls] ??= []).push({
       path: node.relative_path,
       id: node.id,
-      size: new TextEncoder().encode(node.source_code ?? "").length,
+      size: utf8ByteLength(node.source_code ?? ""),
       truncated: (node.source_code ?? "").includes("[truncated "),
       units,
     });
@@ -861,7 +863,7 @@ export function renderArtifactIndex(components: Readonly<Record<string, WikiNode
     const truncated = entries.filter((entry) => (entry.node.source_code ?? "").includes("[codewiki: truncated")).length;
     lines.push(`## ${cls} (${entries.length} files)${truncated ? ` [${truncated} truncated]` : ""}`);
     for (const entry of entries.slice(0, maxFilesPerClass)) {
-      let line = `- ${entry.path} (${humanSize(new TextEncoder().encode(entry.node.source_code ?? "").length)})`;
+      let line = `- ${entry.path} (${humanSize(utf8ByteLength(entry.node.source_code ?? ""))})`;
       if (entry.units.length > 0) {
         const label = UNIT_LABELS[cls] ?? "units";
         const shown = entry.units.slice(0, 8);

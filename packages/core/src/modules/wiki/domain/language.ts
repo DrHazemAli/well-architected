@@ -49,6 +49,44 @@ export function languageTag(language: string | null | undefined): string {
   return lookup(language)?.[1] ?? "en";
 }
 
+/** Authoritative mapping of source-file extensions to analyzer languages. */
+export const CODE_EXTENSIONS: Readonly<Record<string, string>> = Object.freeze({
+  ".py": "python", ".pyx": "python", ".js": "javascript", ".jsx": "javascript",
+  ".mjs": "javascript", ".cjs": "javascript", ".ts": "typescript", ".tsx": "typescript",
+  ".java": "java", ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp", ".c++": "cpp",
+  ".hpp": "cpp", ".hxx": "cpp", ".h++": "cpp", ".c": "c", ".h": "c",
+  ".rs": "rust", ".go": "go", ".php": "php", ".rb": "ruby", ".kt": "kotlin",
+  ".kts": "kotlin", ".scala": "scala", ".sc": "scala", ".dart": "dart",
+  ".cs": "csharp", ".zig": "zig", ".lean": "lean", ".vue": "vue",
+});
+
+const EXTRA_FENCE_EXTENSION_LANGUAGE: Readonly<Record<string, string>> = Object.freeze({
+  ".md": "markdown", ".sh": "bash", ".bash": "bash", ".json": "json",
+  ".yaml": "yaml", ".yml": "yaml", ".toml": "toml", ".ini": "ini", ".cfg": "ini",
+  ".conf": "text", ".mk": "makefile", ".gradle": "groovy", ".proto": "protobuf",
+  ".gn": "text", ".gni": "text", ".rake": "ruby", ".ps1": "powershell",
+  ".xml": "xml", ".html": "html", ".css": "css", ".phtml": "php", ".inc": "php",
+});
+
+const FENCE_FILENAME_LANGUAGE: Readonly<Record<string, string>> = Object.freeze({
+  Dockerfile: "dockerfile", Containerfile: "dockerfile", Makefile: "makefile",
+  GNUmakefile: "makefile", Jenkinsfile: "groovy", Rakefile: "ruby", Gemfile: "ruby",
+});
+
+/** Language tag for Markdown fenced code blocks, derived from the same extension authority. */
+export function fenceLanguage(path: string): string {
+  const base = path.replaceAll("\\", "/").split("/").pop() ?? path;
+  if (base in FENCE_FILENAME_LANGUAGE) return FENCE_FILENAME_LANGUAGE[base]!;
+  if (base.includes(".")) {
+    const ext = `.${base.slice(base.lastIndexOf(".") + 1).toLowerCase()}`;
+    if (ext in CODE_EXTENSIONS) return CODE_EXTENSIONS[ext]!;
+    if (ext in EXTRA_FENCE_EXTENSION_LANGUAGE) return EXTRA_FENCE_EXTENSION_LANGUAGE[ext]!;
+    const stem = base.split(".")[0]!;
+    if (stem in FENCE_FILENAME_LANGUAGE) return FENCE_FILENAME_LANGUAGE[stem]!;
+  }
+  return "text";
+}
+
 export const LANGUAGE_DIRECTIVE = `<OUTPUT_LANGUAGE>
 Write ALL documentation prose in {language}: page titles, headings, paragraphs, lists, table text, Mermaid node/edge labels and captions.
 Keep code, identifiers, file paths, CLI commands and API names exactly as they are.

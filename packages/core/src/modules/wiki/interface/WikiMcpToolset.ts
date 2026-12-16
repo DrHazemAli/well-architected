@@ -1,4 +1,5 @@
 import type { Clock } from "../../../kernel/clock.js";
+import { isRecord } from "../../../kernel/values.js";
 import type { FileStore } from "../../../kernel/files.js";
 import { joinPath, resolvePath, relativePosixPath, isAbsolutePath } from "../../../kernel/paths.js";
 import {
@@ -34,6 +35,8 @@ export interface WikiMcpOptions {
   version?: string;
 }
 
+const MAX_VALIDATED_IDS_IN_RESPONSE = 20;
+
 function str(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
@@ -64,8 +67,6 @@ export class WikiMcpToolset implements McpToolset {
             include_patterns: { anyOf: [{ type: "string" }, { type: "array", items: { type: "string" } }] },
             exclude_patterns: { anyOf: [{ type: "string" }, { type: "array", items: { type: "string" } }] },
             use_gitignore: { type: "boolean", default: true, description: "Respect .gitignore files when analyzing the repository" },
-            doc_type: { type: "string", enum: ["api", "architecture", "user-guide", "developer"] },
-            language: { type: "string" },
           },
           required: ["repo_path"],
           additionalProperties: false,
@@ -190,9 +191,10 @@ export class WikiMcpToolset implements McpToolset {
         case "close_session": return await this.closeSession(args);
         case "generate_docs": return await this.generateDocs(args, signal);
         case "get_module_tree": return await this.getModuleTree(args);
-        default: return jsonError(`Unknown tool: ${name}`);
+        default: throw new McpInvalidParamsError(`Unknown tool: ${name}`);
       }
     } catch (error) {
+      if (error instanceof McpInvalidParamsError) throw error;
       return jsonError(error instanceof Error ? error.message : String(error));
     }
   }
@@ -437,7 +439,7 @@ export class WikiMcpToolset implements McpToolset {
     const leafCandidates = new Set(session.leaf_nodes);
     const unmatched = [...assigned].filter((id) => !known.has(id)).sort();
     const leftover = [...leafCandidates].filter((id) => !assigned.has(id)).sort();
-    const limit = 20;
+    const limit = MAX_VALIDATED_IDS_IN_RESPONSE;
     return {
       full: {
         unmatched_ids: unmatched,
@@ -515,9 +517,7 @@ export class WikiMcpToolset implements McpToolset {
     if (!promptType || !PROMPT_TYPES.includes(promptType as typeof PROMPT_TYPES[number])) {
       throw new McpInvalidParamsError(`Unknown prompt_type. Available: ${PROMPT_TYPES.join(", ")}`);
     }
-    const variables = typeof args.variables === "object" && args.variables !== null && !Array.isArray(args.variables)
-      ? args.variables as Record<string, unknown>
-      : {};
+    const variables = isRecord(args.variables) ? args.variables : {};
     const moduleName = str(variables.module_name) ?? "MODULE_NAME";
     const modulePathRaw = variables.module_path;
     const modulePath = Array.isArray(modulePathRaw)
@@ -528,21 +528,31 @@ export class WikiMcpToolset implements McpToolset {
     let content = "";
     const customInstructions = str(variables.custom_instructions);
     if (promptType === "cluster") {
-      const components = typeof variables.components === "object" && variables.components !== null ? variables.components as Record<string, import("../domain/types.js").WikiNode> : {};
-      const ids = Array.isArray(variables.components) ? variables.components.map(String) : (Array.isArray(variables.core_component_ids) ? variables.core_component_ids.map(String) : Object.keys(components));
-      const tree = typeof variables.module_tree === "object" && variables.module_tree !== null ? variables.module_tree as import("../domain/types.js").ModuleTree : {};
+      const components = isRecord(variables.components)
+        ? variables.components as Record<string, import("../domain/types.js").WikiNode>
+        : {};
+      const ids = Array.isArray(variables.components)
+        ? variables.components.filter((id): id is string => typeof id === "string")
+        : Array.isArray(variables.core_component_ids)
+          ? variables.core_component_ids.filter((id): id is string => typeof id === "string")
+          : Object.keys(components);
+      const tree = isRecord(variables.module_tree) ? variables.module_tree as import("../domain/types.js").ModuleTree : {};
       content = formatClusterPrompt(ids, components, tree, str(variables.module_name));
     } else if (promptType === "system_complex") {
       content = formatSystemPrompt({ moduleName, modulePath, layout, customInstructions, complex: true });
     } else if (promptType === "system_leaf") {
       content = formatLeafSystemPrompt({ moduleName, modulePath, layout, customInstructions });
     } else if (promptType === "user") {
-      const components = typeof variables.components === "object" && variables.components !== null ? variables.components as Record<string, import("../domain/types.js").WikiNode> : {};
-      const tree = typeof variables.module_tree === "object" && variables.module_tree !== null ? variables.module_tree as import("../domain/types.js").ModuleTree : {};
+      const components = isRecord(variables.components)
+        ? variables.components as Record<string, import("../domain/types.js").WikiNode>
+        : {};
+      const tree = isRecord(variables.module_tree) ? variables.module_tree as import("../domain/types.js").ModuleTree : {};
       content = formatUserPrompt({
         moduleName,
         modulePath,
-        coreComponentIds: Array.isArray(variables.core_component_ids) ? variables.core_component_ids.map(String) : [],
+        coreComponentIds: Array.isArray(variables.core_component_ids)
+          ? variables.core_component_ids.filter((id): id is string => typeof id === "string")
+          : [],
         components,
         moduleTree: tree,
         layout,
@@ -551,9 +561,13 @@ export class WikiMcpToolset implements McpToolset {
         content = `Generate comprehensive documentation for the ${moduleName} module.\n\n<MODULE_TREE>\n${renderTreeOutline(tree, moduleName)}\n</MODULE_TREE>\n\n<CORE_COMPONENT_CODES>\n${variables.formatted_core_component_codes}\n</CORE_COMPONENT_CODES>\n\n${content.split("</CORE_COMPONENT_CODES>").pop()?.trim() ?? ""}`;
       }
     } else if (promptType === "overview_module" || promptType === "overview_repo") {
-      const children = typeof variables.children === "object" && variables.children !== null && !Array.isArray(variables.children)
-        ? variables.children as Record<string, string>
-        : typeof variables.child_docs === "object" && variables.child_docs !== null ? variables.child_docs as Record<string, string> : {};
+      const childSource = isRecord(variables.children)
+        ? variables.children
+        : isRecord(variables.child_docs) ? variables.child_docs : {};
+      const children: Record<string, string> = {};
+      for (const [name, value] of Object.entries(childSource)) {
+        if (typeof value === "string") children[name] = value;
+      }
       content = formatOverviewPrompt({
         moduleName: promptType === "overview_repo" ? (str(variables.repo_name) ?? "REPO_NAME") : moduleName,
         modulePath,
@@ -591,7 +605,13 @@ export class WikiMcpToolset implements McpToolset {
     const outputDir = str(args.output_dir);
     if (outputDir !== undefined) request.output = outputDir;
     const docType = str(args.doc_type);
-    if (docType !== undefined) request.doc_type = docType as import("../domain/types.js").WikiDocType;
+    if (docType !== undefined) {
+      const allowed: readonly import("../domain/types.js").WikiDocType[] = ["api", "architecture", "user-guide", "developer"];
+      if (!allowed.includes(docType as import("../domain/types.js").WikiDocType)) {
+        throw new McpInvalidParamsError(`doc_type must be one of ${allowed.join(", ")}`);
+      }
+      request.doc_type = docType as import("../domain/types.js").WikiDocType;
+    }
     const language = str(args.language);
     if (language !== undefined) request.language = language;
     const parsePatterns = (value: unknown): string[] | undefined => {

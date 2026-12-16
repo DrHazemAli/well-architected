@@ -587,9 +587,12 @@ export async function buildWikiGraph(
     for (const node of Object.values(components)) node.depends_on.sort();
   }
   // File entries for symbol-free source files.
+  const codeFilePaths = new Set<string>();
+  for (const node of Object.values(components)) {
+    if (node.component_type !== "artifact") codeFilePaths.add(node.relative_path);
+  }
   for (const file of collected.files) {
-    const hasCode = Object.values(components).some((node) => node.relative_path === file.relative_path && node.component_type !== "artifact");
-    if (hasCode) continue;
+    if (codeFilePaths.has(file.relative_path)) continue;
     const lines = file.content.split(/\r?\n/);
     const id = `${file.relative_path}::__file__`;
     components[id] = {

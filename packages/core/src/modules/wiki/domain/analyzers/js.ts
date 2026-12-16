@@ -896,8 +896,9 @@ export function analyzeJavaScriptFile(relativePath: string, text: string, langua
   // Resolve member calls within classes and calls to class methods.
   const finalized: CallRelationship[] = [];
   const nodeIdByLogicalName = new Map(nodes.map((node) => [node.name, node.id]));
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
   for (const rel of relationships) {
-    const caller = nodes.find((node) => node.id === rel.caller);
+    const caller = nodeById.get(rel.caller);
     let callee = rel.callee;
     let isResolved = rel.is_resolved;
     if (caller?.class_name) {

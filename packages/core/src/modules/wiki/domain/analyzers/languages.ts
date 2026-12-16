@@ -26,16 +26,9 @@ import { analyzePhpFile } from "./php.js";
 
 export type { AnalyzedFile, WikiImport } from "./analyzerTypes.js";
 import type { AnalyzedFile, WikiImport } from "./analyzerTypes.js";
+import { CODE_EXTENSIONS } from "../language.js";
 
-export const CODE_EXTENSIONS: Record<string, string> = {
-  ".py": "python", ".pyx": "python", ".js": "javascript", ".jsx": "javascript",
-  ".mjs": "javascript", ".cjs": "javascript", ".ts": "typescript", ".tsx": "typescript",
-  ".java": "java", ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp", ".c++": "cpp",
-  ".hpp": "cpp", ".hxx": "cpp", ".h++": "cpp", ".c": "c", ".h": "c",
-  ".rs": "rust", ".go": "go", ".php": "php", ".rb": "ruby", ".kt": "kotlin",
-  ".kts": "kotlin", ".scala": "scala", ".sc": "scala", ".dart": "dart",
-  ".cs": "csharp", ".zig": "zig", ".lean": "lean", ".vue": "vue",
-};
+const CODE_EXTENSION_KEYS = Object.keys(CODE_EXTENSIONS);
 
 export const PACK_GRAMMARS = ["dart", "go", "javascript", "lean", "typescript", "vue", "zig"] as const;
 
@@ -482,23 +475,29 @@ export function analyzeSourceFiles(
   const goResolution = resolveGoGlobally(analyzed, byId, allNodes, projectFiles.length > 0 ? projectFiles : files);
   const dartResolution = resolveDartGlobally(analyzed, byId, allNodes, projectFiles.length > 0 ? projectFiles : files);
   const leanResolution = resolveLeanGlobally(analyzed, allNodes, projectFiles.length > 0 ? projectFiles : files);
+  const appendNode = (map: Map<string, WikiNode[]>, key: string, node: WikiNode): void => {
+    const list = map.get(key);
+    if (list) list.push(node);
+    else map.set(key, [node]);
+  };
   const byName = new Map<string, WikiNode[]>();
   const byFileAndName = new Map<string, WikiNode[]>();
   const byDirAndName = new Map<string, WikiNode[]>();
   for (const node of allNodes) {
-    for (const key of [node.name, node.name.split(".").pop() ?? node.name, node.qualified_name ?? node.name]) {
+    for (const key of new Set([node.name, node.name.split(".").pop() ?? node.name, node.qualified_name ?? node.name])) {
       if (key === "") continue;
-      const list = byName.get(key) ?? [];
-      list.push(node);
-      byName.set(key, list);
+      appendNode(byName, key, node);
     }
     const fileKey = `${node.relative_path}\u0000${node.name}`;
-    byFileAndName.set(fileKey, [...(byFileAndName.get(fileKey) ?? []), node]);
+    appendNode(byFileAndName, fileKey, node);
     const dir = node.relative_path.includes("/") ? node.relative_path.slice(0, node.relative_path.lastIndexOf("/")) : "";
     const dirKey = `${dir}\u0000${node.name.split(".").pop()}`;
-    byDirAndName.set(dirKey, [...(byDirAndName.get(dirKey) ?? []), node]);
+    appendNode(byDirAndName, dirKey, node);
   }
+  const importResolution = new Map<string, string | undefined>();
   const resolveImportFile = (fromFile: string, source: string): string | undefined => {
+    const cacheKey = `${fromFile}\u0000${source}`;
+    if (importResolution.has(cacheKey)) return importResolution.get(cacheKey);
     let candidate = source;
     if (candidate.startsWith("@/")) candidate = `src/${candidate.slice(2)}`;
     else if (candidate.startsWith(".")) {
@@ -518,11 +517,13 @@ export function analyzeSourceFiles(
     const candidates = [
       candidate,
       ...(strippedJs !== candidate ? [strippedJs, `${strippedJs}.ts`, `${strippedJs}.tsx`] : []),
-      ...Object.keys(CODE_EXTENSIONS).map((ext) => `${candidate}${ext}`),
-      ...Object.keys(CODE_EXTENSIONS).map((ext) => `${candidate}/index${ext}`),
-      ...Object.keys(CODE_EXTENSIONS).map((ext) => `${candidate}/__init__${ext}`),
+      ...CODE_EXTENSION_KEYS.map((ext) => `${candidate}${ext}`),
+      ...CODE_EXTENSION_KEYS.map((ext) => `${candidate}/index${ext}`),
+      ...CODE_EXTENSION_KEYS.map((ext) => `${candidate}/__init__${ext}`),
     ];
-    return candidates.find((path) => byFile.has(path));
+    const found = candidates.find((path) => byFile.has(path));
+    importResolution.set(cacheKey, found);
+    return found;
   };
   const importTargets = new Map<string, Map<string, WikiNode>>();
   for (const unit of analyzed) {

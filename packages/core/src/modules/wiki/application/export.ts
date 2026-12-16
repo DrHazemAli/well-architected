@@ -347,7 +347,7 @@ export async function generateTechDocs(
   await copyAssets("");
   const navTitleMap = navTitles(titles);
   const nav: unknown[] = [];
-  if ("overview" in outPages) nav.push({ [navTitleMap.overview ?? "Overview"]: INDEX_FILENAME });
+  if (OVERVIEW_STEM in outPages) nav.push({ [navTitleMap.overview ?? "Overview"]: INDEX_FILENAME });
   nav.push(...buildNav(tree, outPages, navTitleMap));
   const inNav = navPages(nav);
   for (const [stem, rel] of Object.entries(outPages).sort()) {

@@ -91,8 +91,9 @@ export function topologicalSort(graph: ReadonlyMap<string, Set<string>>): string
   }
   const queue = [...acyclic.keys()].filter((node) => (remainingDeps.get(node) ?? 0) === 0).sort();
   const result: string[] = [];
-  while (queue.length > 0) {
-    const node = queue.shift()!;
+  let head = 0;
+  while (head < queue.length) {
+    const node = queue[head++]!;
     result.push(node);
     for (const dependent of [...(dependents.get(node) ?? [])].sort()) {
       const left = (remainingDeps.get(dependent) ?? 0) - 1;
@@ -101,7 +102,8 @@ export function topologicalSort(graph: ReadonlyMap<string, Set<string>>): string
     }
   }
   if (result.length !== acyclic.size) {
-    for (const node of [...acyclic.keys()].sort()) if (!result.includes(node)) result.push(node);
+    const emitted = new Set(result);
+    for (const node of [...acyclic.keys()].sort()) if (!emitted.has(node)) result.push(node);
   }
   return result;
 }

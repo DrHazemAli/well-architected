@@ -1,4 +1,5 @@
 import { MERMAID_GUIDELINES } from "./mermaid.js";
+import { fenceLanguage } from "./language.js";
 import { docRelpaths, moduleDocFile, relativeLink } from "./layout.js";
 import { renderArtifactIndex } from "./artifacts.js";
 import type { ModuleTree, WikiLayout, WikiNode } from "./types.js";
@@ -33,33 +34,6 @@ export const PROMPT_DESCRIPTIONS: Record<string, { description: string; usage_hi
 };
 
 export const MAX_USER_PROMPT_CHARS = 900_000;
-
-const EXTENSION_TO_LANGUAGE: Record<string, string> = {
-  ".py": "python", ".md": "markdown", ".sh": "bash", ".bash": "bash", ".json": "json",
-  ".yaml": "yaml", ".yml": "yaml", ".toml": "toml", ".ini": "ini", ".cfg": "ini",
-  ".conf": "text", ".mk": "makefile", ".gradle": "groovy", ".proto": "protobuf", ".gn": "text",
-  ".gni": "text", ".rake": "ruby", ".ps1": "powershell", ".xml": "xml", ".html": "html",
-  ".css": "css", ".java": "java", ".js": "javascript", ".ts": "typescript", ".cpp": "cpp",
-  ".c": "c", ".h": "c", ".hpp": "cpp", ".tsx": "typescript", ".cc": "cpp", ".cxx": "cpp",
-  ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".cs": "csharp",
-  ".kt": "kotlin", ".kts": "kotlin", ".scala": "scala", ".sc": "scala", ".rs": "rust",
-  ".dart": "dart", ".go": "go", ".zig": "zig", ".lean": "lean", ".vue": "vue",
-  ".php": "php", ".phtml": "php", ".inc": "php", ".rb": "ruby",
-  Dockerfile: "dockerfile", Containerfile: "dockerfile", Makefile: "makefile",
-  GNUmakefile: "makefile", Jenkinsfile: "groovy", Rakefile: "ruby", Gemfile: "ruby",
-};
-
-export function fenceLanguage(path: string): string {
-  const base = path.replaceAll("\\", "/").split("/").pop() ?? path;
-  if (base in EXTENSION_TO_LANGUAGE) return EXTENSION_TO_LANGUAGE[base]!;
-  if (base.includes(".")) {
-    const ext = `.${base.slice(base.lastIndexOf(".") + 1).toLowerCase()}`;
-    if (ext in EXTENSION_TO_LANGUAGE) return EXTENSION_TO_LANGUAGE[ext]!;
-    const stem = base.split(".")[0]!;
-    if (stem in EXTENSION_TO_LANGUAGE) return EXTENSION_TO_LANGUAGE[stem]!;
-  }
-  return "text";
-}
 
 function layoutFields(moduleName: string, modulePath: readonly string[], layout: WikiLayout): Record<string, string> {
   const docFile = moduleDocFile(moduleName, modulePath, layout);

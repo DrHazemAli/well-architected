@@ -1,3 +1,4 @@
+import { DEFAULT_UPDATE_RUNG } from "../domain/types.js";
 import { InputError } from "../../../kernel/errors.js";
 import type { Clock } from "../../../kernel/clock.js";
 import type { FileStore } from "../../../kernel/files.js";
@@ -22,9 +23,9 @@ import type {
 } from "../domain/types.js";
 import { diffChangedIds, diffCounts, diffGraphs } from "../domain/diff.js";
 import { commonPath, copyTree, iterTreePaths, moduleAt, validateModuleFileCoverage } from "../domain/graph.js";
-import { docRelpaths, moduleDocRelpath, normalizeLayout, rewritePageLinks } from "../domain/layout.js";
-import { formatLanguageDirective, normalizeLanguage } from "../domain/language.js";
-import { parseWikiSettings, type WikiSettings } from "./config.js";
+import { docRelpaths, moduleDocRelpath, normalizeLayout, OVERVIEW_FILENAME, OVERVIEW_STEM, rewritePageLinks } from "../domain/layout.js";
+import { formatLanguageDirective, normalizeLanguage, resolveUpdateLanguage } from "../domain/language.js";
+import { DEFAULT_WIKI_OUTPUT_DIR, WIKI_DEFAULTS, parseWikiSettings, type WikiSettings } from "./config.js";
 import { dedupeModuleTreeNames } from "../domain/naming.js";
 import { buildWikiGraph, type BuiltGraph } from "./repository.js";
 import { clusterModules, deleteClusteringBatchCache, ensureArtifactModuleWithOptions, superGroupModules } from "./clustering.js";
@@ -47,8 +48,9 @@ import {
   saveGraph,
   snapshotOldGraph,
 } from "./graphStore.js";
-import { defaultUpdateOptions, runIncrementalUpdate } from "./updater.js";
+import { runIncrementalUpdate, updateOptionsFromRung } from "./updater.js";
 import { buildReferenceIndex } from "./generation.js";
+import { isWikiWorkspacePath } from "./sessions.js";
 
 export interface WikiGenerateRequest extends Partial<WikiOptions> {
   cwd?: string;
@@ -122,7 +124,7 @@ export class WikiService {
   }
 
   private resolveOptions(request: WikiGenerateRequest, config: WikiSettings, repoRoot: string): WikiOptions {
-    const outputRaw = request.output ?? request.output_dir ?? config.output_dir ?? ".well-architected/wiki";
+    const outputRaw = request.output ?? request.output_dir ?? config.output_dir ?? DEFAULT_WIKI_OUTPUT_DIR;
     const cwd = request.cwd ?? this.deps.env.cwd();
     const outputDir = isAbsolutePath(outputRaw) ? resolvePath(outputRaw) : resolvePath(cwd, outputRaw);
     const include = request.include ?? config.include;
@@ -143,17 +145,17 @@ export class WikiService {
       ...(language === null ? {} : { language }),
       use_gitignore: request.use_gitignore ?? config.use_gitignore ?? true,
       artifacts_enabled: request.artifacts_enabled ?? config.artifacts ?? true,
-      artifact_token_budget: request.artifact_token_budget ?? config.artifact_token_budget ?? 200_000,
+      artifact_token_budget: request.artifact_token_budget ?? config.artifact_token_budget ?? WIKI_DEFAULTS.artifactTokenBudget,
       with_prose: request.with_prose ?? config.with_prose ?? false,
       ...(request.artifact_exclude !== undefined ? { artifact_exclude: request.artifact_exclude } : {}),
       layout,
-      max_tokens: request.max_tokens ?? config.max_tokens ?? 32768,
-      min_token_per_module: request.min_token_per_module ?? config.min_token_per_module ?? 1000,
-      max_token_per_module: request.max_token_per_module ?? config.max_token_per_module ?? 36369,
-      max_token_per_leaf_module: request.max_token_per_leaf_module ?? config.max_token_per_leaf_module ?? 8000,
-      max_depth: request.max_depth ?? config.max_depth ?? 2,
-      request_limit: request.request_limit ?? config.request_limit ?? 100,
-      agent_retries: request.agent_retries ?? config.agent_retries ?? 3,
+      max_tokens: request.max_tokens ?? config.max_tokens ?? WIKI_DEFAULTS.maxTokens,
+      min_token_per_module: request.min_token_per_module ?? config.min_token_per_module ?? WIKI_DEFAULTS.minTokenPerModule,
+      max_token_per_module: request.max_token_per_module ?? config.max_token_per_module ?? WIKI_DEFAULTS.maxTokenPerModule,
+      max_token_per_leaf_module: request.max_token_per_leaf_module ?? config.max_token_per_leaf_module ?? WIKI_DEFAULTS.maxTokenPerLeafModule,
+      max_depth: request.max_depth ?? config.max_depth ?? WIKI_DEFAULTS.maxDepth,
+      request_limit: request.request_limit ?? config.request_limit ?? WIKI_DEFAULTS.requestLimit,
+      agent_retries: request.agent_retries ?? config.agent_retries ?? WIKI_DEFAULTS.agentRetries,
       prompt_caching: request.prompt_caching ?? true,
       update: request.update ?? (request.compareTo !== undefined),
       ...(request.update_options === undefined ? {} : { update_options: request.update_options }),
@@ -163,9 +165,7 @@ export class WikiService {
 
   private updateOptions(options: WikiOptions, request: WikiGenerateRequest): UpdateOptions {
     if (options.update_options) return options.update_options;
-    const base = defaultUpdateOptions(request.updateRung ?? "3");
-    return {
-      ...base,
+    const overrides: Partial<UpdateOptions> = {
       ...(request.tauRen === undefined ? {} : { tau_ren: request.tauRen }),
       ...(request.tauNb === undefined ? {} : { tau_nb: request.tauNb }),
       ...(request.tauGrow === undefined ? {} : { tau_grow: request.tauGrow }),
@@ -175,6 +175,11 @@ export class WikiService {
       ...(request.maxDiffTokens === undefined ? {} : { max_diff_tokens: request.maxDiffTokens }),
       ...(request.useOwnershipClosure === undefined ? {} : { use_ownership_closure: request.useOwnershipClosure }),
     };
+    try {
+      return updateOptionsFromRung(request.updateRung ?? DEFAULT_UPDATE_RUNG, overrides);
+    } catch (error) {
+      throw new InputError("wiki-update-rung", error instanceof Error ? error.message : String(error));
+    }
   }
 
   private async makeLlm(options: WikiOptions, overrides: ModelOverrides | undefined, repoRoot: string): Promise<WikiLlm | undefined> {
@@ -361,7 +366,7 @@ export class WikiService {
               else if (path === subpath) return null;
               // `git status` paths may already be relative to repoRoot.
             }
-            if (path.startsWith(".codewiki/")) return null;
+            if (isWikiWorkspacePath(path)) return null;
             if (outputRel !== "" && (path === outputRel || path.startsWith(`${outputRel}/`))) return null;
             return path;
           };
@@ -397,7 +402,7 @@ export class WikiService {
       }
     }
     const changedFiles = [...changed].filter((path) => {
-      if (path === "" || path.startsWith(".codewiki/")) return false;
+      if (path === "" || isWikiWorkspacePath(path)) return false;
       if (outputRel !== "" && (path === outputRel || path.startsWith(`${outputRel}/`))) return false;
       return true;
     }).sort();
@@ -406,17 +411,57 @@ export class WikiService {
     }
     const affected = new Set<string>();
     const cascade = new Set<string>();
+    const changedSet = new Set(changedFiles);
+    const changedAncestors = new Set<string>();
+    const changedSuffixes = new Set<string>();
+    for (const changedFile of changedFiles) {
+      let prefix = changedFile;
+      for (;;) {
+        changedAncestors.add(prefix);
+        const slash = prefix.lastIndexOf("/");
+        if (slash < 0) break;
+        prefix = prefix.slice(0, slash);
+      }
+      let slashIndex = changedFile.indexOf("/");
+      while (slashIndex >= 0) {
+        changedSuffixes.add(changedFile.slice(slashIndex + 1));
+        slashIndex = changedFile.indexOf("/", slashIndex + 1);
+      }
+    }
+    const changedFileCache = new Map<string, boolean>();
+    const fileMatchesChanged = (file: string): boolean => {
+      if (file === "") return false;
+      const cached = changedFileCache.get(file);
+      if (cached !== undefined) return cached;
+      let matched = changedSet.has(file) || changedAncestors.has(file) || changedSuffixes.has(file);
+      if (!matched) {
+        let slashIndex = file.indexOf("/");
+        while (slashIndex >= 0) {
+          const suffix = file.slice(slashIndex + 1);
+          if (changedSet.has(suffix)) { matched = true; break; }
+          slashIndex = file.indexOf("/", slashIndex + 1);
+        }
+      }
+      if (!matched) {
+        let prefix = file;
+        for (;;) {
+          if (changedSet.has(prefix)) { matched = true; break; }
+          const slash = prefix.lastIndexOf("/");
+          if (slash < 0) break;
+          prefix = prefix.slice(0, slash);
+        }
+      }
+      changedFileCache.set(file, matched);
+      return matched;
+    };
     for (const entry of iterTreePaths(tree)) {
       const message = entry.info.components ?? [];
-      if (message.some((id) => {
-        const file = graph.components[id]?.relative_path ?? id.split("::")[0] ?? "";
-        return changedFiles.some((cf) => cf === file || cf.endsWith(`/${file}`) || file.endsWith(`/${cf}`) || cf.startsWith(`${file}/`) || file.startsWith(`${cf}/`));
-      })) {
+      if (message.some((id) => fileMatchesChanged(graph.components[id]?.relative_path ?? id.split("::")[0] ?? ""))) {
         affected.add(entry.path[entry.path.length - 1]!);
         for (let i = 1; i < entry.path.length; i += 1) cascade.add(entry.path[i - 1]!);
       }
     }
-    if (affected.size > 0) cascade.add("overview");
+    if (affected.size > 0) cascade.add(OVERVIEW_STEM);
     const affectedSorted = [...affected].sort();
     const cascadeSorted = [...cascade].sort();
     return {
@@ -453,23 +498,16 @@ export class WikiService {
       const oldInfo = oldMeta && typeof oldMeta.generation_info === "object" && oldMeta.generation_info !== null
         ? oldMeta.generation_info as Record<string, unknown>
         : null;
-      let storedKnown = false;
-      let storedLanguage: string | null = null;
-      if (oldInfo && Object.hasOwn(oldInfo, "language")) {
-        storedKnown = true;
-        storedLanguage = normalizeLanguage(typeof oldInfo.language === "string" ? oldInfo.language : null);
-      }
+      const storedKnown = Boolean(oldInfo && Object.hasOwn(oldInfo, "language"));
+      const storedLanguage = storedKnown
+        ? normalizeLanguage(typeof oldInfo?.language === "string" ? oldInfo.language : null)
+        : null;
       const requestedRaw = request.language ?? config.language;
-      const requestedLanguage = normalizeLanguage(requestedRaw ?? null);
-      let effectiveLanguage = normalizeLanguage(options.language ?? null);
-      if (storedKnown) {
-        if (requestedRaw !== undefined && requestedLanguage !== storedLanguage) {
-          throw new InputError(
-            "wiki-language",
-            `These docs were generated in ${storedLanguage ?? "English"}, but --language asks for ${requestedLanguage ?? "English"}. An incremental update cannot switch language; rerun without --update to regenerate the docs in the new language.`,
-          );
-        }
-        effectiveLanguage = storedLanguage;
+      let effectiveLanguage: string | null;
+      try {
+        effectiveLanguage = resolveUpdateLanguage(storedLanguage, requestedRaw, storedKnown);
+      } catch (error) {
+        throw new InputError("wiki-language", error instanceof Error ? error.message : String(error));
       }
       const storedLayout = await readLayout(this.deps.files, docsDir);
       options = { ...options, layout: storedLayout };
@@ -527,7 +565,7 @@ export class WikiService {
         const effectiveTree = Object.keys(diskTree).length > 0 ? result.tree : diskTree;
         const filesGenerated = [...new Set([
           ...Object.values(await listDocFiles(this.deps.files, docsDir, effectiveTree)),
-          "overview.md", "module_tree.json", "first_module_tree.json", "metadata.json",
+          OVERVIEW_FILENAME, "module_tree.json", "first_module_tree.json", "metadata.json",
         ])].sort();
         const usage = await usageReport();
         const summary = this.updateSummary(result.record, usage);
@@ -604,7 +642,7 @@ export class WikiService {
     await buildReferenceIndex(this.deps.files, docsDir, graph.components, tree);
     const usage = this.usageReport(usageBefore, await this.usageEntries());
     const pageFiles = Object.values(await listDocFiles(this.deps.files, docsDir, tree));
-    const filesGenerated = [...new Set([...pageFiles, "overview.md", "module_tree.json", "first_module_tree.json", "metadata.json"])].sort();
+    const filesGenerated = [...new Set([...pageFiles, OVERVIEW_FILENAME, "module_tree.json", "first_module_tree.json", "metadata.json"])].sort();
     const metadataBase = this.buildMetadata(optionsWithCommit, repoRoot, commitId, graph, filesGenerated, usage, llm);
     let metadata = await this.writeMetadata(docsDir, metadataBase);
     if (updateRecord !== undefined) {

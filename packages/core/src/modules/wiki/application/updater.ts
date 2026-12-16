@@ -3,11 +3,13 @@ import type { Clock } from "../../../kernel/clock.js";
 import type { FileStore } from "../../../kernel/files.js";
 import { isAbsolutePath, joinPath, relativePosixPath, resolvePath } from "../../../kernel/paths.js";
 import type { ModelMessage, ModelToolSpec } from "../../../platform/model.js";
-import type {
-  GraphDiff,
-  ModuleTree,
-  PageVerdict,
-  UpdateOptions,
+import {
+  DEFAULT_UPDATE_RUNG,
+  UPDATE_RUNGS,
+  type GraphDiff,
+  type ModuleTree,
+  type PageVerdict,
+  type UpdateOptions,
   UpdateRecordData,
   WikiNode,
   WikiOptions,
@@ -35,7 +37,7 @@ import {
   virtualWholeRepoTree,
 } from "../domain/graph.js";
 import { resolveUniqueName } from "../domain/naming.js";
-import { moduleDocRelpath } from "../domain/layout.js";
+import { moduleDocRelpath, OVERVIEW_FILENAME, OVERVIEW_STEM } from "../domain/layout.js";
 import { validateMermaidContent, formatMermaidReport } from "../domain/mermaid.js";
 import { formatRoutingPrompt, formatStaleFixSystemPrompt, formatStalePrompt, formatUpdateSystemPrompt } from "../domain/prompts.js";
 import { clusteringCacheScope, clusteringInputTokenCount, clusterModules } from "./clustering.js";
@@ -60,7 +62,7 @@ import {
 } from "./generation.js";
 import { loadGraph } from "./graphStore.js";
 
-export function defaultUpdateOptions(rung = "3"): UpdateOptions {
+export function defaultUpdateOptions(rung: string = DEFAULT_UPDATE_RUNG): UpdateOptions {
   const base: UpdateOptions = {
     rung,
     tau_ren: 0.95,
@@ -87,13 +89,26 @@ export function defaultUpdateOptions(rung = "3"): UpdateOptions {
 }
 
 export function updateOptionsFromRung(rung: string, overrides: Partial<UpdateOptions> = {}): UpdateOptions {
-  if (!["0", "1", "2", "3", "3b"].includes(rung)) throw new Error(`Unsupported update rung: ${rung}`);
-  const result = { ...defaultUpdateOptions(rung) } as UpdateOptions;
-  const record = result as unknown as Record<string, unknown>;
-  for (const [key, value] of Object.entries(overrides)) {
-    if (value !== undefined && key in record) record[key] = value;
-  }
-  return result;
+  if (!(UPDATE_RUNGS as readonly string[]).includes(rung)) throw new Error(`Unsupported update rung: ${rung}`);
+  const base = defaultUpdateOptions(rung);
+  return {
+    ...base,
+    ...(overrides.rung !== undefined ? { rung: overrides.rung } : {}),
+    ...(overrides.tau_ren !== undefined ? { tau_ren: overrides.tau_ren } : {}),
+    ...(overrides.max_diff_tokens !== undefined ? { max_diff_tokens: overrides.max_diff_tokens } : {}),
+    ...(overrides.tau_nb !== undefined ? { tau_nb: overrides.tau_nb } : {}),
+    ...(overrides.tau_grow !== undefined ? { tau_grow: overrides.tau_grow } : {}),
+    ...(overrides.k_hop !== undefined ? { k_hop: overrides.k_hop } : {}),
+    ...(overrides.tau_full !== undefined ? { tau_full: overrides.tau_full } : {}),
+    ...(overrides.tau_tree !== undefined ? { tau_tree: overrides.tau_tree } : {}),
+    ...(overrides.use_ownership_closure !== undefined ? { use_ownership_closure: overrides.use_ownership_closure } : {}),
+    ...(overrides.use_routing_agent !== undefined ? { use_routing_agent: overrides.use_routing_agent } : {}),
+    ...(overrides.use_growth_recluster !== undefined ? { use_growth_recluster: overrides.use_growth_recluster } : {}),
+    ...(overrides.use_up !== undefined ? { use_up: overrides.use_up } : {}),
+    ...(overrides.agent_may_patch_leaf !== undefined ? { agent_may_patch_leaf: overrides.agent_may_patch_leaf } : {}),
+    ...(overrides.agent_patches_related !== undefined ? { agent_patches_related: overrides.agent_patches_related } : {}),
+    ...(overrides.use_stale_scan !== undefined ? { use_stale_scan: overrides.use_stale_scan } : {}),
+  };
 }
 
 export interface RoutingDecision {
@@ -247,7 +262,7 @@ export async function repairTree(
     }
   }
   result.deleted_nodes = pruneEmpty(tree);
-  if (Object.keys(tree).length === 0 && Object.keys(oldTree).length === 1 && Object.hasOwn(oldTree, "overview")) {
+  if (Object.keys(tree).length === 0 && Object.keys(oldTree).length === 1 && Object.hasOwn(oldTree, OVERVIEW_STEM)) {
     tree.overview = { components: [], children: {} };
   }
   const owner = ownerMap(tree);
@@ -897,7 +912,7 @@ async function runUpdateAgent(
     report: LeafReport | null;
     componentIds: string[];
     kind?: string;
-    staleItems?: Array<Record<string, unknown>>;
+    staleItems?: readonly StaleItem[];
     pageTexts?: Record<string, string>;
   },
 ): Promise<{ verdicts: Record<string, { verdict: string; reason: string }>; notes: string }> {
@@ -905,7 +920,7 @@ async function runUpdateAgent(
   if (Object.keys(args.roles).length === 0) return { verdicts: {}, notes: "" };
   const pageInfo: Record<string, { rel: string; abs: string; roles: string[]; text: string }> = {};
   for (const stem of Object.keys(args.roles)) {
-    const rel = await findDoc(files, docsDir, stem, agent.tree, true) ?? (stem === "overview" ? "overview.md" : `${stem}.md`);
+    const rel = await findDoc(files, docsDir, stem, agent.tree, true) ?? (stem === OVERVIEW_STEM ? OVERVIEW_FILENAME : `${stem}.md`);
     const abs = joinPath(docsDir, ...rel.split("/"));
     const text = args.pageTexts?.[stem] ?? (await files.isFile(abs) ? await files.readText(abs) : "");
     pageInfo[stem] = { rel, abs, roles: args.roles[stem] ?? [], text };
@@ -1174,7 +1189,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
   const startMs = deps.clock.nowMs();
   let deletedNodes: string[][] = [];
   let removedPages = new Set<string>();
-  const repoName = deps.generatedRepoName ?? deps.options.repo_path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? "overview";
+  const repoName = deps.generatedRepoName ?? deps.options.repo_path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? OVERVIEW_STEM;
   const finish = async (outcome: "incremental" | "no_change" | "full_fallback" | "detector_failure", resultTree: ModuleTree): Promise<{ outcome: typeof outcome; record: UpdateRecordData; tree: ModuleTree }> => {
     record.outcome = outcome;
     record.finished_at = toIso(deps.clock);
@@ -1197,7 +1212,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
   }
   let wholeRepo = Object.keys(oldTree).length === 0;
   if (wholeRepo) {
-    oldTree = virtualWholeRepoTree("overview", Object.keys(oldGraph).sort());
+    oldTree = virtualWholeRepoTree(OVERVIEW_STEM, Object.keys(oldGraph).sort());
     record.detector_notes.push("whole-repository mode: one virtual leaf (overview)");
   }
   let referenceIndex: Record<string, ReferenceIndexEntry> | null = null;
@@ -1239,7 +1254,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
       });
     }
     : undefined;
-  const wholeRepoRouter: OrphanRouter = async (orphans) => orphans.map((id) => ({ component_id: id, action: "place", leaf: "overview", reason: "whole-repository mode: single page" }));
+  const wholeRepoRouter: OrphanRouter = async (orphans) => orphans.map((id) => ({ component_id: id, action: "place", leaf: OVERVIEW_STEM, reason: "whole-repository mode: single page" }));
   const trackedNew = new Set<string>([...deps.leafNodes, ...trackedIds(oldTree).filter((id) => Object.hasOwn(deps.newGraph, id))]);
   let repair: RepairResult;
   const repairStarted = deps.clock.nowMs();
@@ -1332,7 +1347,8 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
   }));
   const reports = buildReports(diff, oldTree, effectiveTree, oldGraph, deps.newGraph, referenceIndex, repair, opts, reclustered, adopted);
   const activeSet = activeReports(reports);
-  record.reports = Object.fromEntries(Object.entries(reports).filter(([, report]) => activeSet.includes(report)).map(([key, report]) => [key, reportToRecord(report)]));
+  const activeReportSet = new Set(activeSet);
+  record.reports = Object.fromEntries(Object.entries(reports).filter(([, report]) => activeReportSet.has(report)).map(([key, report]) => [key, reportToRecord(report)]));
   const ratios: Record<string, unknown> = { ...fallbackRatios(reports, effectiveTree, repair, reclustered) };
   if (wholeRepo) {
     const scope = deps.leafNodes.filter((cid) => Object.hasOwn(deps.newGraph, cid));
@@ -1386,7 +1402,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
   let active = activeSet;
   if (wholeRepo && active.length > 1) {
     active = [{
-      leaf_path: ["overview"],
+      leaf_path: [OVERVIEW_STEM],
       mode: "edit",
       own: active.flatMap((report) => report.own),
       adopted: {},
@@ -1398,7 +1414,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
       children_added: [],
       children_removed: [],
       reclustered: false,
-      page: "overview",
+      page: OVERVIEW_STEM,
     }];
   }
   active = orderActive(active, effectiveTree, deps.newGraph);
@@ -1412,7 +1428,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
     const roles: Record<string, string[]> = {};
     if (report.mode !== "delete") roles[stem] = ["leaf"];
     for (const ancestor of ancestors(report.leaf_path)) roles[ancestor[ancestor.length - 1]!] = [...(roles[ancestor[ancestor.length - 1]!] ?? []), "ancestor"];
-    if (stem !== "overview") roles.overview = [...(roles.overview ?? []), "ancestor"];
+    if (stem !== OVERVIEW_STEM) roles.overview = [...(roles.overview ?? []), "ancestor"];
     const dependents = dep.get(report.leaf_path.join("/")) ?? new Set<string>();
     for (const dependent of [...dependents].sort()) {
       const userStem = dependent.split("/").pop()!;
@@ -1463,14 +1479,14 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
   };
   const regenerateLeaf = async (report: LeafReport, componentIds: string[], why: string): Promise<void> => {
     const pageStem = report.page;
-    const leafRel = wholeRepo ? "overview.md" : moduleDocRelpath(report.leaf_path, deps.layout);
+    const leafRel = wholeRepo ? OVERVIEW_FILENAME : moduleDocRelpath(report.leaf_path, deps.layout);
     const existed = await findDoc(deps.files, deps.docsDir, pageStem, wholeRepo ? {} : effectiveTree, true);
     const started = deps.clock.nowMs();
     let content: string;
     try {
       if (wholeRepo) {
         const childDocs: Record<string, string> = {};
-        const topRel = "overview.md";
+        const topRel = OVERVIEW_FILENAME;
         void topRel;
         content = await generateSingleModulePage(generationDeps(), {
           moduleName: repoName,
@@ -1500,7 +1516,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
     if (!record.pages_written.includes(pageStem)) record.pages_written.push(pageStem);
   };
   for (const report of active) {
-    const pageStem = wholeRepo ? "overview" : report.page;
+    const pageStem = wholeRepo ? OVERVIEW_STEM : report.page;
     const roles = writeRoles(report);
     const agentFor = (): UpdateAgentOptions => ({
       files: deps.files,
@@ -1655,7 +1671,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
       });
       await writeValidatedPage(rel, content);
     }
-    const overviewAbs = joinPath(deps.docsDir, "overview.md");
+    const overviewAbs = joinPath(deps.docsDir, OVERVIEW_FILENAME);
     if (wholeRepo || !(await deps.files.isFile(overviewAbs))) {
       const topDocs: Record<string, string> = {};
       for (const name of Object.keys(effectiveTree).sort()) {
@@ -1673,7 +1689,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
         isRepo: true,
         forceOverview: true,
       });
-      await writeValidatedPage("overview.md", content);
+      await writeValidatedPage(OVERVIEW_FILENAME, content);
     }
   } catch (error) {
     missingError = `${error instanceof Error ? error.name : "Error"}: ${error instanceof Error ? error.message : String(error)}`;
@@ -1724,7 +1740,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
       if (items.length === 0) continue;
       hits[stem] = items;
       if (deps.llm) {
-        await runUpdateAgent(agentFor(), { leafName: stem, modulePath: [], mode: "stale_scan", roles: { [stem]: ["stale"] }, report: null, componentIds: [], kind: "stale_fix", staleItems: items as unknown as Array<Record<string, unknown>> });
+        await runUpdateAgent(agentFor(), { leafName: stem, modulePath: [], mode: "stale_scan", roles: { [stem]: ["stale"] }, report: null, componentIds: [], kind: "stale_fix", staleItems: items });
         if (record.pages_written.includes(stem)) fixed.push(stem);
       } else {
         const next = deterministicStaleFix(text, items);
@@ -1757,7 +1773,7 @@ export async function runIncrementalUpdate(deps: IncrementalUpdateDeps): Promise
         if (await findDoc(deps.files, deps.docsDir, ancestor, effectiveTree, true)) return ancestor;
       }
     }
-    return await findDoc(deps.files, deps.docsDir, "overview", effectiveTree, true) ? "overview" : null;
+    return await findDoc(deps.files, deps.docsDir, OVERVIEW_STEM, effectiveTree, true) ? OVERVIEW_STEM : null;
   }
 }
 function findTreePath(tree: ModuleTree, stem: string): string[] | null {

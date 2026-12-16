@@ -636,10 +636,14 @@ export function analyzeDartFile(relativePath: string, text: string): AnalyzedFil
   }
 
   // Top-level functions, getters, providers, routers (skip lines inside type ranges).
-  const inTypeRange = (line: number): boolean => typeRanges.some((range) => line >= range.startLine && line <= range.endLine);
+  const typeRangeEndByLine = new Map<number, number>();
+  for (const range of typeRanges) {
+    for (let line = range.startLine; line <= range.endLine; line += 1) typeRangeEndByLine.set(line, range.endLine);
+  }
   for (let index = 0; index < lines.length; index += 1) {
     const lineNo = index + 1;
-    if (inTypeRange(lineNo)) { index = Math.max(index, (typeRanges.find((r) => lineNo >= r.startLine && lineNo <= r.endLine)?.endLine ?? lineNo) - 1); continue; }
+    const rangeEnd = typeRangeEndByLine.get(lineNo);
+    if (rangeEnd !== undefined) { index = Math.max(index, rangeEnd - 1); continue; }
     const raw = lines[index]!;
     const trimmed = raw.trim();
     if (trimmed === "" || trimmed.startsWith("//") || trimmed.startsWith("@") || trimmed.startsWith("import ") || trimmed.startsWith("export ") || trimmed.startsWith("part ") || trimmed.startsWith("library") || trimmed.startsWith("}")) continue;
@@ -991,6 +995,7 @@ export function analyzeDartFile(relativePath: string, text: string): AnalyzedFil
 
   // Lift method edges to owning class (build composition etc.).
   const extra: CallRelationship[] = [];
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
   for (const item of methodBodies) {
     if (!item.owner) continue;
     const ownerInfo = classes.get(item.owner);
@@ -1000,7 +1005,7 @@ export function analyzeDartFile(relativePath: string, text: string): AnalyzedFil
       if (rel.callee === ownerInfo.node.id) continue;
       // lift type/function/provider references to widget/state class
       if (!["widget","state","notifier","bloc","cubit","riverpod notifier"].includes(ownerInfo.node.node_type ?? "")) continue;
-      const targetNode = nodes.find((n) => n.id === rel.callee);
+      const targetNode = nodeById.get(rel.callee);
       const isLiftable = targetNode !== undefined || /^[A-Z]/.test(rel.callee.split("::").pop() ?? "") || rel.callee.endsWith("Provider");
       if (!isLiftable) continue;
       if (rel.callee === item.node.id) continue;
@@ -1009,10 +1014,11 @@ export function analyzeDartFile(relativePath: string, text: string): AnalyzedFil
   }
   relationships.push(...extra);
   // CreateState pairing for StatefulWidget Counter -> _CounterState
+  const bodyByMethodNode = new Map(methodBodies.map((item) => [item.node, item.body]));
   for (const info of classes.values()) {
     const createState = info.methods.get("createState");
     if (!createState) continue;
-    const body = methodBodies.find((item) => item.node === createState)?.body ?? "";
+    const body = bodyByMethodNode.get(createState) ?? "";
     const match = /^\s*([A-Za-z_$][\w$]*)\s*\(/.exec(body) ?? /=>\s*([A-Za-z_$][\w$]*)\s*\(/.exec(body);
     if (match && classes.has(match[1]!)) {
       relationships.push({ caller: info.node.id, callee: classes.get(match[1]!)!.node.id, is_resolved: true, call_line: createState.start_line });

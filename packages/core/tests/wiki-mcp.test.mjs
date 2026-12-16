@@ -69,13 +69,9 @@ test("MCP toolset exposes all repository Wiki tools and validates arguments", as
     assert.deepEqual(tools.analyze_repo.inputSchema.required, ["repo_path"]);
     assert.deepEqual(tools.write_doc_file.inputSchema.required, ["session_id", "filename", "content"]);
 
-    const missingRepo = await toolset.callTool("analyze_repo", {});
-    assert.match(missingRepo.content[0].text, /repo_path is required/);
-    const unknown = await toolset.callTool("nope", {});
-    assert.equal(unknown.isError, true);
-    assert.match(unknown.content[0].text, /Unknown tool/);
-    const badPrompt = await toolset.callTool("get_prompt", { prompt_type: "nope" });
-    assert.match(badPrompt.content[0].text, /Unknown prompt_type/);
+    await assert.rejects(() => toolset.callTool("analyze_repo", {}), /repo_path is required/);
+    await assert.rejects(() => toolset.callTool("nope", {}), /Unknown tool/);
+    await assert.rejects(() => toolset.callTool("get_prompt", { prompt_type: "nope" }), /Unknown prompt_type/);
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
   }
@@ -269,8 +265,7 @@ test("MCP save_module_tree validation, truncation, processing order and layout a
       // Before any tree, get_processing_order fails.
       const before = await toolset.callTool("get_processing_order", { session_id: sessionId });
       assert.match(before.content[0].text, /Module tree not found/);
-      const nonObject = await toolset.callTool("save_module_tree", { session_id: sessionId, module_tree: [] });
-      assert.match(nonObject.content[0].text, /module_tree must be an object/);
+      await assert.rejects(() => toolset.callTool("save_module_tree", { session_id: sessionId, module_tree: [] }), /module_tree must be an object/);
 
       // Valid + unknown + leftover entries.
       const fakeIds = Array.from({ length: 25 }, (_, i) => `ghost/file.py::Missing${i}`);
@@ -451,8 +446,8 @@ test("Wiki MCP stdio server speaks initialize, tools/list and tools/call", async
       assert.ok(byId.get(4).result.structuredContent.content.includes("A.md"));
       assert.match(byId.get(5).result.content[0].text, /Session not found or expired/);
       assert.equal(byId.get(5).result.isError, true);
-      assert.equal(byId.get(6).result.isError, true);
-      assert.match(byId.get(6).result.content[0].text, /Unknown prompt_type/);
+      assert.equal(byId.get(6).error.code, -32602);
+      assert.match(byId.get(6).error.message, /Unknown prompt_type/);
       assert.equal(byId.get(7).error.code, -32601);
       assert.equal(byId.get(8).error.code, -32602);
       assert.equal(fs.existsSync(out), false);

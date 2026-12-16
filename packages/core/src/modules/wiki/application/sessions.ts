@@ -4,6 +4,13 @@ import { sha256Hex } from "../../../kernel/hash.js";
 import { dirnamePath, joinPath } from "../../../kernel/paths.js";
 import type { ModuleTree, WikiNode } from "../domain/types.js";
 
+export const WIKI_INTERNAL_DIR = ".codewiki";
+export const WIKI_SESSIONS_DIR = "sessions";
+
+export function isWikiWorkspacePath(path: string): boolean {
+  return path === WIKI_INTERNAL_DIR || path.startsWith(`${WIKI_INTERNAL_DIR}/`);
+}
+
 export interface WikiSessionState {
   session_id: string;
   repo_path: string;
@@ -109,7 +116,7 @@ export class SessionWorkspace {
     repoPath: string,
     sessionId: string,
   ) {
-    this.root = joinPath(repoPath, ".codewiki", "sessions", sessionId);
+    this.root = joinPath(repoPath, WIKI_INTERNAL_DIR, WIKI_SESSIONS_DIR, sessionId);
     this.sourcesDir = joinPath(this.root, "sources");
   }
 

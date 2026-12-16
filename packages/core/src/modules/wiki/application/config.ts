@@ -8,7 +8,20 @@ import {
   type ConfigIssue,
   type ConfigSection,
 } from "../../../platform/config/index.js";
-import type { WikiDocType, WikiLayout } from "../domain/types.js";
+import { UPDATE_RUNGS, type WikiDocType, type WikiLayout } from "../domain/types.js";
+
+export const WIKI_DEFAULTS = Object.freeze({
+  outputDir: ".well-architected/wiki",
+  artifactTokenBudget: 200_000,
+  maxTokens: 32768,
+  minTokenPerModule: 1000,
+  maxTokenPerModule: 36369,
+  maxTokenPerLeafModule: 8000,
+  maxDepth: 2,
+  requestLimit: 100,
+  agentRetries: 3,
+});
+export const DEFAULT_WIKI_OUTPUT_DIR = WIKI_DEFAULTS.outputDir;
 
 export interface WikiSettings {
   enabled?: boolean;
@@ -42,7 +55,7 @@ const WIKI_KEYS = [
 ] as const;
 
 const DOC_TYPES = new Set(["api", "architecture", "user-guide", "developer"]);
-const RUNGS = new Set(["0", "1", "2", "3", "3b"]);
+const RUNGS = new Set<string>(UPDATE_RUNGS);
 
 function stringList(value: unknown, path: string, issues: ConfigIssue[]): string[] | undefined {
   if (value === undefined) return undefined;

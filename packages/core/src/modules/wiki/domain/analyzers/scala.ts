@@ -230,8 +230,8 @@ export function analyzeScalaFile(relativePath: string, text: string): AnalyzedFi
       for (const token of tokenize(rest)) {
         if (token.kind !== "identifier") continue;
         if (["with","new","extends","and"].includes(token.text)) continue;
-        if (token.text === "BaseBuffer" || /^[A-Z_]/.test(token.text)) {
-          if (!bases.includes(token.text)) bases.push(token.text);
+        if (/^[A-Z_]/.test(token.text) && !bases.includes(token.text)) {
+          bases.push(token.text);
         }
       }
     }
@@ -410,6 +410,7 @@ export function analyzeScalaFile(relativePath: string, text: string): AnalyzedFi
     // Parse body tokens
     const body = item.body.replace(/"(?:\\.|[^"\\])*"/g, (m) => " ".repeat(m.length));
     const tokens = tokenize(body);
+    const emittedBareCalls = new Set<string>();
     for (let i = 0; i < tokens.length; i += 1) {
       const token = tokens[i]!;
       if (token.kind !== "identifier") continue;
@@ -461,13 +462,17 @@ export function analyzeScalaFile(relativePath: string, text: string): AnalyzedFi
         const selfMethod = findMethod(item.owner, token.text);
         if (selfMethod) { relationships.push({ caller: node.id, callee: selfMethod.id, is_resolved: true, call_line: line }); continue; }
       }
+      let resolvedFunction = false;
       for (const [fnName, fnNode] of functions) {
         if ((fnName === token.text || fnName.endsWith(`.${token.text}`)) && !fnName.includes(".")) {
           relationships.push({ caller: node.id, callee: fnNode.id, is_resolved: true, call_line: line });
+          resolvedFunction = true;
           break;
         }
       }
-      if (!relationships.some((rel) => rel.caller === node.id && rel.callee === token.text)) {
+      if (resolvedFunction) continue;
+      if (!emittedBareCalls.has(token.text)) {
+        emittedBareCalls.add(token.text);
         if (!SCALA_PRIMITIVES.has(token.text) && token.text !== "compute") {
           // Keep unknown bare calls unresolved (doWork) but skip common noise
           if (!["PI","E"].includes(token.text)) relationships.push({ caller: node.id, callee: token.text, is_resolved: false, call_line: line });

@@ -537,8 +537,14 @@ export function analyzePythonFile(relativePath: string, text: string): AnalyzedF
 
   // Calls, attributed to the innermost component whose range covers the line.
   const relationships: CallRelationship[] = [];
-  const callNodes = [...nodes].sort((a, b) => (b.start_line - a.start_line) || (a.end_line - b.end_line));
-  const callerForLine = (line: number): WikiNode | undefined => callNodes.find((node) => node.start_line <= line && line <= node.end_line);
+  const callNodes = [...nodes].sort((a, b) => (b.start_line - a.start_line) || (a.end_line - b.end_line) || a.id.localeCompare(b.id));
+  const callerLineCache = new Map<number, WikiNode | undefined>();
+  const callerForLine = (line: number): WikiNode | undefined => {
+    if (callerLineCache.has(line)) return callerLineCache.get(line);
+    const found = callNodes.find((node) => node.start_line <= line && line <= node.end_line);
+    callerLineCache.set(line, found);
+    return found;
+  };
   const calls = extractPythonCalls(masked);
   const seen = new Set<string>();
   for (const call of calls) {
@@ -549,8 +555,8 @@ export function analyzePythonFile(relativePath: string, text: string): AnalyzedF
       const name = chain[0]!;
       if (nestedDefNames.get(caller.id)?.has(name)) continue;
     }
-    const callerDef = nodes.find((node) => node.id === caller.id);
-    const callerClass = callerDef?.component_type === "class"
+    const callerDef = caller;
+    const callerClass = callerDef.component_type === "class"
       ? callerDef.name
       : (callerDef?.class_name ?? null);
     if (callerClass && chain.length === 1 && classMethods.get(callerClass)?.has(chain[0]!) && callerDef?.component_type !== "class") {

@@ -6,7 +6,7 @@ import { truncateBytes } from "../../../kernel/text.js";
 import type { ModelTurnRequest, ModelTurnResponse } from "../../../platform/model.js";
 import type { ModuleTree, WikiGenerationMetadata, WikiNode, WikiOptions } from "../domain/types.js";
 import { canSplitModule, collectModuleIds, completeFileCandidates, componentFiles, isLeafModule, iterTreePaths, moduleAt, validateModuleFileCoverage } from "../domain/graph.js";
-import { docRelpaths, moduleDocRelpath, normalizeLayout, relativeLink, rewritePageLinks } from "../domain/layout.js";
+import { docRelpaths, moduleDocRelpath, normalizeLayout, OVERVIEW_FILENAME, OVERVIEW_STEM, relativeLink, rewritePageLinks } from "../domain/layout.js";
 import { formatMermaidReport, validateMermaidContent } from "../domain/mermaid.js";
 import { formatOverviewPrompt, formatSystemPrompt, formatUserPrompt, renderTreeOutline } from "../domain/prompts.js";
 import { ensureDir, listDocFiles, writeJsonFile } from "./docs.js";
@@ -339,7 +339,7 @@ export async function generateDocumentation(deps: GenerationDeps): Promise<Gener
     for (const top of Object.keys(tree).sort()) await processModule([top]);
   } else {
     // Whole-repository page in overview.md.
-    const rootRel = "overview.md";
+    const rootRel = OVERVIEW_FILENAME;
     if (!(await shouldReusePage(deps.files, deps.docsDir, rootRel))) {
       const componentIds = completeFileCandidates(deps.leafNodes.length > 0 ? deps.leafNodes : Object.keys(deps.components), deps.components);
       const fallback = renderDeterministicPage({
@@ -376,7 +376,7 @@ export async function generateDocumentation(deps: GenerationDeps): Promise<Gener
 
   // Repository overview page.
   if (Object.keys(tree).length > 0) {
-    const overviewRel = "overview.md";
+    const overviewRel = OVERVIEW_FILENAME;
     if (!(await shouldReusePage(deps.files, deps.docsDir, overviewRel))) {
       const topDocs: Record<string, string> = {};
       for (const name of Object.keys(tree).sort()) {
@@ -584,6 +584,6 @@ export async function generateSingleModulePage(
     fallback,
     isOverview: options.isRepo || options.forceOverview || !isLeaf,
   });
-  if (!options.isRepo && options.moduleName !== "overview") void 0;
+  if (!options.isRepo && options.moduleName !== OVERVIEW_STEM) void 0;
   return content;
 }

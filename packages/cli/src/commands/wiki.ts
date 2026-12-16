@@ -1,7 +1,9 @@
 import { resolve } from "node:path";
 
 import {
+  DEFAULT_UPDATE_RUNG,
   InputError,
+  UPDATE_RUNGS,
   UsageError,
   type WikiDocType,
   type WikiService,
@@ -14,7 +16,7 @@ const GENERATE_FLAGS: readonly FlagSpec[] = [
   JSON_FLAG,
   { name: "output", short: "o", type: "string", description: "Documentation output directory", valueName: "dir" },
   { name: "update", type: "boolean", description: "Refresh existing documentation incrementally" },
-  { name: "update-rung", type: "string", choices: ["0", "1", "2", "3", "3b"], description: "Updater ablation rung", valueName: "rung", default: "3" },
+  { name: "update-rung", type: "string", choices: [...UPDATE_RUNGS], description: "Updater ablation rung", valueName: "rung", default: DEFAULT_UPDATE_RUNG },
   { name: "compare-to", type: "string", description: "Base commit for an incremental update", valueName: "ref" },
   { name: "layout", type: "string", choices: ["hierarchical", "flat"], description: "Page layout", valueName: "layout" },
   { name: "language", type: "string", description: "Documentation language", valueName: "lang" },

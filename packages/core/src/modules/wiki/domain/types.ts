@@ -101,6 +101,10 @@ export interface WikiOptions {
   commit_id?: string | null;
 }
 
+export const UPDATE_RUNGS = ["0", "1", "2", "3", "3b"] as const;
+export type WikiUpdateRung = (typeof UPDATE_RUNGS)[number];
+export const DEFAULT_UPDATE_RUNG: WikiUpdateRung = "3";
+
 export interface UpdateOptions {
   rung: string;
   tau_ren: number;

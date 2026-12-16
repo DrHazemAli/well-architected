@@ -599,9 +599,12 @@ export function resolveLeanGlobally(
     }
   }
   const relationships: CallRelationship[] = [];
+  const edgeKeys = new Set<string>();
   const addEdge = (caller: string, target: WikiNode | null): void => {
     if (!target || target.id === caller) return;
-    if (relationships.some((rel) => rel.caller === caller && rel.callee === target.id)) return;
+    const key = `${caller}\u0000${target.id}`;
+    if (edgeKeys.has(key)) return;
+    edgeKeys.add(key);
     relationships.push({ caller, callee: target.id, is_resolved: true });
   };
   for (const unit of leanUnits) {
