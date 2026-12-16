@@ -7,6 +7,8 @@ export interface DirectoryEntry {
 /** Narrow filesystem port. Commands never reach for `node:fs` directly. */
 export interface FileStore {
   readText(path: string): Promise<string>;
+  readBytes?(path: string): Promise<Uint8Array>;
+  writeBytes?(path: string, content: Uint8Array): Promise<void>;
   writeText(path: string, content: string): Promise<void>;
   writeTextAtomic(path: string, content: string): Promise<void>;
   appendText(path: string, content: string): Promise<void>;

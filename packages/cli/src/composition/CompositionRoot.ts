@@ -1,4 +1,4 @@
-import { ApplicationRoot, McpServer } from "@well-architected/core/node";
+import { ApplicationRoot, McpServer, WikiMcpServer } from "@well-architected/core/node";
 
 import { AgentAuditCommand, AgentEvaluateCommand, AgentReviewCommand } from "../commands/agent.js";
 import { BackendsCommand } from "../commands/backends.js";
@@ -25,6 +25,7 @@ import { PlanVerifyCommand } from "../commands/planVerify.js";
 import { GuardCheckCommand, GuardPreToolCommand } from "../commands/guard.js";
 import { HandoffCommand } from "../commands/handoff.js";
 import { ClaudeStopCommand, ClaudeUsageCommand } from "../commands/lifecycle.js";
+import { WikiAnalyzeCommand, WikiGenerateCommand, WikiMcpCommand, WikiTechDocsCommand } from "../commands/wiki.js";
 import { McpCommand } from "../commands/mcp.js";
 import {
   MemoryAddCommand,
@@ -107,6 +108,19 @@ export class CompositionRoot extends ApplicationRoot {
       new GuardPreToolCommand(this.guardRunner),
       new ClaudeStopCommand(this.lifecycle),
       new ClaudeUsageCommand(this.lifecycle),
+      new WikiGenerateCommand(this.wiki),
+      new WikiAnalyzeCommand(this.wiki),
+      new WikiTechDocsCommand(this.wiki),
+      new WikiMcpCommand(async (execution) => {
+        await new WikiMcpServer({
+          toolsetOptions: {
+            service: this.wiki,
+            files: this.files,
+            clock: this.clock,
+            version: execution.version,
+          },
+        }).run();
+      }),
     ];
     this.registry = new CommandRegistry(commands);
   }

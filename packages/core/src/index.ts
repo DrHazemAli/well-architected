@@ -31,3 +31,4 @@ export * from "./modules/memory/api/index.js";
 export * from "./modules/plan/api/index.js";
 export * from "./modules/review/api/index.js";
 export * from "./modules/skills/api/index.js";
+export * from "./modules/wiki/api/index.js";

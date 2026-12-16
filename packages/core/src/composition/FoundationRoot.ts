@@ -4,6 +4,7 @@ import { ProcessEnvironment } from "../infrastructure/environment.js";
 import { ConfigService } from "../platform/config/ConfigService.js";
 import { ModelConfigService } from "../platform/config/ModelConfigService.js";
 import { modelConfigSections } from "../platform/config/ModelConfigService.js";
+import { wikiConfigSections } from "../modules/wiki/api/index.js";
 import type { ModelProviderRegistry } from "../platform/model.js";
 import { BoundedToolExecutor } from "../platform/tools/ToolExecutor.js";
 import { UsageAccountingProviderRegistry } from "../platform/usage/UsageAccountingRegistry.js";
@@ -40,7 +41,10 @@ export class FoundationRoot {
 
   constructor() {
     this.configRepository = new YamlConfigRepository(this.files, this.env, this.clock, this.scheduler);
-    this.configService = new ConfigService(this.configRepository, modelConfigSections());
+    this.configService = new ConfigService(
+      this.configRepository,
+      new Map([...modelConfigSections(), ...wikiConfigSections()]),
+    );
     this.modelConfig = new ModelConfigService(this.configService);
     this.toolExecutor = new BoundedToolExecutor({
       scheduler: this.scheduler,

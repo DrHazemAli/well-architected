@@ -20,6 +20,15 @@ export class NodeFileStore implements FileStore {
     return readFile(path, "utf8");
   }
 
+  async readBytes(path: string): Promise<Uint8Array> {
+    return new Uint8Array(await readFile(path));
+  }
+
+  async writeBytes(path: string, content: Uint8Array): Promise<void> {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, content);
+  }
+
   async writeText(path: string, content: string): Promise<void> {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, content, "utf8");

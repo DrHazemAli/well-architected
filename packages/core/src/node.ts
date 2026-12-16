@@ -27,3 +27,5 @@ export * from "./modules/guardrails/infrastructure/JsonlAuditLog.js";
 export * from "./composition/FoundationRoot.js";
 export * from "./composition/ApplicationRoot.js";
 export * from "./composition/ToolHostCommand.js";
+export * from "./modules/wiki/interface/WikiMcpToolset.js";
+export * from "./modules/wiki/interface/WikiMcpServer.js";

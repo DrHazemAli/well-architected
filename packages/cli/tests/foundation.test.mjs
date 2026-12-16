@@ -317,9 +317,9 @@ test("Config CLI commands support generic set/show/validate, project scope, agen
     assert.equal(valid.code, 0, valid.stderr);
     assert.equal(JSON.parse(valid.stdout).valid, true);
 
-    const unknownSection = await runCli(["config", "set", "wiki.enabled", "true", "--scope", "project"], { cwd: project, env });
-    assert.equal(unknownSection.code, 2);
-    assert.match(unknownSection.stderr, /unknown config key wiki/);
+    const wikiSection = await runCli(["config", "set", "wiki.enabled", "true", "--scope", "project", "--json"], { cwd: project, env });
+    assert.equal(wikiSection.code, 0, wikiSection.stderr);
+    assert.equal(JSON.parse(wikiSection.stdout).config.wiki.enabled, true);
 
     const secret = await runCli(["config", "set", "models.credentialEnv", "sk-123456789012345678901234567890", "--scope", "user"], { cwd: project, env });
     assert.equal(secret.code, 2);

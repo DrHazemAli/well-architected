@@ -15,6 +15,7 @@ import { ProjectInspector } from "../modules/create/infrastructure/ProjectInspec
 import { joinPath } from "../kernel/paths.js";
 import { waStateDir } from "../platform/environment.js";
 import { FoundationRoot } from "./FoundationRoot.js";
+import { WikiService } from "../modules/wiki/api/index.js";
 
 /**
  * Shared Node composition for full application hosts. It owns the reusable
@@ -59,4 +60,16 @@ export class ApplicationRoot extends FoundationRoot {
   readonly gateRunner = new GateRunner(this.git, this.files, this.runner, this.skills);
   readonly templates = new TemplateRepository(this.assets, this.files);
   readonly inspector = new ProjectInspector();
+  readonly wiki = new WikiService({
+    files: this.files,
+    git: this.git,
+    env: this.env,
+    clock: this.clock,
+    runner: this.runner,
+    providers: this.providers,
+    modelConfig: this.modelConfig,
+    config: this.configService,
+    usageAccounting: this.usageAccounting,
+    version: "1.0.2",
+  });
 }

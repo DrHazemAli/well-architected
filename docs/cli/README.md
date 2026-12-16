@@ -478,3 +478,36 @@ Diagnostic failures in the guard hook produce a review verdict.
 
 - [Claude Code hook configuration](https://code.claude.com/docs/en/hooks)
 - [Codex hook configuration](https://learn.chatgpt.com/docs/hooks)
+
+## Repository Wiki
+
+`wa wiki` builds repository-level Wiki documentation from native source
+analyzers and dependency graphs. It supports Python, JavaScript/TypeScript,
+Vue, Java, C#, Kotlin, C/C++, Go, Rust, Scala, Ruby, PHP, Dart, Zig and Lean;
+artifact analysis for manifests, build files, CI, containers, packaging,
+schemas and configuration; hierarchical or flat module layouts; deterministic
+offline fallback or configured model providers; MCP workspace tooling for
+IDE-driven documentation; incremental `--update` runs with change reports and
+module-tree repair; Mermaid validation/repair; a static HTML viewer; and
+Backstage TechDocs export.
+
+```bash
+wa wiki generate --output .well-architected/wiki --json
+wa wiki generate --update --json
+wa wiki generate --update --compare-to main --update-rung 3b --json
+wa wiki generate --layout flat --language ja --artifacts --github-pages --json
+wa wiki analyze --json
+wa wiki techdocs .well-architected/wiki techdocs --site-name "My Docs" \
+  --repo-url git@github.com:acme/shop.git
+wa wiki mcp
+```
+
+`wa wiki generate` writes `overview.md`, module pages, `module_tree.json`,
+`first_module_tree.json`, `metadata.json`, `update_record.json` after updates,
+and `temp/dependency_graphs/*_dependency_graph.json` plus
+`temp/reference_index.json`. The default output directory is
+`.well-architected/wiki`; project configuration may set
+`wiki.output_dir`, `wiki.layout`, `wiki.language`, `wiki.artifacts`,
+`wiki.include`, `wiki.exclude` and clustering/update thresholds. Incremental
+updates cannot switch documentation language; rerun without `--update` to
+regenerate in a new language.

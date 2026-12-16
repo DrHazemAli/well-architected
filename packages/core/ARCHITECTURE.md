@@ -53,6 +53,7 @@ these layers.
 | `plan` | `modules/plan/api/index.ts` | Checked-plan parsing, briefs, guard config/cadence, deterministic drift, hook responses, proof state, optional semantic judge, plan file/contract helpers and plan verification/proof writing | — | Core root, `ApplicationRoot`, CLI `plan`/`plan guard`, tests |
 | `review` | `modules/review/api/index.ts` | Agent manifest review rules | — | Core root, CLI `agent review` |
 | `skills` | `modules/skills/api/index.ts` | Skill index contract/loading, lexical routing, brief extraction, check resolution and bounded Python check execution | `BundledSkillRepository`, `CheckRunner` (ports only) | Core root, `ApplicationRoot`, CLI `skills`/`check`/`gate`/`leaks`/`plan`, tests |
+| `wiki` | `modules/wiki/api/index.ts` | Repository-level Wiki engine: native TypeScript analyzers (Python, JS/TS, Vue, Java, C#, Kotlin, C/C++, Go, Rust, Scala, Ruby, PHP, Dart, Zig, Lean), artifact analysis, dependency graph/diff, structural clustering, incremental module-tree repair and update reports, deterministic/LLM-assisted documentation generation, Mermaid validation/repair, hierarchical/flat layout, HTML viewer, Backstage TechDocs export and MCP sessions/tools | Output docs/metadata/module tree/graphs/reference index/update records via `FileStore`; `WikiMcpToolset`, `WikiMcpServer`; project `wiki` config section | Core root, `ApplicationRoot`, CLI `wiki analyze`/`generate`/`techdocs`/`mcp`, tests, future Studio |
 
 Cross-module imports in Core are allowed only through `<module>/api/` and are
 enforced by the architecture fitness tests. Module domain/application code may
@@ -64,7 +65,7 @@ not import concrete module or shared infrastructure.
 |---|---|---|
 | Provider registry and model contracts | `platform/model.ts`, `platform/modelConfig.ts`, `platform/config/ModelConfigService.ts`, `platform/capabilities.ts`, `infrastructure/providers/ModelProviderFactory.ts` | Core root contracts/capability resolution; Node provider factory via `core/node` |
 | Coding-agent integrations | `infrastructure/providers/AgentProviders.ts`, `OpenCodeProvider.ts`, `AgentCliCommands.ts`, `modules/delegation/infrastructure/CodingAgentRunner.ts` | `core/node`; capability contracts in Core root |
-| Configuration resolution | `platform/config/ConfigService.ts`, `platform/config/index.ts`, `infrastructure/config/YamlConfigRepository.ts` | Core root services (including value parsing/formatting and `setConfigPath`); Node YAML adapter via `core/node` |
+| Configuration resolution | `platform/config/ConfigService.ts`, `platform/config/index.ts`, `infrastructure/config/YamlConfigRepository.ts`; modules publish config sections (e.g. `modules/wiki/application/config.ts`) | Core root services (including value parsing/formatting and `setConfigPath`); Node YAML adapter via `core/node` |
 | Usage accounting and pricing | `platform/usage/pricing.ts`, `accounting.ts`, `UsageAccountingRegistry.ts`, `infrastructure/usage/JsonlUsageLedgerRepository.ts` | Core root contracts/services; Node ledger via `core/node` |
 | Tool execution and authorization | `platform/tools/index.ts`, `ToolExecutor.ts` | Core root contracts/services |
 | Process execution and isolation | `platform/process.ts`, `infrastructure/process/NodeProcessRunner.ts`, `infrastructure/tools/WorkerTaskRunner.ts` | Core root contract; Node runners via `core/node` |

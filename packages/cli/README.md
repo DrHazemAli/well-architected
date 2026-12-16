@@ -25,7 +25,18 @@ wa plan check orders-idempotency
 wa create --dir . --agents-md append
 wa handoff --note "Verify rollback" -o HANDOFF.md
 wa delegate --agent codex "Review the current changes"
+wa wiki generate --json
+wa wiki analyze --json
+wa wiki techdocs docs techdocs
+wa wiki mcp
 ```
+
+Repository Wiki generation produces dependency graphs, module trees,
+Mermaid-validated Markdown pages, metadata/update history and static
+HTML/TechDocs exports under the configured output directory (default
+`.well-architected/wiki`). `wa wiki generate --update` applies incremental
+updates; `wa wiki analyze` reports changed files and affected modules without
+writing pages; `wa wiki mcp` serves the Wiki workspace tools over stdio.
 
 Run `wa` with no arguments in a terminal for an interactive, colorized prompt:
 describe a task to rank skills, pick skills, categories and checks from numbered
